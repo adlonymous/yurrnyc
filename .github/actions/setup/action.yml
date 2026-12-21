@@ -6,6 +6,6 @@ runs:
     - uses: actions/setup-node@v6
       with:
         node-version-file: .node-version
-    - uses: pnpm/action-setup@v4
+    - uses: pnpm/action-setup@v6
     - shell: bash
       run: pnpm install --frozen-lockfile
