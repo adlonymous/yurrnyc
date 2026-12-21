@@ -1,0 +1,37 @@
+[
+  {
+    "id": "geosearch-pad",
+    "provider": "nyc-geosearch",
+    "checked": "2026-12-21",
+    "api": "https://geosearch.planninglabs.nyc/v2/search",
+    "evidence": "Query text and size=5. Compare features[].properties.addendum.pad.bin and bbl to address point and footprint references. See catalog/research/nyc-geosearch.csv and nyc-geosearch-suffixes.csv."
+  },
+  {
+    "id": "geosupport",
+    "provider": "nyc-geoservice",
+    "checked": "2026-12-21",
+    "evidence": "FAQ and Function 1B documentation verified. Key required. No authenticated Geosupport API test.",
+    "documentation": "https://nycplanning.github.io/Geosupport-UPG/"
+  },
+  {
+    "id": "hcr-buildings",
+    "provider": "nyc-rgb",
+    "checked": "2026-12-21",
+    "evidence": "Index lists 2025 borough PDFs. Extraction and address matching untested.",
+    "example": "https://rentguidelinesboard.cityofnewyork.us/wp-content/uploads/2026/11/2025-DHCR-Bldg-File-Brooklyn.pdf"
+  },
+  {
+    "id": "parks-basketball",
+    "provider": "nyc-parks",
+    "checked": "2026-12-21",
+    "api": "https://www.nycgovparks.org/bigapps/DPR_Basketball_001.json",
+    "evidence": "JSON returned Prop_ID, Name and Location. Verify park links, currency and record grain before counting courts."
+  },
+  {
+    "id": "osm-new-york",
+    "provider": "openstreetmap",
+    "checked": "2026-12-21",
+    "download": "https://download.geofabrik.de/north-america/us/new-york/new-york-latest.osm.pbf",
+    "evidence": "State extract link verified in directory. Download, city clipping and feature coverage untested. Pin a dated release and checksum for replay."
+  }
+]

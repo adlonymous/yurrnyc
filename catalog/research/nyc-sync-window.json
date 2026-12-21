@@ -1,0 +1,22 @@
+{
+  "observedDate": "2026-12-21",
+  "updatedFromInclusive": "2026-12-14T00:00:00Z",
+  "updatedToExclusive": "2026-12-21T00:00:00Z",
+  "olderEventBefore": "2026-01-01",
+  "observations": [
+    {"dataset":"wvxf-dwi5","eventField":"inspectiondate","rowsUpdated":63442,"createdBeforeWindow":63442,"olderEvents":22253,"olderEventsCreatedBeforeWindow":22253,"distinctTimestamps":6,"largestTie":29101},
+    {"dataset":"ygpa-z7cr","eventField":"received_date","rowsUpdated":29604,"createdBeforeWindow":28852,"olderEvents":56,"olderEventsCreatedBeforeWindow":56,"distinctTimestamps":7,"largestTie":6103},
+    {"dataset":"p937-wjvj","eventField":"inspection_date","rowsUpdated":4072,"createdBeforeWindow":0,"olderEvents":18,"olderEventsCreatedBeforeWindow":0,"distinctTimestamps":7,"largestTie":942},
+    {"dataset":"erm2-nwe9","eventField":"created_date","rowsUpdated":92598,"createdBeforeWindow":80863,"olderEvents":840,"olderEventsCreatedBeforeWindow":840,"distinctTimestamps":15,"largestTie":16248}
+  ],
+  "pagination": {
+    "dataset": "wvxf-dwi5",
+    "updatedAt": "2026-12-16T16:07:07.293Z",
+    "order": ":id ASC",
+    "pageSizes": [5000,5000,5000,5000,5000,4101],
+    "distinctPortalIds": 29101,
+    "matchedSingleRead": true,
+    "violationIdEncoding": "UTF-8 violationid strings in portal :id order joined by LF without trailing LF",
+    "violationIdSha256": "e971ccc1761ef3a1d17152d2a29fabbffe32354e52ab872d13253e2cf8c421e6"
+  }
+}

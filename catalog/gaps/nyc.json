@@ -1,0 +1,14 @@
+{
+  "city": "us-ny-nyc",
+  "origin": "Research hypotheses; no measured user demand",
+  "gaps": [
+    {"capability":"building_identity","need":"Resolve arbitrary listing addresses, aliases and ambiguous buildings","next":"Compare Geosupport matches against manually checked multi-building lots and Queens addresses."},
+    {"capability":"housing_conditions","need":"Confirm current repairs in a specific unit","next":"Seek dated reinspection evidence or permissioned viewing observations."},
+    {"capability":"rent_regulation","need":"Confirm unit-specific rent control or stabilization","next":"Document authorized HCR verification pathways; keep private rent histories out of public results."},
+    {"capability":"rodent_inspections","need":"Determine inspection identity across repeat visits","next":"Validate candidate event keys with DOHMH; job_id repeats."},
+    {"capability":"parking","need":"Overnight curb occupancy by block and hour","next":"Assess aggregate field surveys or licensed occupancy feeds without collecting plates."},
+    {"capability":"recreation","need":"Court condition and usable hoops","next":"Design a dated, verifiable facility survey."},
+    {"capability":"transport","need":"Walking time to an accessible entrance","next":"Verify entrance data, routing connectivity and elevator outage sources."},
+    {"capability":"construction","need":"Confirm work actually underway","next":"Check dated inspection and street closure records."}
+  ]
+}

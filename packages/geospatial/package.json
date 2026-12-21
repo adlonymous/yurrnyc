@@ -1,0 +1,10 @@
+{
+  "name": "@yurrnyc/geospatial",
+  "private": true,
+  "type": "module",
+  "exports": "./src/distance.ts",
+  "dependencies": {
+    "effect": "4.2.1",
+    "geographiclib-geodesic": "2.2.0"
+  }
+}

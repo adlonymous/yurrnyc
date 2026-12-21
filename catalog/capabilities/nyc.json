@@ -1,0 +1,19 @@
+{
+  "city": "us-ny-nyc",
+  "capabilities": [
+    {"id":"building_identity","sources":["uf93-f8nk","5zhs-2jue","64uk-42ks","kj4p-ruqc","3ub5-4ph8","geosearch-pad","geosupport"],"scope":"Address point, footprint, lot and HPD crosswalk. GeoSearch tested on constructed strings and NYCHA residential addresses; private listings and Geosupport API pending."},
+    {"id":"housing_conditions","sources":["ygpa-z7cr","wvxf-dwi5","mdbu-nrqn","sbnd-xujn","wz6d-d3jb"],"scope":"Reported problems, violations, repair charges and bedbug filings have different evidentiary weight."},
+    {"id":"management","sources":["tesw-yqqr","feu5-w2e2"],"scope":"Registration and contacts; verify effective dates."},
+    {"id":"property_transactions","sources":["bnx9-e6tj","8h5j-fqxa","636b-3b5g"],"scope":"Join ACRIS documents, legals and parties by document_id. Verify borough coverage and party roles."},
+    {"id":"rent_regulation","sources":["hcr-buildings"],"scope":"Building-level stabilization indicator only."},
+    {"id":"rodent_inspections","sources":["p937-wjvj"],"scope":"Inspection findings, principally at tax lot level."},
+    {"id":"service_requests","sources":["erm2-nwe9"],"scope":"Reported 311 requests since 2020; some locations absent."},
+    {"id":"reported_incidents","sources":["qgea-i56i","5uac-w243"],"scope":"Historical and year-to-date reports; reconcile overlapping releases and geographic precision."},
+    {"id":"construction","sources":["rbx6-tga4","ipu4-2q9a","tqtj-sjs8"],"scope":"DOB permits and DOT street work authorizations."},
+    {"id":"parking","sources":["nfid-uabd","693u-uax6","9mwx-gamw"],"scope":"Signs, meters and fiscal 2026 tickets. Exclude plate identifiers."},
+    {"id":"recreation","sources":["enfh-gkve","qnem-b8re","parks-basketball"],"scope":"Park and facility polygons, permit eligibility and directory entries."},
+    {"id":"transport","sources":["39hk-dx4f","mzxg-pwib","osm-new-york"],"scope":"Station points, bike routes and candidate pedestrian network."},
+    {"id":"amenities","sources":["osm-new-york"],"scope":"Candidate basemap and points of interest."},
+    {"id":"flood_vulnerability","sources":["mrjc-v9pm"],"scope":"Area index; cannot establish unit exposure."}
+  ]
+}

@@ -1,0 +1,33 @@
+[
+  {
+    "id": "socrata",
+    "access": "Public metadata and SoQL JSON; see each entry for publisher, API and column dictionary URL.",
+    "rights": "NYC Administrative Code §23-502 permits broad reuse of covered public datasets; preserve source, version and changes. Review state, MTA and agency-specific terms separately."
+  },
+  {
+    "id": "nyc-geosearch",
+    "access": "https://geosearch.planninglabs.nyc/docs",
+    "rights": "Verify hosted API usage, attribution, caching and rate limits before deployment. Avoid transmitting apartment numbers or private search histories."
+  },
+  {
+    "id": "nyc-geoservice",
+    "access": "https://geoservice.planning.nyc.gov/",
+    "rights": "Confirm access, caching and retention terms before integration."
+  },
+  {
+    "id": "nyc-rgb",
+    "access": "https://rentguidelinesboard.cityofnewyork.us/resources/rent-stabilized-building-lists/",
+    "rights": "Review reuse terms for each NYS HCR release before republishing."
+  },
+  {
+    "id": "nyc-parks",
+    "access": "https://data.cityofnewyork.us/d/b937-zdky",
+    "rights": "Review NYC and Parks terms before redistribution."
+  },
+  {
+    "id": "openstreetmap",
+    "access": "https://download.geofabrik.de/north-america/us/new-york/index.html",
+    "rights": "ODbL; attribute OpenStreetMap contributors. Review share-alike requirements for derived databases.",
+    "license": "https://www.openstreetmap.org/copyright"
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "observedDate": "2026-12-21",
+  "updatedFromInclusive": "2026-12-14T00:00:00Z",
+  "olderEventBefore": "2026-01-01",
+  "observations": [
+    {"dataset":"uf93-f8nk","rowsUpdated":0},
+    {"dataset":"5zhs-2jue","rowsUpdated":857},
+    {"dataset":"64uk-42ks","rowsUpdated":0},
+    {"dataset":"kj4p-ruqc","rowsUpdated":0},
+    {"dataset":"tesw-yqqr","rowsUpdated":0},
+    {"dataset":"wvxf-dwi5","rowsUpdated":145934,"eventField":"inspectiondate","olderEvents":51731},
+    {"dataset":"ygpa-z7cr","rowsUpdated":72065,"eventField":"received_date","olderEvents":540},
+    {"dataset":"p937-wjvj","rowsUpdated":4081,"eventField":"inspection_date","olderEvents":18},
+    {"dataset":"erm2-nwe9","rowsUpdated":216195,"eventField":"created_date","olderEvents":13058}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "semi": false,
+  "printWidth": 100,
+  "ignorePatterns": ["catalog/**", "docs/**", "*.md", "pnpm-lock.yaml", "**/dist/**"]
+}

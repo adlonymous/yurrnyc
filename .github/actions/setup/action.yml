@@ -1,0 +1,11 @@
+name: Install workspace
+description: Use the repository runtime and exact dependency graph
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v6
+      with:
+        node-version-file: .node-version
+    - uses: pnpm/action-setup@v4
+    - shell: bash
+      run: pnpm install --frozen-lockfile

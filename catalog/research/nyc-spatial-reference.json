@@ -1,0 +1,155 @@
+{
+  "checked": "2026-12-21",
+  "source": "p937-wjvj",
+  "originSource": "3ub5-4ph8",
+  "unit": "Socrata row :id",
+  "distance": "GeographicLib 2.1 WGS84 inverse, inclusive",
+  "idSetEncoding": "SHA-256 of UTF-8 IDs sorted lexicographically, LF between IDs, no trailing LF",
+  "origins": [
+    {
+      "borough": "BRONX",
+      "bin": "2092801",
+      "latitude": 40.82713,
+      "longitude": -73.865689,
+      "where": "inspection_date >= '2021-12-01' and inspection_date < '2026-12-01' and latitude between 40.822130 and 40.832130 and longitude between -73.872189 and -73.859189",
+      "candidates": 2485,
+      "candidateIdsSha256": "51758d64078bdd276e2653b32cfb76dcd4cc975ee655ff2bbf5b2e113f76f821",
+      "expected": [
+        {
+          "radiusMeters": 100,
+          "count": 11,
+          "idSetSha256": "31c186784e24c07b5bc94819872d81408cff2e148b727f294437b458be9bb4fe",
+          "nearestBoundaryGapMeters": 1.9131
+        },
+        {
+          "radiusMeters": 250,
+          "count": 154,
+          "idSetSha256": "6f0cc32474cf411799db0c6a9e5bcf8f250b8a7c515ccb16cbe8105d423c6453",
+          "nearestBoundaryGapMeters": 0.3463
+        },
+        {
+          "radiusMeters": 500,
+          "count": 1826,
+          "idSetSha256": "e138322682568775b6eef853a44bfcbd837e0dea89d1ffc43d9c9c999ebf2412",
+          "nearestBoundaryGapMeters": 0.0456
+        }
+      ]
+    },
+    {
+      "borough": "BROOKLYN",
+      "bin": "3324189",
+      "latitude": 40.66744,
+      "longitude": -73.873814,
+      "where": "inspection_date >= '2021-12-01' and inspection_date < '2026-12-01' and latitude between 40.662440 and 40.672440 and longitude between -73.880314 and -73.867314",
+      "candidates": 275,
+      "candidateIdsSha256": "369051ed0bdcd3710a75445d8d50f928f6fe2f8563f5bd21eb245d07661eec53",
+      "expected": [
+        {
+          "radiusMeters": 100,
+          "count": 12,
+          "idSetSha256": "748995fd87ed7ca8f0b12557e242c6e6e92a562c9db969314c86796fa2bc160c",
+          "nearestBoundaryGapMeters": 0.0981
+        },
+        {
+          "radiusMeters": 250,
+          "count": 30,
+          "idSetSha256": "5e203f094957c1b3a4921b3e820b50b51ec7e316b2f106cfa5f670f561f83b21",
+          "nearestBoundaryGapMeters": 3.3725
+        },
+        {
+          "radiusMeters": 500,
+          "count": 172,
+          "idSetSha256": "8dd840e1a38e5047aed00f63c440ecaae88084f237e2a7f33628b15041223066",
+          "nearestBoundaryGapMeters": 0.2358
+        }
+      ]
+    },
+    {
+      "borough": "MANHATTAN",
+      "bin": "1084093",
+      "latitude": 40.811374,
+      "longitude": -73.957138,
+      "where": "inspection_date >= '2021-12-01' and inspection_date < '2026-12-01' and latitude between 40.806374 and 40.816374 and longitude between -73.963638 and -73.950638",
+      "candidates": 10822,
+      "candidateIdsSha256": "2ed99110391621229bff9ad88375259d8b487fc1d18503451c3c43d4003b3087",
+      "expected": [
+        {
+          "radiusMeters": 100,
+          "count": 156,
+          "idSetSha256": "77914180da295414ef447fac94b137682f18d605f2d1734ca3900525cd81819c",
+          "nearestBoundaryGapMeters": 1.2841
+        },
+        {
+          "radiusMeters": 250,
+          "count": 1271,
+          "idSetSha256": "4d2058693504e45dd2cafcc45bf3d9fce32454e5ab0575fd824a68a8bbdd9228",
+          "nearestBoundaryGapMeters": 0.0222
+        },
+        {
+          "radiusMeters": 500,
+          "count": 7192,
+          "idSetSha256": "5d54993ff8a3f37fffdf269e454a6c9bb5804699850da904189e856cd30b193e",
+          "nearestBoundaryGapMeters": 0.0119
+        }
+      ]
+    },
+    {
+      "borough": "QUEENS",
+      "bin": "4440734",
+      "latitude": 40.696747,
+      "longitude": -73.795221,
+      "where": "inspection_date >= '2021-12-01' and inspection_date < '2026-12-01' and latitude between 40.691747 and 40.701747 and longitude between -73.801721 and -73.788721",
+      "candidates": 388,
+      "candidateIdsSha256": "82d678837894c635e843ec516bd09733a05460c7ccccb74c131efc1699d8ac16",
+      "expected": [
+        {
+          "radiusMeters": 100,
+          "count": 0,
+          "idSetSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "nearestBoundaryGapMeters": 0.0074
+        },
+        {
+          "radiusMeters": 250,
+          "count": 55,
+          "idSetSha256": "5e491dcf550ce385678d9b49cd9fd01f90249d03062fe3006f23fd1efc918507",
+          "nearestBoundaryGapMeters": 1.4187
+        },
+        {
+          "radiusMeters": 500,
+          "count": 269,
+          "idSetSha256": "5bf6e2bf0a205a491380339c449c5a38c8c73d9b6e9e55e07d0de26b014aeacb",
+          "nearestBoundaryGapMeters": 0.7176
+        }
+      ]
+    },
+    {
+      "borough": "STATEN ISLAND",
+      "bin": "5109510",
+      "latitude": 40.595755,
+      "longitude": -74.078579,
+      "where": "inspection_date >= '2021-12-01' and inspection_date < '2026-12-01' and latitude between 40.590755 and 40.600755 and longitude between -74.085079 and -74.072079",
+      "candidates": 131,
+      "candidateIdsSha256": "c5c47307800dd51972186535292826f6bf4f1715fe77d2a0d1fd433dc5532024",
+      "expected": [
+        {
+          "radiusMeters": 100,
+          "count": 0,
+          "idSetSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "nearestBoundaryGapMeters": 7.5651
+        },
+        {
+          "radiusMeters": 250,
+          "count": 8,
+          "idSetSha256": "72ebc39f0a53eab051b1f48b85b34a9dc5d8f2947c0172445b14da946f2ce97b",
+          "nearestBoundaryGapMeters": 4.2834
+        },
+        {
+          "radiusMeters": 500,
+          "count": 81,
+          "idSetSha256": "34e26c47ac45c1537e8c1ab9e1acd635f7504533f97632a7516a8e306c17acef",
+          "nearestBoundaryGapMeters": 2.4133
+        }
+      ]
+    }
+  ]
+}
