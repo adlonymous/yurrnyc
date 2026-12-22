@@ -12,11 +12,6 @@ await Promise.all([
   }),
 ])
 await copyFile("explorer/index.html", "dist/public/index.html")
-for (const dep of [
-  "leaflet",
-  "lucide",
-  "@fontsource-variable/inter",
-  "@fontsource-variable/space-grotesk",
-]) {
+for (const dep of ["leaflet", "lucide", "@fontsource-variable/archivo"]) {
   await copyFile(`node_modules/${dep}/LICENSE`, `dist/public/${dep.split("/").pop()}-license.txt`)
 }

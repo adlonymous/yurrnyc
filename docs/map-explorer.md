@@ -4,7 +4,7 @@ Open `http://127.0.0.1:8787/` after the development server finishes importing. T
 
 Select a building count or a problem type to read the matching records. **All records** opens the entire HPD history for the selected period. One complaint can have several problem rows. Violation dates reflect inspections, and open status reflects extraction time.
 
-Check a layer to display it. Its chart shows monthly activity relative to that layer’s peak. Select its name to read all matching records, including those hidden on the map. Each marker groups exact coordinates, with its color taken from the most frequent visible topic and size based on volume. Click it to inspect the topics at that location. Nearby reports can describe the same incident.
+Select the colored letter to toggle a layer. A filled circle means visible; an outlined circle means hidden. Its chart shows monthly activity relative to that layer’s peak. Select its name to read all matching records, including those hidden on the map. Each marker groups exact coordinates, with its color taken from the most frequent visible topic and size based on volume. Click it to inspect the topics at that location. Nearby reports can describe the same incident.
 
 Select a month in the records panel to filter the list. The map keeps its original date range. Sort by date or, for nearby evidence, distance. **Show on map** centers the selected record. Expand **Source notes & pinned investigation query** to inspect the underlying API selection.
 

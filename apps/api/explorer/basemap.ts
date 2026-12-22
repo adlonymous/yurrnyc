@@ -65,7 +65,7 @@ export async function drawBasemap(map: L.Map, notice: HTMLElement) {
     L.DomUtil.setPosition(surface, map.containerPointToLayerPoint([-margin, -margin]))
     const ctx = surface.getContext("2d")!
     ctx.scale(dpr, dpr)
-    ctx.fillStyle = "#b9dbe6"
+    ctx.fillStyle = "#a5d5ee"
     ctx.fillRect(0, 0, width + margin * 2, height + margin * 2)
     ctx.translate(margin, margin)
     const origin = map.project(map.getCenter(), zoom).subtract(map.getSize().divideBy(2))
@@ -79,7 +79,7 @@ export async function drawBasemap(map: L.Map, notice: HTMLElement) {
         }
       }
     }
-    ctx.fillStyle = "#efede7"
+    ctx.fillStyle = "#f1f0ea"
     for (const shape of land) {
       ctx.beginPath()
       trace(shape)
@@ -95,7 +95,7 @@ export async function drawBasemap(map: L.Map, notice: HTMLElement) {
     }[] = []
     for (const [, kind, name, , shape] of features.values()) {
       if (kind === "road") continue
-      ctx.fillStyle = kind === "park" ? "#bfdbb1" : "#dfddd6"
+      ctx.fillStyle = kind === "park" ? "#bddfb4" : "#dfdfda"
       ctx.beginPath()
       trace(shape)
       ctx.fill("evenodd")
@@ -109,7 +109,7 @@ export async function drawBasemap(map: L.Map, notice: HTMLElement) {
     ctx.lineCap = "round"
     ctx.lineJoin = "round"
     for (const edge of [true, false]) {
-      ctx.strokeStyle = edge ? "#d8d6cf" : "#fff"
+      ctx.strokeStyle = edge ? "#d2d2cd" : "#fff"
       for (const [, kind, name, w, shape] of features.values()) {
         if (kind !== "road") continue
         const line = shape[0]!
@@ -149,10 +149,10 @@ export async function drawBasemap(map: L.Map, notice: HTMLElement) {
       ctx.save()
       ctx.translate(l.x, l.y)
       ctx.rotate(l.angle)
-      ctx.font = l.park ? "600 12px Inter" : "500 11px Inter"
+      ctx.font = l.park ? "700 13px Archivo, Arial" : "600 11px Archivo, Arial"
       ctx.strokeStyle = l.park ? "#dbead2" : "#ffffffeb"
       ctx.lineWidth = 3
-      ctx.fillStyle = l.park ? "#426745" : "#70716d"
+      ctx.fillStyle = l.park ? "#245b37" : "#565653"
       ctx.strokeText(l.name, 0, 0)
       ctx.fillText(l.name, 0, 0)
       ctx.restore()

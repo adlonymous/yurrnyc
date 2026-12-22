@@ -55,6 +55,8 @@ test("explorer keeps address and snapshot pins across radius changes and pages",
   })
   await page.goto("/")
   await expect(page.locator("h1")).toHaveText("2860 Grand Concourse")
+  await expect(page.locator("#layers .bullet")).toHaveText(["N", "P", "S", "T", "R"])
+  await expect(page.locator(".radius-label")).toHaveText("250 m")
   await expect(page.locator(".leaflet-overlay-pane path")).toHaveCount(2)
   expect(
     await page
@@ -62,6 +64,7 @@ test("explorer keeps address and snapshot pins across radius changes and pages",
       .evaluate((svg) => svg.getBoundingClientRect().width),
   ).toBeGreaterThan(300)
   await page.getByRole("button", { name: /Noise/ }).click()
+  await expect(page.locator("#heading .bullet")).toHaveText("N")
   await expect(page.getByRole("dialog")).toContainText("ID 2")
   await expect(page.locator(".record-list>div").first()).toContainText("ID 2")
   await page.getByRole("button", { name: "Oct 2026: 1 record" }).click()
@@ -88,6 +91,7 @@ test("explorer keeps address and snapshot pins across radius changes and pages",
   await page.getByLabel("Ask about this address").fill("What about November within 100 m?")
   await page.getByLabel("Send question").click()
   await expect(page.locator("#context")).toContainText("100 m · Nov 2026")
+  await expect(page.locator(".radius-label")).toHaveText("100 m")
   await page
     .getByRole("button", { name: /View evidence/ })
     .first()

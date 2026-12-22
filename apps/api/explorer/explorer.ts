@@ -1,15 +1,11 @@
 import * as L from "leaflet"
 import {
   createIcons,
-  Building2,
-  Building,
   Search,
   CalendarDays,
   ArrowRight,
   ArrowLeft,
-  ChevronRight,
   MapPin,
-  Layers,
   LocateFixed,
   MessagesSquare,
   X,
@@ -22,15 +18,11 @@ import { answerQuestion, planQuestion, type InvestigationRecord } from "./invest
 
 createIcons({
   icons: {
-    Building2,
-    Building,
     Search,
     CalendarDays,
     ArrowRight,
     ArrowLeft,
-    ChevronRight,
     MapPin,
-    Layers,
     LocateFixed,
     X,
     MessagesSquare,
@@ -44,6 +36,7 @@ el("close").onclick = () => dialog.close()
 const map = L.map("map", {
   minZoom: 13,
   maxZoom: 19,
+  zoomSnap: 0.25,
   zoomAnimation: false,
   zoomControl: false,
   maxBounds: [
@@ -60,13 +53,21 @@ void drawBasemap(map, el("notice")).catch(() => {
 })
 const overlays = L.layerGroup().addTo(map)
 const topics = {
-  noise: ["Noise", "#8050c3"],
-  illegal_parking: ["Illegal parking", "#2571c7"],
-  sanitation: ["Sanitation", "#00846c"],
-  street_conditions: ["Street & sidewalk", "#c44666"],
-  rodents: ["Rodent inspections", "#965321"],
+  noise: ["Noise", "#8635ad", "N"],
+  illegal_parking: ["Illegal parking", "#0057b8", "P"],
+  sanitation: ["Sanitation", "#007847", "S"],
+  street_conditions: ["Street & sidewalk", "#d52822", "T"],
+  rodents: ["Rodent inspections", "#965122", "R"],
 } as const
 type Topic = keyof typeof topics
+function layerBullet(topic: Topic) {
+  const bullet = document.createElement("span")
+  bullet.className = "bullet"
+  bullet.setAttribute("aria-hidden", "true")
+  bullet.style.setProperty("--route", topics[topic][1])
+  bullet.textContent = topics[topic][2]
+  return bullet
+}
 type Origin = { address: string; addressPointId?: string; addressVersion?: string }
 type Nearby = Extract<InvestigationRecord, { location: unknown }>
 type RecordItem = InvestigationRecord
@@ -109,18 +110,20 @@ function records(title: string, page: Page, items: RecordItem[]) {
   const { capability, area, period } = page.query
   const hpd = capability === "housing_conditions"
   const first = items[0]
-  const series =
+  const layer =
     first && "topic" in first
-      ? topics[first.topic][1]
+      ? first.topic
       : capability === "rodent_inspections"
-        ? topics.rodents[1]
-        : "#324f75"
+        ? "rodents"
+        : undefined
+  const series = layer ? topics[layer][1] : "#171717"
   el("record-source").textContent = hpd
     ? "HPD · Building history"
     : capability === "service_requests"
       ? "NYC 311 · Neighborhood"
       : "NYC Health · Neighborhood"
   el("heading").textContent = title
+  if (layer) el("heading").prepend(layerBullet(layer))
   el("record-context").textContent =
     `${page.resolution.address}${area.radiusMeters ? ` · ${area.radiusMeters} m` : ""} · ${dates.selectedOptions[0]!.textContent}`
   const content = el("details")
@@ -353,22 +356,22 @@ function renderLayers(services: Result, inspections: Result) {
         const selected = visible.filter((i) => topicOf(i) === key)
         const page = key === "rodents" ? inspections : services
         if ("error" in page) continue
-        popup.append(
-          button(`${topics[key][0]} · ${selected.length} →`, () =>
-            records(topics[key][0], page, selected),
-          ),
+        const showRecords = button(`${topics[key][0]} · ${count(selected.length)} →`, () =>
+          records(topics[key][0], page, selected),
         )
+        showRecords.prepend(layerBullet(key))
+        popup.append(showRecords)
       }
       const frequencies = new Map<Topic, number>()
       for (const item of visible)
         frequencies.set(topicOf(item), (frequencies.get(topicOf(item)) ?? 0) + 1)
       const dominant = [...frequencies].sort((a, b) => b[1] - a[1])[0]![0]
       L.circleMarker([location.latitude, location.longitude], {
-        radius: Math.min(12, 4 + Math.log2(visible.length)),
+        radius: Math.min(11, 3.8 + Math.log2(visible.length)),
         weight: 1.5,
         color: "white",
         fillColor: topics[dominant][1],
-        fillOpacity: 0.92,
+        fillOpacity: 1,
       })
         .bindPopup(popup)
         .addTo(markers)
@@ -384,7 +387,9 @@ function renderLayers(services: Result, inspections: Result) {
     toggle.type = "checkbox"
     toggle.checked = !hidden.has(key)
     toggle.setAttribute("aria-label", `Show ${name}`)
-    toggle.style.accentColor = color
+    const control = document.createElement("label")
+    control.title = `Toggle ${name} on the map`
+    control.append(toggle, layerBullet(key))
     toggle.onchange = () => {
       if (toggle.checked) hidden.delete(key)
       else hidden.add(key)
@@ -394,7 +399,7 @@ function renderLayers(services: Result, inspections: Result) {
     const total = document.createElement("b")
     total.textContent = `${count(items.length)}  ›`
     open.append(activityChart(monthlyEvidence(items, result.query.period), color), total)
-    row.append(toggle, open)
+    row.append(control, open)
     target.append(row)
   }
   el("visibility").hidden = !target.querySelector("input")
@@ -589,10 +594,10 @@ async function explore() {
   const center = L.latLng(location.latitude, location.longitude)
   const ring = L.circle(center, {
     radius,
-    color: "#203653",
+    color: "#111",
     weight: 2,
-    dashArray: "6 5",
-    fillOpacity: 0.045,
+    dashArray: "8 5",
+    fillOpacity: 0.025,
     interactive: false,
   }).addTo(overlays)
   const recenter = () =>
@@ -603,6 +608,17 @@ async function explore() {
     recenter()
   }
   recenter()
+  L.marker([ring.getBounds().getNorth(), center.lng], {
+    icon: L.divIcon({
+      className: "radius-label",
+      html: `${radius} m`,
+      iconSize: [56, 23],
+      iconAnchor: [28, 12],
+    }),
+    interactive: false,
+    keyboard: false,
+    zIndexOffset: -1000,
+  }).addTo(overlays)
   const tooltip = document.createElement("span")
   tooltip.textContent = address
   L.marker(center, {

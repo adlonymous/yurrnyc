@@ -9,7 +9,17 @@
   </head>
   <body>
     <header>
-      <strong><i data-lucide="building-2"></i>Yurr<span>NYC</span></strong>
+      <strong>
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="20" cy="20" r="20" fill="var(--accent)" />
+          <path d="M10 10 20 21 30 10M20 21V33" stroke="var(--ink)" stroke-width="5" fill="none" />
+          <g fill="white" stroke="var(--ink)" stroke-width="2.5">
+            <circle cx="11" cy="11" r="3.5" />
+            <circle cx="29" cy="11" r="3.5" />
+            <circle cx="20" cy="31" r="3.5" />
+          </g></svg
+        >YurrNYC
+      </strong>
       <form>
         <i data-lucide="search"></i
         ><input
@@ -62,26 +72,25 @@
           </div>
         </div>
         <div id="panel" hidden>
-          <section>
-            <small class="selected"><i data-lucide="map-pin"></i> Selected building</small>
+          <section class="station">
             <h1></h1>
-            <div id="identity"></div>
+            <div class="selected"><i data-lucide="map-pin"></i><span id="identity"></span></div>
           </section>
           <section>
             <h2>
-              <i data-lucide="building"></i> Building history
-              <button id="all-hpd">All records <i data-lucide="chevron-right"></i></button>
+              Building history
+              <button id="all-hpd">All records <i data-lucide="arrow-right"></i></button>
             </h2>
             <div id="housing"></div>
           </section>
           <section>
-            <h2>
-              <i data-lucide="layers"></i> Neighborhood <button id="visibility">Hide all</button>
-            </h2>
+            <h2>Neighborhood <button id="visibility">Hide all</button></h2>
             <div id="radius" role="group" aria-label="Search radius">
               <button>100 m</button><button aria-pressed="true">250 m</button><button>500 m</button>
             </div>
-            <div class="columns"><span>Map layers</span><span>Monthly</span><span>Total</span></div>
+            <div class="columns">
+              <span>Toggle layers</span><span>Monthly</span><span>Total</span>
+            </div>
             <div id="layers"></div>
             <p>
               Multiple reports can describe one incident. Inspections alone don’t confirm rodents.
