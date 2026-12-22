@@ -21,17 +21,20 @@ export const hpdSources = [
 ]
 
 /** Full bounded extracts avoid dropping rows that share an event timestamp. */
-export function hpdSlices() {
-  const dates = [
-    hpdPeriod.fromInclusive,
-    "2026-03-01",
-    "2026-06-01",
-    "2026-09-01",
-    hpdPeriod.toExclusive,
-  ]
+export function hpdSlices(years = 1) {
+  if (![1, 3, 4, 5].includes(years)) throw new Error("HPD years must be 1, 3, 4 or 5")
+  const dates = Array.from({ length: years }, (_, i) => {
+    const year = Number(hpdPeriod.toExclusive.slice(0, 4)) - years + i
+    return [`${year}-12-01`, `${year + 1}-03-01`, `${year + 1}-06-01`, `${year + 1}-09-01`]
+  }).flat()
+  dates.push(hpdPeriod.toExclusive)
   return hpdSources.flatMap((source) =>
     (source.date ? dates.slice(0, -1) : ["register"]).map((start, i) => ({
       ...source,
+      fields:
+        years > 1 && source.dataset === "wvxf-dwi5"
+          ? `${source.fields},originalcorrectbydate,newcorrectbydate,originalcertifybydate,newcertifybydate,certifieddate`
+          : source.fields,
       start,
       end: dates[i + 1]!,
       file: `${source.dataset}-${start}.csv`,

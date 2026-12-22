@@ -1,0 +1,60 @@
+name: Private staging candidate
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Reviewed refresh SHA-256
+        required: true
+        type: string
+      apply:
+        description: Create the isolated candidate after separate plan review
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: yurr-private-staging
+  cancel-in-progress: false
+jobs:
+  staging:
+    if: github.ref == 'refs/heads/main' && vars.ENABLE_PRIVATE_STAGING == 'true'
+    runs-on: [self-hosted, yurr-private]
+    environment: private-staging
+    timeout-minutes: 180
+    env:
+      STAGING_RELEASE: ${{ inputs.release }}
+      ALCHEMY_DIR: /var/lib/yurr-staging/alchemy
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Restore approved local build and data
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$STAGING_RELEASE" =~ ^[0-9a-f]{64}$ ]]
+          dir="/var/lib/yurr-staging/releases/$STAGING_RELEASE"
+          test "$(cat "$dir/revision")" = "$GITHUB_SHA"
+          test -d "$ALCHEMY_DIR"
+          mkdir -p .alchemy
+          ln -s "$dir/candidate" .alchemy/private-candidate
+          cp -a "$dir/dist" apps/api/dist
+          pnpm exec vitest run tests/staging.test.ts tests/staging-reconcile.test.ts
+      - name: Alchemy private candidate
+        shell: bash
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          STAGING_ACCOUNT_ID: ${{ vars.STAGING_ACCOUNT_ID }}
+          STAGING_KEY_SHA256: ${{ secrets.STAGING_KEY_SHA256 }}
+          APPLY: ${{ inputs.apply }}
+        run: |
+          set -euo pipefail
+          umask 077
+          stage="staging-${STAGING_RELEASE:0:16}"
+          pnpm exec alchemy plan --stage "$stage" --no-input
+          if [[ "$APPLY" == true ]]; then
+            pnpm exec alchemy deploy --stage "$stage" --yes --no-input
+          fi

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto"
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { parse } from "csv-parse/sync"
 import type { Miniflare } from "miniflare"
@@ -145,11 +145,22 @@ export async function publishAddresses(
 
 /** Load a complete local AddressPoint and Building Footprints download. */
 export function importNycAddresses(runtime: Miniflare, directory: string) {
+  const counts = join(directory, "counts.json")
+  const expected = existsSync(counts)
+    ? JSON.parse(readFileSync(counts, "utf8"))
+    : { points: 967871, footprints: 1082840 }
+  if (
+    !Number.isSafeInteger(expected.points) ||
+    !Number.isSafeInteger(expected.footprints) ||
+    expected.points < 900000 ||
+    expected.footprints < 1000000
+  )
+    throw new Error("Invalid address source counts")
   return publishAddresses(
     runtime,
     readFileSync(join(directory, "uf93-f8nk.csv")),
     readFileSync(join(directory, "5zhs-2jue.csv")),
     readFileSync(join(directory, "retrieved.txt"), "utf8"),
-    { points: 967871, footprints: 1082840 },
+    expected,
   )
 }

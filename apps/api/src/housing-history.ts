@@ -3,7 +3,7 @@ import { Schema } from "effect"
 import { AddressOrigin, resolveAddress } from "./resolve-address"
 import { validInspectionDate } from "./inspection-grid"
 import { investigationPage } from "./investigation-page"
-import { summarizeHousing, type HpdEvent } from "./hpd-events"
+import { housingTrends, summarizeHousing, violationSeverity, type HpdEvent } from "./hpd-events"
 
 /** HPD history requires an address and has building scope, never a radius. */
 export const HousingRequest = Schema.Struct({
@@ -45,6 +45,7 @@ export async function investigateHousing(db: D1Database, input: typeof HousingRe
     snapshotId: string
     fromInclusive: string
     toExclusive: string
+    transformVersion: number
   }
   if (fromInclusive < snapshot.fromInclusive || toExclusive > snapshot.toExclusive)
     return Response.json({ error: "Outside HPD coverage", snapshot }, { status: 422 })
@@ -88,7 +89,13 @@ export async function investigateHousing(db: D1Database, input: typeof HousingRe
         a.sourceId.localeCompare(b.sourceId),
     )
   if (offset && offset >= events.length) return invalid()
-  const evidence = events.slice(offset, offset + 250)
+  const evidence = events
+    .slice(offset, offset + 250)
+    .map((event) =>
+      snapshot.transformVersion >= 3 && event.kind === "violation"
+        ? { ...event, severity: violationSeverity(event.violationClass) }
+        : event,
+    )
   return Response.json({
     queryId,
     semanticVersion,
@@ -102,12 +109,19 @@ export async function investigateHousing(db: D1Database, input: typeof HousingRe
     },
     total: events.length,
     summary: summarizeHousing(events),
+    ...(snapshot.transformVersion >= 3 && { trends: housingTrends(events, query.period) }),
     evidence,
     nextCursor: offset + 250 < events.length ? `${queryId}:${offset + 250}` : null,
     warnings: [
       "Complaints are reports. Topic counts exclude flagged duplicates and can overlap.",
       "Open refers to violation status at extraction for inspections in the requested period. Older violations may remain open.",
       "Records without an exact HPD building link or with a conflicting BIN are excluded.",
+      ...(snapshot.transformVersion >= 3
+        ? [
+            "Recurring means reported in at least two complete December–February winters. Reports may describe separate incidents.",
+            "Correction deadlines, certification dates and closed status do not establish that repairs were completed.",
+          ]
+        : []),
       ...(link.excludedBinConflicts
         ? [
             `${link.excludedBinConflicts} records for this HPD building ID had a conflicting BIN across the full snapshot.`,

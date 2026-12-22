@@ -11,14 +11,15 @@ const digest = (bytes: Buffer | string) => createHash("sha256").update(bytes).di
 type FileInfo = { file: string; sha256: string; rows: number; retrievedAt: string }
 const validBin = (bin: string) => /^[1-5]\d{6}$/.test(bin) && !bin.endsWith("000000")
 
-/** Publish only after all nine source files pass count, agency ID and checksum checks. */
+/** Publish only after every quarter passes count, agency ID and checksum checks. */
 export async function importHpdHistory(runtime: Miniflare, directory: string) {
   const db = await runtime.getD1Database("INSPECTIONS")
   const bucket = await runtime.getR2Bucket("SNAPSHOTS")
   const files: FileInfo[] = JSON.parse(readFileSync(join(directory, "manifest.json"), "utf8"))
-  const slices = hpdSlices()
-  if (files.length !== slices.length) throw new Error("HPD source manifest incomplete")
-  const transformVersion = 2
+  const years = (files.length - 1) / 8
+  if (![1, 3, 4, 5].includes(years)) throw new Error("HPD source manifest incomplete")
+  const slices = hpdSlices(years)
+  const transformVersion = years === 1 ? 2 : 3
   const snapshotId = digest(JSON.stringify({ transformVersion, files }))
   if (
     await db.prepare("SELECT snapshot FROM hpd_releases WHERE snapshot=?").bind(snapshotId).first()
@@ -123,6 +124,13 @@ export async function importHpdHistory(runtime: Miniflare, directory: string) {
           violationStatus,
           currentStatus: row[7]!,
           statusDate: row[8]!,
+          ...(transformVersion === 3 && {
+            originalCorrectByDate: row[9] || null,
+            newCorrectByDate: row[10] || null,
+            originalCertifyByDate: row[11] || null,
+            newCertifyByDate: row[12] || null,
+            certifiedDate: row[13] || null,
+          }),
         }
         stats.violations++
       }
@@ -159,7 +167,8 @@ export async function importHpdHistory(runtime: Miniflare, directory: string) {
   }
   const manifest = JSON.stringify({
     snapshotId,
-    ...hpdPeriod,
+    fromInclusive: slices[1]!.start,
+    toExclusive: hpdPeriod.toExclusive,
     timezone: "America/New_York",
     transformVersion,
     files,

@@ -1,0 +1,174 @@
+.shortlist-actions,
+.shortlist-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.shortlist-actions {
+  margin-top: 12px;
+}
+.shortlist-actions button,
+.shortlist-dialog .record-header button {
+  color: white;
+  border: 1px solid;
+  min-height: 36px;
+  padding: 0 12px;
+}
+.shortlist-actions button:hover,
+.shortlist-dialog .record-header button:hover {
+  color: var(--ink);
+  background: var(--accent);
+}
+.shortlist-dialog {
+  width: min(620px, 100vw);
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+.shortlist-dialog:has(table) {
+  width: min(990px, 100vw);
+}
+.shortlist-dialog .record-header h2 {
+  margin: 0;
+}
+.shortlist-dialog [role="alert"]:not(:empty) {
+  margin-top: 12px;
+  color: var(--accent);
+}
+.shortlist-body {
+  padding: 16px 24px 40px;
+}
+.shortlist-body p {
+  margin: 0;
+}
+.shortlist-body button {
+  min-height: 40px;
+  color: var(--link);
+}
+.shortlist-body button:hover:enabled {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.shortlist-body > .shortlist-row {
+  justify-content: space-between;
+  margin: 8px 0 16px;
+}
+.shortlist-body > .shortlist-row button {
+  flex-shrink: 0;
+  background: var(--ink);
+  color: white;
+  padding: 0 14px;
+}
+.shortlist-body button:disabled {
+  cursor: default;
+  background: var(--line);
+  color: var(--muted);
+}
+.shortlist-body section {
+  padding: 14px 0 0;
+  border-top: 3px solid;
+}
+.shortlist-body section button:last-child {
+  margin-left: auto;
+  color: var(--muted);
+}
+.shortlist-body label {
+  gap: 10px;
+  cursor: pointer;
+  min-height: 40px;
+  padding: 6px 0;
+}
+.shortlist-body section > label {
+  font-size: 19px;
+  font-weight: 780;
+  letter-spacing: -0.02em;
+}
+.shortlist-body input {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+.shortlist-body details {
+  font-size: 14px;
+  color: var(--ink);
+  padding: 0 0 6px;
+}
+.shortlist-body summary {
+  font-weight: 700;
+  padding: 12px 0;
+}
+.shortlist-body details label:last-child {
+  display: block;
+  margin: 8px 0;
+  font-weight: 700;
+}
+.shortlist-body textarea {
+  display: block;
+  width: 100%;
+  font:
+    400 16px/1.5 Archivo,
+    Arial,
+    sans-serif;
+  padding: 10px;
+  margin-top: 6px;
+  border: 1px solid var(--muted);
+  resize: vertical;
+}
+.shortlist-table:focus-visible,
+.shortlist-body textarea:focus-visible {
+  outline: 3px solid #387ce0;
+  outline-offset: 2px;
+}
+.shortlist-table {
+  overflow: auto;
+  max-height: max(260px, calc(100dvh - 240px));
+  margin: 12px 0;
+}
+.shortlist-table table {
+  width: 100%;
+  border-spacing: 0;
+  text-align: right;
+  line-height: 1.35;
+}
+.shortlist-table caption {
+  font-size: 18px;
+  font-weight: 780;
+  text-align: left;
+  padding-bottom: 12px;
+}
+.shortlist-table :is(th, td) {
+  min-width: 140px;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.shortlist-table th:first-child {
+  position: sticky;
+  left: 0;
+  background: white;
+  text-align: left;
+}
+.shortlist-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: white;
+}
+.shortlist-table thead th:first-child {
+  z-index: 2;
+}
+.shortlist-table th[scope="rowgroup"] {
+  position: static;
+  border-top: 3px solid;
+  font-size: 16px;
+}
+@media (max-width: 540px) {
+  .shortlist-body,
+  .shortlist-dialog .record-header {
+    padding-inline: 14px;
+  }
+  .shortlist-table :is(th, td) {
+    min-width: 108px;
+    padding-inline: 4px;
+  }
+}

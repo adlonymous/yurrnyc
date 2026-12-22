@@ -24,10 +24,17 @@
         <i data-lucide="search"></i
         ><input
           aria-label="Street address and borough"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-controls="suggestions"
+          aria-expanded="false"
+          autocomplete="off"
+          maxlength="200"
           placeholder="Street address, borough"
           required
           value="2860 Grand Concourse, Bronx"
         /><button aria-label="Search address"><i data-lucide="arrow-right"></i></button>
+        <div id="suggestions" role="listbox" aria-label="Address matches" hidden></div>
       </form>
       <label
         ><i data-lucide="calendar-days"></i
@@ -75,6 +82,10 @@
           <section class="station">
             <h1></h1>
             <div class="selected"><i data-lucide="map-pin"></i><span id="identity"></span></div>
+            <div class="station-actions">
+              <div id="shortlist"></div>
+              <button id="share">Copy link</button>
+            </div>
           </section>
           <section>
             <h2>
@@ -82,6 +93,8 @@
               <button id="all-hpd">All records <i data-lucide="arrow-right"></i></button>
             </h2>
             <div id="housing"></div>
+            <div id="properties"></div>
+            <div id="trends"></div>
           </section>
           <section>
             <h2>Neighborhood <button id="visibility">Hide all</button></h2>
@@ -95,6 +108,51 @@
             <p>
               Multiple reports can describe one incident. Inspections alone don’t confirm rodents.
             </p>
+          </section>
+          <section>
+            <h2>Places & street activity</h2>
+            <div id="nearby"></div>
+          </section>
+          <section>
+            <details id="sources">
+              <summary>Sources & changes</summary>
+              <div id="coverage"></div>
+              <p>
+                Independent project. Sources may be incomplete or revised. No agency endorsement.
+              </p>
+              <p>
+                NYC Open Data: normalized OTI addresses (uf93-f8nk) matched by building ID to
+                footprints (5zhs-2jue). Rounded street, boundary and park geometry from OTI, DCP and
+                NYC Parks.
+                <a href="/nyc/build.json" target="_blank" rel="noreferrer">Map build & sources</a>.
+              </p>
+              <p>
+                HPD complaints and violations (ygpa-z7cr, wvxf-dwi5) use registered buildings
+                (kj4p-ruqc). NYC 311 (erm2-nwe9) and DOHMH inspections (p937-wjvj) are filtered by
+                topic, dates and distance. Inspection intensity varies.
+                <a
+                  href="https://www.nyc.gov/site/doh/health/health-topics/rat-inspections.page"
+                  target="_blank"
+                  rel="noreferrer"
+                  >DOHMH guidance</a
+                >.
+              </p>
+              <p>
+                <a
+                  href="https://opendata.cityofnewyork.us/overview/#termsofuse"
+                  target="_blank"
+                  rel="noreferrer"
+                  >NYC Open Data terms</a
+                >
+                ·
+                <a
+                  href="https://data.ny.gov/api/views/77gx-ii52/files/ef0c1840-ad54-4240-92fd-6397c49fde46?filename=OPEN-NY_20Terms_20of_20Use.pdf"
+                  target="_blank"
+                  rel="noreferrer"
+                  >Open NY terms</a
+                >
+              </p>
+            </details>
           </section>
           <button id="ask"><i data-lucide="messages-square"></i> Ask YurrNYC</button>
         </div>

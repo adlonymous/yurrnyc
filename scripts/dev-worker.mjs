@@ -1,4 +1,6 @@
 import { createLocalWorker } from "./local-worker.ts"
+import { importNeighborhood } from "./neighborhood-import.ts"
+import { importProperties } from "./property-import.ts"
 import { importServiceRequests } from "./service-request-import.ts"
 import { importHpdHistory } from "./hpd-import.ts"
 import { importNycAddresses } from "./address-import.ts"
@@ -6,6 +8,12 @@ import { initializeInspections, importCityInspections } from "./inspection-impor
 
 const runtime = createLocalWorker(Number(process.env.PORT ?? 8787))
 await initializeInspections(runtime)
+if (process.env.NYC_PROPERTY_DIR)
+  console.log("Published properties", await importProperties(runtime, process.env.NYC_PROPERTY_DIR))
+for (const directory of [process.env.NYC_PLACES_DIR, process.env.NYC_STREETS_DIR]) {
+  if (directory)
+    console.log("Published neighborhood layers", await importNeighborhood(runtime, directory))
+}
 if (process.env.NYC_311_DIR)
   console.log(
     "Published service requests",

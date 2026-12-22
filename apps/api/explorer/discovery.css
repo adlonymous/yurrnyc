@@ -1,0 +1,153 @@
+header form {
+  position: relative;
+}
+#suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: white;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  z-index: 2000;
+  max-height: 42dvh;
+  overflow: auto;
+  box-shadow: 0 6px 16px #1113;
+}
+#suggestions button {
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  padding: 10px 12px;
+  background: white;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.4;
+  border-bottom: 1px solid var(--line);
+}
+#suggestions button:hover,
+#suggestions [aria-selected="true"] {
+  background: #fff2b0;
+  color: var(--ink);
+}
+.station-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+#share {
+  color: var(--accent);
+  min-height: 36px;
+}
+#share:hover {
+  text-decoration: underline;
+}
+.building-choices {
+  max-height: 190px;
+  overflow: auto;
+}
+.building-choices button {
+  text-align: left;
+  border-top: 1px solid var(--line);
+}
+#coverage p {
+  overflow-wrap: anywhere;
+}
+#nearby summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  font-size: 14px;
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+#nearby summary b {
+  margin-left: auto;
+}
+#nearby details:not([open]) .bullet {
+  color: var(--route);
+  background: white;
+}
+#nearby details[open] {
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--ink);
+}
+#nearby a {
+  color: var(--link);
+}
+#nearby details {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+#nearby summary {
+  font-weight: 650;
+}
+#nearby input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--ink);
+  margin: 12px 0 6px;
+  font-size: 16px;
+}
+.nearby-list button[hidden] {
+  display: none;
+}
+#nearby p:empty {
+  display: none;
+}
+.station-actions .shortlist-actions button {
+  padding: 0 9px;
+}
+@media (max-width: 380px) {
+  .station-actions,
+  .station-actions .shortlist-actions {
+    gap: 6px;
+    font-size: 13px;
+  }
+  .station-actions .shortlist-actions button {
+    padding: 0 6px;
+  }
+}
+#nearby button {
+  min-height: 42px;
+  color: var(--link);
+}
+.nearby-list {
+  max-height: 280px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.nearby-list button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 4px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.nearby-list button:hover {
+  background: #fff6cf;
+}
+.nearby-list span {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+#credits {
+  display: inline;
+  color: var(--link);
+  font-size: 11px;
+}
+#credits:hover {
+  text-decoration: underline;
+}
+#map .leaflet-control-attribution {
+  max-width: 95%;
+  text-align: right;
+  background: #fffffff2;
+}

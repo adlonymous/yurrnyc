@@ -30,11 +30,28 @@ export function inInspectionBounds(latitude: number, longitude: number) {
   return latitude >= 40.45 && latitude <= 40.95 && longitude >= -74.3 && longitude <= -73.65
 }
 
-/** Source event times are local NYC timestamps without a UTC offset. */
+/** DOHMH result labels include interventions as well as inspection findings. */
+export function inspectionResultCounts() {
+  return {
+    "Bait applied": 0,
+    "Cleanup done": 0,
+    "Failed for Other Reason": 0,
+    "Failed for Rat Activity": 0,
+    "Failed for Rat Activity and Other Reason": 0,
+    "Monitoring visit": 0,
+    Passed: 0,
+    "Stoppage done": 0,
+  }
+}
+
+/** Exact result values from NYC Open Data p937-wjvj. */
+export type InspectionResult = keyof ReturnType<typeof inspectionResultCounts>
+
+/** Source times are NYC local; the frozen v1 extract has no result column. */
 export type InspectionGroup = [
   latitude: number,
   longitude: number,
-  events: [id: string, inspectedAt: string][],
+  events: [id: string, inspectedAt: string, result?: InspectionResult][],
 ]
 
 /** Reject normalized invalid dates such as February 30. */

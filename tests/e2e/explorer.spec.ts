@@ -12,7 +12,7 @@ test("explorer keeps address and snapshot pins across radius changes and pages",
   await page.route("**/v1/investigations", async (route) => {
     const body = route.request().postDataJSON()
     requests.push(body)
-    if (body.area.origin.address === "missing") {
+    if (body.area.origin.address === "MISSING") {
       await route.fulfill({ status: 404, json: { error: "No exact NYC address match" } })
       return
     }
@@ -116,7 +116,7 @@ test("explorer keeps address and snapshot pins across radius changes and pages",
   ).toBe(true)
   await page.setViewportSize({ width: 375, height: 800 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
-  await page.getByRole("textbox").fill("missing")
+  await page.getByRole("combobox", { name: "Street address and borough" }).fill("missing")
   await page.getByRole("button", { name: "Search address" }).click()
   await expect(page.getByRole("status")).toContainText("No exact NYC address match")
   await expect(page.locator(".pin")).toHaveCount(0)

@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises"
 import { gzipSync } from "node:zlib"
 import { join } from "node:path"
+import { createHash } from "node:crypto"
 
 type Coord = [number, number]
 type Area = { coordinates: Coord[][][] }
@@ -10,8 +11,9 @@ type Road = {
   streetwidth?: string
   rw_type?: string
 }
-const root = "apps/api/dist/public/nyc"
+const root = process.env.NYC_BASEMAP_OUTPUT ?? "apps/api/dist/public/nyc"
 await mkdir(root, { recursive: true })
+const inputs: { url: string; sha256: string; retrievedAt: string }[] = []
 async function load<T>(id: string, select: string, limit: number, where?: string) {
   const url = new URL(`https://data.cityofnewyork.us/resource/${id}.json`)
   url.searchParams.set("$select", select)
@@ -19,7 +21,13 @@ async function load<T>(id: string, select: string, limit: number, where?: string
   if (where) url.searchParams.set("$where", where)
   const response = await fetch(url, { signal: AbortSignal.timeout(240000) })
   if (!response.ok) throw new Error(`Basemap source ${id}: ${response.status}`)
-  const result = (await response.json()) as T[]
+  const bytes = await response.text()
+  inputs.push({
+    url: url.href,
+    sha256: createHash("sha256").update(bytes).digest("hex"),
+    retrievedAt: new Date().toISOString(),
+  })
+  const result = JSON.parse(bytes) as T[]
   if (!result.length || result.length >= limit) throw new Error(`Incomplete basemap source ${id}`)
   console.log(id, result.length)
   return result
@@ -75,15 +83,28 @@ async function flush(layer: string) {
 await flush("streets")
 if (!process.argv.includes("--streets-only")) {
   for (const borough of [2, 1, 3, 4, 5]) {
-    const data = await load<{ the_geom?: Area }>(
+    const data = await load<{ the_geom?: Area; bin: string; doitt_id: string }>(
       "5zhs-2jue",
-      "the_geom",
+      "the_geom,bin,doitt_id",
       500000,
       `bin between ${borough}000000 and ${borough}999999`,
     )
     for (const building of data)
       for (const shape of building.the_geom?.coordinates ?? [])
-        add(shape[0]!, [id++, "building", "", 0, shape.map(rounded)])
+        add(shape[0]!, [id++, "building", building.bin, 0, shape.map(rounded), building.doitt_id])
   }
   await flush("buildings")
 }
+await writeFile(
+  join(root, "build.json"),
+  JSON.stringify({
+    generatedAt: new Date().toISOString(),
+    inputs,
+    sources: [
+      "gthc-hcne",
+      "inkn-q76z",
+      "enfh-gkve",
+      ...(process.argv.includes("--streets-only") ? [] : ["5zhs-2jue"]),
+    ],
+  }),
+)

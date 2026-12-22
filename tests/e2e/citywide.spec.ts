@@ -1,0 +1,71 @@
+import { test, expect } from "@playwright/test"
+import { createHash } from "node:crypto"
+
+test("citywide renter investigation, local notes, pins and seven neighborhood layers", async ({
+  page,
+}) => {
+  test.skip(!process.env.CITYWIDE, "Requires the full local NYC releases")
+  test.setTimeout(90000)
+  const errors: string[] = []
+  page.on("pageerror", (error) => errors.push(error.message))
+  await page.goto("/")
+  await expect(page.locator("#housing")).toContainText("28", { timeout: 15000 })
+  await expect(page.locator("#properties summary").first()).toBeVisible()
+  await page.locator("#trends summary").first().click()
+  await expect(page.locator("#trends")).toContainText("2023")
+  await page.locator("#trends summary").first().click()
+  await page.getByRole("button", { name: /Rodent inspections/ }).click()
+  await expect(page.locator("#details")).toContainText("rat activity")
+  await page.keyboard.press("Escape")
+  await page.getByLabel("Show Noise").uncheck()
+  const receipt = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/v1/neighborhood") &&
+      response.request().postDataJSON().layer === "amenities",
+  )
+  for (const section of await page.locator("#nearby details").all()) {
+    await section.locator("summary").click()
+    await expect(section).toContainText("Retrieved", { timeout: 10000 })
+  }
+  const url = page.url()
+  const digest = (await (await receipt).json()).manifest.sha256
+  const params = new URLSearchParams(new URL(url).hash.slice(1))
+  expect(params.get("layers")?.split(",")).toHaveLength(7)
+  const file = await page.request.get(`/v1/amenities/${params.get("amenities")}.ndjson`)
+  expect(file.ok()).toBe(true)
+  expect(
+    createHash("sha256")
+      .update(await file.body())
+      .digest("hex"),
+  ).toBe(digest)
+  await expect(page.locator(".leaflet-control-attribution")).toContainText(
+    "OpenStreetMap contributors",
+  )
+  await page.locator("#credits").click()
+  await expect(page.locator("#coverage")).toBeVisible()
+  await page.getByRole("button", { name: "Save address" }).click()
+  await page.locator(".shortlist-dialog textarea").first().fill("Private viewing notes")
+  await page.keyboard.press("Escape")
+  await page.reload()
+  await expect(page.locator("#nearby details[open]")).toHaveCount(7, { timeout: 10000 })
+  await expect(page.getByLabel("Show Noise")).not.toBeChecked()
+  expect(page.url()).toBe(url)
+  await page.getByRole("button", { name: "Checklist & notes" }).click()
+  await expect(page.locator(".shortlist-dialog textarea").first()).toHaveValue(
+    "Private viewing notes",
+  )
+  await page.keyboard.press("Escape")
+  const search = page.getByLabel("Street address and borough")
+  await search.fill("1295 Amsterdam")
+  await expect(page.locator("#suggestions")).toContainText("MANHATTAN")
+  await search.press("ArrowDown")
+  await search.press("Enter")
+  await expect(page.locator("h1")).toContainText("Amsterdam", { timeout: 15000 })
+  await expect(page.locator("#shortlist")).toContainText("Shortlist (1)")
+  await page.getByRole("button", { name: "Save address" }).click()
+  await expect(page.locator(".shortlist-dialog section")).toHaveCount(2)
+  await page.keyboard.press("Escape")
+  await page.setViewportSize({ width: 320, height: 720 })
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320)
+  expect(errors).toEqual([])
+})

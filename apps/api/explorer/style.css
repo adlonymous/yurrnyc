@@ -1,4 +1,8 @@
 @import "leaflet/dist/leaflet.css";
+@import "./shortlist.css";
+@import "./discovery.css";
+@import "./housing-trends.css";
+@import "./properties.css";
 @font-face {
   font-family: Archivo;
   font-weight: 100 900;

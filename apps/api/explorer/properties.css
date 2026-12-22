@@ -1,0 +1,51 @@
+.property-facts {
+  margin-top: 12px;
+  padding: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.property-facts summary {
+  color: var(--ink);
+  font-weight: 780;
+  font-size: 16px;
+  padding: 10px 0 6px;
+}
+.property-facts summary:hover,
+.property-facts a:hover {
+  color: var(--link);
+}
+.property-facts p {
+  margin: 4px 0;
+}
+.property-facts time {
+  display: inline-block;
+}
+.property-facts a {
+  color: var(--ink);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+.property-facts a:focus-visible {
+  outline: 3px solid #387ce0;
+  outline-offset: 2px;
+}
+.property-facts dl {
+  color: var(--ink);
+  font-size: 14px;
+  margin: 8px 0;
+}
+.property-facts dl > div {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+.property-facts dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 650;
+}
+.property-facts dl + p {
+  margin-bottom: 16px;
+}

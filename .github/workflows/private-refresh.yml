@@ -1,0 +1,46 @@
+name: Prepare private staging refresh
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "21 7 * * 1"
+permissions:
+  contents: read
+concurrency:
+  group: yurr-private-staging
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main' && vars.ENABLE_PRIVATE_REFRESH == 'true'
+    runs-on: [self-hosted, yurr-private]
+    timeout-minutes: 180
+    env:
+      STAGING_SOURCES: /var/lib/yurr-staging/sources
+      TURBO_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm check
+      - name: Refresh source extracts and rebuild all basemap tiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test -d "$STAGING_SOURCES"
+          test -d /var/lib/yurr-staging/releases
+          command -v uv
+          export STAGING_SOURCES="$STAGING_SOURCES/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          node scripts/refresh-sources.ts "$STAGING_SOURCES"
+          test -f "$STAGING_SOURCES/complete.json"
+          pnpm build:basemap
+          node --max-old-space-size=16384 scripts/staging-prepare.ts
+          node scripts/staging-verify.ts
+          release=$(sha256sum .alchemy/private-candidate/manifest.json | cut -d' ' -f1)
+          out="/var/lib/yurr-staging/releases/$release"
+          mkdir "$out"
+          mv .alchemy/private-candidate "$out/candidate"
+          mv apps/api/dist "$out/dist"
+          echo "$GITHUB_SHA" > "$out/revision"
+          echo "$STAGING_SOURCES" > "$out/source-directory"
+          echo "Prepared $release at $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"

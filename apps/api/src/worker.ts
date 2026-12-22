@@ -1,24 +1,72 @@
 import { Effect, Schema } from "effect"
-import type { D1Database } from "@cloudflare/workers-types"
+import type { D1Database, R2Bucket } from "@cloudflare/workers-types"
 import { handleInvestigation } from "./investigations"
+import { searchAddresses } from "./address-search"
+import { handleNeighborhood } from "./neighborhood"
+import { handleProperties } from "./properties"
 import { DistanceRequest, distanceMeters } from "@yurrnyc/geospatial"
 
 const decodeRequest = Schema.decodeUnknownEffect(DistanceRequest)
 
-function handleRequest(request: Request, env: { INSPECTIONS: D1Database }) {
+type WorkerBindings = { INSPECTIONS: D1Database; SNAPSHOTS?: R2Bucket }
+function handleRequest(request: Request, env: WorkerBindings) {
   return Effect.gen(function* () {
     const path = new URL(request.url).pathname
+    const release = path.match(/^\/v1\/amenities\/([a-f0-9]{64})\.ndjson$/)?.[1]
+    if (release) {
+      if (request.method !== "GET")
+        return new Response(null, { status: 405, headers: { Allow: "GET" } })
+      const file = yield* Effect.tryPromise(async () =>
+        env.SNAPSHOTS?.get(`neighborhood/${release}/amenities.ndjson`),
+      )
+      if (!file) return new Response(null, { status: 404 })
+      return new Response(file.body as unknown as ReadableStream, {
+        headers: {
+          "Content-Type": "application/x-ndjson",
+          "Content-Disposition": `attachment; filename="amenities-${release}.ndjson"`,
+          Link: '<https://opendatacommons.org/licenses/odbl/1-0/>; rel="license"',
+        },
+      })
+    }
+    if (path === "/v1/addresses") {
+      if (request.method !== "GET")
+        return new Response(null, { status: 405, headers: { Allow: "GET" } })
+      return yield* Effect.tryPromise(() => searchAddresses(request, env.INSPECTIONS)).pipe(
+        Effect.catch(() =>
+          Effect.succeed(Response.json({ error: "Address index unavailable" }, { status: 503 })),
+        ),
+      )
+    }
     if (path === "/health") {
       return request.method === "GET"
         ? Response.json({ service: "yurrnyc", status: "ok" })
         : new Response(null, { status: 405, headers: { Allow: "GET" } })
     }
-    if (path !== "/v1/distance" && path !== "/v1/investigations")
+    if (
+      path !== "/v1/distance" &&
+      path !== "/v1/investigations" &&
+      path !== "/v1/neighborhood" &&
+      path !== "/v1/properties"
+    )
       return new Response(null, { status: 404 })
     if (request.method !== "POST") {
       return new Response(null, { status: 405, headers: { Allow: "POST" } })
     }
     if (path === "/v1/investigations") return yield* handleInvestigation(request, env.INSPECTIONS)
+    if (path === "/v1/properties")
+      return yield* Effect.tryPromise(() => handleProperties(request, env.INSPECTIONS)).pipe(
+        Effect.catch(() =>
+          Effect.succeed(Response.json({ error: "Property index unavailable" }, { status: 503 })),
+        ),
+      )
+    if (path === "/v1/neighborhood")
+      return yield* Effect.tryPromise(() => handleNeighborhood(request, env.INSPECTIONS)).pipe(
+        Effect.catch(() =>
+          Effect.succeed(
+            Response.json({ error: "Neighborhood index unavailable" }, { status: 503 }),
+          ),
+        ),
+      )
     const data = yield* Effect.tryPromise(() => request.json()).pipe(Effect.flatMap(decodeRequest))
     return Response.json({ meters: distanceMeters(data), model: "WGS84" })
   }).pipe(
@@ -30,7 +78,7 @@ function handleRequest(request: Request, env: { INSPECTIONS: D1Database }) {
 
 /** Only the HTTP boundary runs the Effect program. */
 export default {
-  fetch(request: Request, env: { INSPECTIONS: D1Database }) {
+  fetch(request: Request, env: WorkerBindings) {
     return Effect.runPromise(handleRequest(request, env))
   },
 }

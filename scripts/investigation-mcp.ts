@@ -3,6 +3,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js"
 import { z } from "zod"
 import { hpdPeriod } from "./hpd-sources.ts"
+import { neighborhoodLayers } from "../apps/api/src/neighborhood-layers.ts"
 
 // The MCP host chooses a local port. Tool arguments cannot supply a URL or headers.
 const port = z.coerce
@@ -58,13 +59,14 @@ const datasets = {
   housing_conditions: ["ygpa-z7cr", "wvxf-dwi5"],
   service_requests: ["erm2-nwe9"],
   rodent_inspections: ["p937-wjvj"],
+  neighborhood: [],
 }
 type Capability = keyof typeof datasets
 type ToolInput = {
   cursor?: string | undefined
   pageOffset?: number | undefined
   expectedQueryId?: string | undefined
-  area: object
+  area?: object
 }
 function result(data: Record<string, unknown>, isError = false): CallToolResult {
   return {
@@ -80,13 +82,16 @@ async function investigate(capability: Capability, input: ToolInput, signal: Abo
   if (pageOffset && !expectedQueryId)
     return result({ error: "Use the complete nextArguments returned by the previous call." }, true)
   try {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      redirect: "error",
-      signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ city: "us-ny-nyc", capability, period: hpdPeriod, ...args }),
-    })
+    const response = await fetch(
+      capability === "neighborhood" ? new URL("/v1/neighborhood", endpoint) : endpoint,
+      {
+        method: "POST",
+        redirect: "error",
+        signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ city: "us-ny-nyc", capability, period: hpdPeriod, ...args }),
+      },
+    )
     const data = (await response.json()) as Record<string, unknown>
     if (!response.ok) {
       const { error, candidates, addressVersion, links, point, snapshot } = data
@@ -146,7 +151,12 @@ async function investigate(capability: Capability, input: ToolInput, signal: Abo
       queryId,
       query,
       semanticVersion,
-      datasets: datasets[capability],
+      datasets:
+        capability === "neighborhood"
+          ? (data.manifest as { sources: { id: string }[] }).sources.map((source) => source.id)
+          : datasets[capability],
+      ...(data.manifest ? { manifest: data.manifest } : {}),
+      ...(data.trends ? { trends: data.trends } : {}),
       resolution: identity,
       total,
       summary,
@@ -194,7 +204,7 @@ server.registerTool(
   "rodent_inspections",
   {
     description:
-      "Nearby NYC rodent inspection records from December 2021 through November 2026. No outcomes; cannot establish infestation. Returns full count and up to 20 evidence rows plus nextArguments.",
+      "Nearby NYC rodent inspection records from December 2021 through November 2026. Result labels when available describe visits and cannot establish current infestation. Returns full count and up to 20 evidence rows plus nextArguments.",
     annotations,
     inputSchema: z.strictObject({
       ...common,
@@ -203,5 +213,53 @@ server.registerTool(
     }),
   },
   (args, { signal }) => investigate("rodent_inspections", args, signal),
+)
+server.registerTool(
+  "neighborhood",
+  {
+    description:
+      "Nearby NYC permits, parking signs, transit, parks, essentials and reported incidents. Cite manifest sources, date coverage and limitations. Undated inventories ignore dates. Distances are straight-line; signs do not establish availability and incidents do not predict safety.",
+    annotations,
+    inputSchema: z.strictObject({
+      ...common,
+      origin: address,
+      radiusMeters: nearby.shape.radiusMeters,
+      layer: z.enum(neighborhoodLayers),
+    }),
+  },
+  (args, { signal }) => investigate("neighborhood", args, signal),
+)
+server.registerTool(
+  "building_facts",
+  {
+    description:
+      "PLUTO lot facts and HPD registered organizations, including ambiguity and missing links. Cite snapshot ID, lot and registration source.",
+    annotations,
+    inputSchema: z.strictObject({ origin: address, snapshotId: hash.optional() }),
+  },
+  async (args, { signal }) => {
+    try {
+      const response = await fetch(new URL("/v1/properties", endpoint), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        redirect: "error",
+        body: JSON.stringify(args),
+        signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
+      })
+      const data = (await response.json()) as Record<string, unknown>
+      if (!response.ok)
+        return result(
+          {
+            error: data.error,
+            addressVersion: data.addressVersion,
+            candidates: Array.isArray(data.candidates) ? data.candidates.slice(0, 20) : undefined,
+          },
+          true,
+        )
+      return result({ ...data, resolution: undefined })
+    } catch {
+      return result({ error: "Cannot read building facts from the local Worker." }, true)
+    }
+  },
 )
 await server.connect(new StdioServerTransport())

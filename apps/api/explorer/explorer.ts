@@ -14,7 +14,19 @@ import { drawBasemap } from "./basemap"
 import { activityChart, evidenceDate, monthlyEvidence } from "./evidence-timeline"
 import { summarizeHousing } from "../src/hpd-events"
 import type { NycAddressPoint } from "../src/nyc-address"
-import { answerQuestion, planQuestion, type InvestigationRecord } from "./investigation-agent"
+import {
+  answerQuestion,
+  planQuestion,
+  inspectionNote,
+  type InvestigationRecord,
+} from "./investigation-agent"
+import { rememberAddress, setupDiscovery } from "./address-discovery"
+import { setupShortlist } from "./shortlist"
+import { normalizeListingAddress } from "../src/nyc-address"
+import { renderProperties } from "./properties"
+import { renderHousingTrends } from "./housing-trends"
+import { neighborhoodLayers, type NeighborhoodLayer } from "../src/neighborhood-layers"
+import { renderNeighborhood } from "./neighborhood"
 
 createIcons({
   icons: {
@@ -44,11 +56,33 @@ const map = L.map("map", {
     [40.96, -73.66],
   ],
 }).setView([40.870331, -73.890127], 16)
-map.attributionControl.setPrefix("Leaflet · NYC Open Data")
+map.attributionControl.setPrefix(
+  '<a href="/leaflet-license.txt" target="_blank" rel="noreferrer">Leaflet</a> · <button id="credits">NYC Open Data · Sources & changes</button>',
+)
+el("map").addEventListener(
+  "click",
+  (event) => {
+    if (!(event.target instanceof Element) || event.target.id !== "credits") return
+    showChat(false)
+    const details = el("sources") as HTMLDetailsElement
+    details.open = true
+    details.querySelector("summary")!.focus()
+    details.scrollIntoView({ block: "nearest" })
+  },
+  true,
+)
 L.control.zoom({ position: "topright" }).addTo(map)
 L.control.scale({ imperial: false }).addTo(map)
 new ResizeObserver(() => map.invalidateSize()).observe(el("map"))
-void drawBasemap(map, el("notice")).catch(() => {
+const buildingChoices = setupDiscovery(field, ({ address, addressVersion, addressPointId }) =>
+  search({ address, addressVersion, addressPointId }),
+)
+void drawBasemap(map, el("notice"), (bin, at) => {
+  const content = document.createElement("div")
+  content.className = "building-choices"
+  map.openPopup(content, at, { minWidth: Math.min(245, map.getSize().x - 66) })
+  void buildingChoices(bin, origin.addressVersion, content)
+}).catch(() => {
   el("notice").hidden = false
 })
 const overlays = L.layerGroup().addTo(map)
@@ -85,6 +119,12 @@ type Page = {
   warnings: string[]
   total: number
   summary: Record<string, number>
+  snapshot?: {
+    fromInclusive: string
+    toExclusive: string
+    files?: { retrievedAt?: string }[]
+    sources?: { retrievedAt?: string }[]
+  }
 }
 type Failure = { error: string; addressVersion?: string; candidates?: NycAddressPoint[] }
 type Result = Page | Failure
@@ -100,7 +140,8 @@ function button(label: string, action: () => void) {
   return b
 }
 function describe(item: RecordItem) {
-  if ("inspectedAt" in item) return "Rodent inspection"
+  if ("inspectedAt" in item)
+    return item.result ? `Rodent inspection · ${item.result}` : "Rodent inspection"
   if ("createdAt" in item) return `${item.complaintType} · ${item.agency} · ${item.status}`
   if (item.kind === "violation")
     return `Class ${item.violationClass} violation · ${item.violationStatus} · ${item.currentStatus}`
@@ -133,7 +174,7 @@ function records(title: string, page: Page, items: RecordItem[]) {
     ? `Problems use receipt dates and violations use inspection dates. Open status reflects extraction time. One complaint can include several problems.`
     : capability === "service_requests"
       ? "Several requests can describe one incident. Nearby reports don’t establish conditions at this building."
-      : "Inspection outcomes are unavailable. These records cannot confirm an infestation."
+      : inspectionNote(items)
   const months = monthlyEvidence(items, period)
   const total = document.createElement("b")
   total.setAttribute("role", "status")
@@ -394,6 +435,7 @@ function renderLayers(services: Result, inspections: Result) {
       if (toggle.checked) hidden.delete(key)
       else hidden.add(key)
       update()
+      syncView()
     }
     const open = button(name, () => records(name, result, items))
     const total = document.createElement("b")
@@ -410,12 +452,95 @@ function renderLayers(services: Result, inspections: Result) {
       else hidden.add(key)
     for (const input of target.querySelectorAll("input")) input.checked = show
     update()
+    syncView()
   }
   update()
 }
 let snapshots: Record<string, string> = {}
 const names = ["service_requests", "rodent_inspections", "housing_conditions"] as const
 let active: Result[] = []
+const enabled = new Set<NeighborhoodLayer>()
+const shortlist = setupShortlist(el("shortlist"), restore)
+function syncView() {
+  const first = active.find((r): r is Page => !("error" in r))
+  if (!first || !origin.addressVersion || !origin.addressPointId) return
+  const hash =
+    "#" +
+    new URLSearchParams({
+      address: origin.address,
+      point: origin.addressPointId,
+      version: origin.addressVersion,
+      date: dates.value,
+      radius: String(radius),
+      hidden: [...hidden].sort().join(","),
+      layers: [...enabled].sort().join(","),
+      ...Object.fromEntries(Object.entries(snapshots).sort()),
+    })
+  history.replaceState(null, "", hash)
+  el("share").textContent = "Copy link"
+  const [service, inspections, housing] = active
+  shortlist.update({
+    hash,
+    address: first.resolution.address,
+    bin: first.resolution.bin,
+    radius,
+    period: dates.selectedOptions[0]!.textContent!,
+    ...(service && !("error" in service) ? { services: service.summary } : {}),
+    ...(inspections && !("error" in inspections) ? { inspections: inspections.total } : {}),
+    ...(housing && !("error" in housing)
+      ? { housing: summarizeHousing(housing.evidence.filter((row) => "kind" in row)) }
+      : {}),
+  })
+}
+el("share").onclick = async () => {
+  const url = location.href
+  try {
+    await navigator.clipboard.writeText(url)
+    el("share").textContent = "Copied"
+  } catch {
+    window.prompt("Copy this investigation link", url)
+  }
+}
+function restore(hash: string) {
+  const params = new URLSearchParams(hash.slice(1))
+  const address = params.get("address"),
+    addressVersion = params.get("version"),
+    addressPointId = params.get("point"),
+    date = params.get("date"),
+    meters = Number(params.get("radius"))
+  const pins: Record<string, string> = {}
+  const valid = (id: string | null) => !!id && /^[a-f0-9]{64}$/.test(id)
+  for (const key of [...names, ...neighborhoodLayers, "properties"]) {
+    const pin = params.get(key)
+    if (pin !== null) pins[key] = pin
+  }
+  if (
+    !address ||
+    address.length > 200 ||
+    !addressVersion ||
+    !valid(addressVersion) ||
+    !addressPointId ||
+    !/^\d+$/.test(addressPointId) ||
+    !date ||
+    ![...dates.options].some((o) => o.value === date) ||
+    ![100, 250, 500].includes(meters) ||
+    !Object.values(pins).every(valid) ||
+    !names.some((k) => pins[k])
+  ) {
+    el("status").textContent =
+      "This investigation link is incomplete. Search for an address to start again."
+    return
+  }
+  dates.value = date
+  setRadius(meters)
+  hidden.clear()
+  enabled.clear()
+  for (const key of Object.keys(topics) as Topic[])
+    if (params.get("hidden")?.split(",").includes(key)) hidden.add(key)
+  for (const key of neighborhoodLayers)
+    if (params.get("layers")?.split(",").includes(key)) enabled.add(key)
+  search({ address, addressVersion, addressPointId }, pins)
+}
 let chatting = false
 const question = document.querySelector<HTMLInputElement>("#question input")!
 const thread = el("thread")
@@ -481,6 +606,7 @@ async function askQuestion(text: string) {
         date: dates.value,
         snapshots: { ...snapshots },
         hidden: [...hidden],
+        enabled: [...enabled],
         queryId: page.queryId,
       }
       const cite = button(
@@ -493,6 +619,8 @@ async function askQuestion(text: string) {
           snapshots = { ...saved.snapshots }
           hidden.clear()
           for (const key of saved.hidden) hidden.add(key)
+          enabled.clear()
+          for (const key of saved.enabled) enabled.add(key)
           setRadius(saved.radius)
           if (!(await explore())) return
           const restored = active[index]
@@ -522,6 +650,8 @@ async function explore() {
   const { signal } = request
   const status = el("status")
   active = []
+  shortlist.update(null)
+  map.fire("buildingchange", { bin: "" })
   map.closePopup()
   question.disabled = true
   el("context").textContent = ""
@@ -547,7 +677,7 @@ async function explore() {
     const failure = results[0] as Failure
     status.textContent =
       failure.error === "Address release unavailable"
-        ? "Address data unavailable. Set NYC_ADDRESS_DIR and restart the local server after downloading NYC addresses."
+        ? "Address release unavailable. Search again to use the latest addresses."
         : failure.error
     for (const candidate of failure.candidates ?? []) {
       status.append(
@@ -585,6 +715,13 @@ async function explore() {
   el("context").textContent =
     `${first.resolution.address} · ${radius} m · ${dates.selectedOptions[0]!.textContent}`
   const { address, bin, zip, location } = first.resolution
+  map.fire("buildingchange", { bin })
+  rememberAddress({
+    address,
+    bin,
+    addressVersion: origin.addressVersion!,
+    addressPointId: origin.addressPointId!,
+  })
   const [street, borough] = address
     .toLowerCase()
     .replace(/\b[a-z]/g, (s) => s.toUpperCase())
@@ -629,15 +766,56 @@ async function explore() {
     .bindTooltip(tooltip)
   renderHousing(results[2]!)
   renderLayers(results[0]!, results[1]!)
+  const share = el("share") as HTMLButtonElement
+  share.disabled = true
+  const coverage = el("coverage")
+  coverage.replaceChildren()
+  for (const [i, result] of results.entries()) {
+    const row = document.createElement("p")
+    const source = ["NYC 311", "DOHMH inspections", "HPD housing"][i]
+    if ("error" in result) row.textContent = `${source}: ${result.error}`
+    else {
+      const s = result.snapshot
+      const times = (s?.files ?? s?.sources ?? [])
+        .flatMap((file) => (file.retrievedAt ? [file.retrievedAt.slice(0, 10)] : []))
+        .sort()
+      row.textContent = `${source} · ${s?.fromInclusive ?? dates.value} until ${s?.toExclusive ?? "2026-12-01"} (exclusive) · ${times.length ? `Retrieved ${times[0]}` : "Retrieval date unavailable"}`
+    }
+    coverage.append(row)
+  }
+  renderHousingTrends(el("trends"), origin, signal, snapshots.housing_conditions)
+  const propertyId = await renderProperties(el("properties"), origin, signal, snapshots.properties)
+  if (signal.aborted) return
+  if (propertyId) snapshots.properties = propertyId
+  share.disabled = false
+  syncView()
+  renderNeighborhood(
+    el("nearby"),
+    map,
+    overlays,
+    {
+      origin,
+      radiusMeters: radius,
+      period: { fromInclusive: dates.value, toExclusive: "2026-12-01" },
+    },
+    enabled,
+    snapshots,
+    signal,
+    syncView,
+  )
   return true
+}
+function search(next: Origin, pins: Record<string, string> = {}) {
+  origin = next
+  field.value = next.address
+  showChat(false)
+  el("clear").click()
+  snapshots = pins
+  void explore()
 }
 document.querySelector("form")!.onsubmit = (e) => {
   e.preventDefault()
-  origin = { address: field.value.trim() }
-  showChat(false)
-  el("clear").click()
-  snapshots = {}
-  void explore()
+  search({ address: normalizeListingAddress(field.value) })
 }
 dates.onchange = () => void explore()
 for (const b of document.querySelectorAll<HTMLButtonElement>("#radius button")) {
@@ -646,4 +824,6 @@ for (const b of document.querySelectorAll<HTMLButtonElement>("#radius button")) 
     void explore()
   }
 }
-void explore()
+window.addEventListener("hashchange", () => restore(window.location.hash))
+if (window.location.hash) restore(window.location.hash)
+else void explore()

@@ -21,8 +21,85 @@ export type HpdEvent = {
       violationStatus: "Open" | "Close"
       currentStatus: string
       statusDate: string
+      /** Absent on legacy snapshots; null when HPD left a field blank. */
+      originalCorrectByDate?: string | null
+      newCorrectByDate?: string | null
+      originalCertifyByDate?: string | null
+      newCertifyByDate?: string | null
+      certifiedDate?: string | null
     }
 )
+
+/** HPD class I and other non-severity codes stay distinct from A–C. */
+export function violationSeverity(code: string) {
+  switch (code) {
+    case "A":
+      return "non-hazardous"
+    case "B":
+      return "hazardous"
+    case "C":
+      return "immediately hazardous"
+    default:
+      return "severity unspecified"
+  }
+}
+
+/** Compare complete NYC December–February winters, including those with no linked reports. */
+export function housingTrends(
+  events: HpdEvent[],
+  period: { fromInclusive: string; toExclusive: string },
+) {
+  const winters: {
+    fromInclusive: string
+    toExclusive: string
+    reportedProblems: ReturnType<typeof summarizeHousing>["reportedProblems"]
+  }[] = []
+  for (
+    let year = Number(period.fromInclusive.slice(0, 4));
+    year < Number(period.toExclusive.slice(0, 4));
+    year++
+  ) {
+    const fromInclusive = `${year}-12-01`
+    const toExclusive = `${year + 1}-03-01`
+    if (fromInclusive < period.fromInclusive || toExclusive > period.toExclusive) continue
+    const rows = events.filter((e) => e.date >= fromInclusive && e.date < toExclusive)
+    winters.push({
+      fromInclusive,
+      toExclusive,
+      reportedProblems: summarizeHousing(rows).reportedProblems,
+    })
+  }
+  const topics = ["heat", "hotWater", "mold", "pests"] as const
+  const recurring = topics.filter(
+    (topic) => winters.filter((w) => w.reportedProblems[topic] > 0).length >= 2,
+  )
+  const classes = new Map<
+    string,
+    { violationClass: string; severity: string; total: number; open: number; certified: number }
+  >()
+  for (const event of events) {
+    if (event.kind !== "violation") continue
+    const code = event.violationClass
+    const entry = classes.get(code) ?? {
+      violationClass: code,
+      severity: violationSeverity(code),
+      total: 0,
+      open: 0,
+      certified: 0,
+    }
+    entry.total++
+    if (event.violationStatus === "Open") entry.open++
+    if (event.certifiedDate) entry.certified++
+    classes.set(code, entry)
+  }
+  return {
+    winters,
+    recurring,
+    violationClasses: [...classes.values()].sort((a, b) =>
+      a.violationClass.localeCompare(b.violationClass),
+    ),
+  }
+}
 
 /** Each complaint may contain several problems. Flagged duplicates stay visible in evidence. */
 export function summarizeHousing(events: HpdEvent[]) {

@@ -145,7 +145,9 @@ it("replays a map query over MCP stdio across both pagination boundaries", async
   try {
     const { tools } = await client.listTools()
     expect(tools.map((t) => t.name).sort()).toEqual([
+      "building_facts",
       "housing_conditions",
+      "neighborhood",
       "rodent_inspections",
       "service_requests",
     ])

@@ -1,18 +1,50 @@
 import { createHash } from "node:crypto"
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { parse } from "csv-parse/sync"
 import type { Miniflare } from "miniflare"
 import {
   inspectionCell,
+  inspectionResultCounts,
   inInspectionBounds,
   validInspectionDate,
   type InspectionGroup,
+  type InspectionResult,
 } from "../apps/api/src/inspection-grid.ts"
 
-type SourceFile = { name: string; csv: Buffer; fromInclusive: string; toExclusive: string }
+type SourceFile = {
+  name: string
+  csv: Buffer
+  fromInclusive: string
+  toExclusive: string
+  receipt?: { rows: number; retrievedAt: string }
+}
+const legacyColumns = ":id,latitude,longitude,inspection_date"
+const resultColumns = `${legacyColumns},result`
+const resultLabels = inspectionResultCounts()
+function isInspectionResult(value: string | undefined): value is InspectionResult {
+  return value !== undefined && Object.hasOwn(resultLabels, value)
+}
 type ImportTarget = Pick<Miniflare, "getD1Database" | "getR2Bucket">
 const sha256 = (data: string | Buffer) => createHash("sha256").update(data).digest("hex")
+
+/** Five consecutive NYC local years with DOHMH inspection results and usable coordinates. */
+export function inspectionSlices() {
+  return Array.from({ length: 5 }, (_, i) => {
+    const year = 2021 + i
+    const fromInclusive = `${year}-12-01`,
+      toExclusive = `${year + 1}-12-01`
+    return {
+      dataset: "p937-wjvj",
+      fields: resultColumns,
+      file: `results-${year}.csv`,
+      id: ":id",
+      where: `inspection_date >= '${fromInclusive}' and inspection_date < '${toExclusive}' and latitude between 40.45 and 40.95 and longitude between -74.30 and -73.65`,
+      fromInclusive,
+      toExclusive,
+    }
+  })
+}
 
 /** Bootstrap the local D1 schema before accepting requests. Only manifests are visible releases. */
 export async function initializeInspections(runtime: ImportTarget) {
@@ -21,6 +53,13 @@ export async function initializeInspections(runtime: ImportTarget) {
   await db.exec(readFileSync("apps/api/migrations/0002_nyc_addresses.sql", "utf8"))
   await db.exec(readFileSync("apps/api/migrations/0003_hpd_history.sql", "utf8"))
   await db.exec(readFileSync("apps/api/migrations/0004_service_requests.sql", "utf8"))
+  await db.exec(readFileSync("apps/api/migrations/0005_address_search.sql", "utf8"))
+  await db.exec(
+    readFileSync("apps/api/migrations/0006_properties.sql", "utf8")
+      .replace(/\s+/g, " ")
+      .replaceAll("; ", ";\n"),
+  )
+  await db.exec(readFileSync("apps/api/migrations/0007_neighborhood.sql", "utf8"))
 }
 
 /** Validate a complete extract, archive it, then publish with one D1 statement. */
@@ -33,7 +72,8 @@ export async function publishInspections(
     throw new Error("Inspection release requires nonempty input")
   const cells = new Map<string, Map<string, InspectionGroup>>()
   const ids = new Set<string>()
-  const sources = files.map(({ name, csv, fromInclusive, toExclusive }, i) => {
+  let columns: string | undefined
+  const sources = files.map(({ name, csv, fromInclusive, toExclusive, receipt }, i) => {
     if (
       !validInspectionDate(fromInclusive) ||
       !validInspectionDate(toExclusive) ||
@@ -41,13 +81,23 @@ export async function publishInspections(
       (i > 0 && files[i - 1]!.toExclusive !== fromInclusive)
     )
       throw new Error("Inspection source period invalid")
-    const rows: Record<string, string>[] = parse(csv, { columns: true })
+    const rows: string[][] = parse(csv)
+    const header = rows.shift()
+    const schema = header?.join(",")
+    if (
+      (schema !== legacyColumns && schema !== resultColumns) ||
+      header?.length !== schema.split(",").length ||
+      (columns && columns !== schema) ||
+      (receipt && schema !== resultColumns)
+    )
+      throw new Error(`Inspection schema mismatch: ${name}`)
+    columns = schema
     if (!rows.length) throw new Error("Inspection slice empty")
-    for (const row of rows) {
-      const id = row[":id"],
-        date = row.inspection_date,
-        lat = Number(row.latitude),
-        lon = Number(row.longitude)
+    if (receipt && rows.length !== receipt.rows)
+      throw new Error(`Inspection slice count mismatch: ${name}`)
+    for (const [id, latitude, longitude, date, result] of rows) {
+      const lat = Number(latitude),
+        lon = Number(longitude)
       if (
         !id?.trim() ||
         ids.has(id) ||
@@ -65,15 +115,25 @@ export async function publishInspections(
       if (!cells.has(key)) cells.set(key, new Map())
       const groups = cells.get(key)!
       if (!groups.has(position)) groups.set(position, [lat, lon, []])
-      groups.get(position)![2].push([id, date])
+      const events = groups.get(position)![2]
+      if (schema === legacyColumns) events.push([id, date])
+      else if (isInspectionResult(result)) events.push([id, date, result])
+      else throw new Error(`Inspection result invalid: ${name}`)
     }
-    return { name, fromInclusive, toExclusive, sha256: sha256(csv), rows: rows.length }
+    return {
+      name,
+      fromInclusive,
+      toExclusive,
+      sha256: sha256(csv),
+      rows: rows.length,
+      retrievedAt: receipt?.retrievedAt,
+    }
   })
   if (ids.size !== expectedRows) throw new Error("Inspection source count mismatch")
   const metadata = {
     dataset: "p937-wjvj",
     url: "https://data.cityofnewyork.us/resource/p937-wjvj.json",
-    transformVersion: 1,
+    transformVersion: columns === resultColumns ? 2 : 1,
     timezone: "America/New_York",
     fromInclusive: sources[0]!.fromInclusive,
     toExclusive: sources.at(-1)!.toExclusive,
@@ -121,8 +181,36 @@ export async function publishInspections(
   return snapshotId
 }
 
-/** Replay the five verified December-to-December NYC source files. */
+/** Accept a complete DOHMH download or the original checksum-pinned five-file release. */
 export function importCityInspections(runtime: ImportTarget, directory: string) {
+  const manifest = join(directory, "manifest.json")
+  if (existsSync(manifest)) {
+    const receipts: { file: string; rows: number; retrievedAt: string; sha256: string }[] =
+      JSON.parse(readFileSync(manifest, "utf8"))
+    const slices = inspectionSlices()
+    if (!Array.isArray(receipts) || receipts.length !== slices.length)
+      throw new Error("Inspection source manifest incomplete")
+    const files = slices.map(({ file: name, fromInclusive, toExclusive }, i) => {
+      const receipt = receipts[i]
+      if (
+        !receipt ||
+        receipt.file !== name ||
+        !Number.isSafeInteger(receipt.rows) ||
+        receipt.rows < 1 ||
+        typeof receipt.retrievedAt !== "string" ||
+        !Number.isFinite(Date.parse(receipt.retrievedAt))
+      )
+        throw new Error(`Inspection source manifest invalid: ${name}`)
+      const csv = readFileSync(join(directory, name))
+      if (sha256(csv) !== receipt.sha256) throw new Error(`Inspection extract changed: ${name}`)
+      return { name, csv, fromInclusive, toExclusive, receipt }
+    })
+    return publishInspections(
+      runtime,
+      files,
+      files.reduce((sum, file) => sum + file.receipt.rows, 0),
+    )
+  }
   const checksums = [
     "ee759c2f6d04e2934b27b5457b551dc5616e8d65639817bf48edd9a029bee495",
     "da15a0751e9d26e2aff8f714f734b3dd6c159b007fc2a664971afd08c64395e3",

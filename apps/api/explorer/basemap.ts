@@ -7,6 +7,7 @@ type Feature = [
   name: string,
   width: number,
   shape: Coord[][],
+  footprintId?: string,
 ]
 const cache = new Map<string, Promise<Feature[]>>()
 async function geometry<T>(name: string): Promise<T> {
@@ -20,7 +21,11 @@ async function index(name: string) {
 }
 
 /** Only fetch the self-hosted NYC geometry blocks that intersect the map viewport. */
-export async function drawBasemap(map: L.Map, notice: HTMLElement) {
+export async function drawBasemap(
+  map: L.Map,
+  notice: HTMLElement,
+  selectBuilding: (bin: string, at: L.LatLng) => void,
+) {
   const surface = L.DomUtil.create("canvas", "city", map.getPane("tilePane"))
   const [land, streets, buildings] = await Promise.all([
     geometry<Coord[][][]>("land"),
@@ -29,6 +34,18 @@ export async function drawBasemap(map: L.Map, notice: HTMLElement) {
   ])
   if (!streets.size) throw new Error("Missing street index")
   let revision = 0
+  let selected = ""
+  let hitTest: (at: L.LatLng) => string | undefined = () => undefined
+  map.on("click", (e) => {
+    const bin = hitTest(e.latlng)
+    if (bin) selectBuilding(bin, e.latlng)
+  })
+  map.on("buildingchange", (e) => {
+    selected = (e as L.LeafletEvent & { bin: string }).bin
+    void render().catch(() => {
+      notice.hidden = false
+    })
+  })
   async function render() {
     const current = ++revision
     const bounds = map.getBounds().pad(0.15)
@@ -93,8 +110,35 @@ export async function drawBasemap(map: L.Map, notice: HTMLElement) {
       priority: number
       park: boolean
     }[] = []
+    const paths: { path: Path2D; bin: string }[] = []
+    hitTest = (at) => {
+      const p = map.project(at, zoom).subtract(origin)
+      return paths.find(({ path }) =>
+        ctx.isPointInPath(path, (p.x + margin) * dpr, (p.y + margin) * dpr, "evenodd"),
+      )?.bin
+    }
     for (const [, kind, name, , shape] of features.values()) {
       if (kind === "road") continue
+      if (kind === "building" && name) {
+        const path = new Path2D()
+        for (const ring of shape) {
+          for (const [i, coord] of ring.entries()) {
+            const { x, y } = project(coord)
+            if (i === 0) path.moveTo(x, y)
+            else path.lineTo(x, y)
+          }
+          path.closePath()
+        }
+        paths.push({ path, bin: name })
+        ctx.fillStyle = name === selected ? "#ffcf16" : "#dfdfda"
+        ctx.fill(path, "evenodd")
+        if (name === selected) {
+          ctx.strokeStyle = "#111"
+          ctx.lineWidth = 2
+          ctx.stroke(path)
+        }
+        continue
+      }
       ctx.fillStyle = kind === "park" ? "#bddfb4" : "#dfdfda"
       ctx.beginPath()
       trace(shape)

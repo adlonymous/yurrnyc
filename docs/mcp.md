@@ -18,7 +18,7 @@ The MCP server runs over stdio and calls the same local Worker as the map. It ha
 }
 ```
 
-The client starts the process. From the repository root, `pnpm --silent mcp` also starts the stdio transport. Keep stdout reserved for MCP. The only upstream is `http://127.0.0.1:8787/v1/investigations`; set `YURRNYC_PORT` on the MCP process to match a custom Worker `PORT`.
+The client starts the process. From the repository root, `pnpm --silent mcp` also starts the stdio transport. Keep stdout reserved for MCP. The only upstream is `http://127.0.0.1:8787` (`/v1/investigations`, `/v1/neighborhood`, `/v1/properties`); set `YURRNYC_PORT` on the MCP process to match a custom Worker `PORT`.
 
 Use a trusted client. It receives the address, coordinates and retrieved records and may send them to its own provider. Omit apartment numbers and personal information. The server does not read browser state or chat history.
 
@@ -38,13 +38,17 @@ Use **Pinned investigation query** in the map’s records dialog as arguments to
 {"area":{"origin":{"address":"2860 Grand Concourse, Bronx"},"radiusMeters":250},"topic":"noise"}
 ```
 
-**`rodent_inspections`** — inspections within 100–500 meters. The extract contains no inspection outcomes. Both nearby tools accept an address or coordinates.
+**`rodent_inspections`** — inspections within 100–500 meters. New releases include visit outcomes; earlier extracts lack them. Nearby inspections cannot confirm current conditions at the address. Both 311 and inspection tools accept an address or coordinates.
 
 ```json
 {"area":{"origin":{"latitude":40.870331,"longitude":-73.890127},"radiusMeters":250}}
 ```
 
-The default `period` is `{"fromInclusive":"2025-12-01","toExclusive":"2026-12-01"}` in NYC local time. Inspections also cover earlier years from December 2021. For a follow-up, reuse the returned `query`, including the snapshot and selected address point, changing only the intended filters. For a different capability, reuse the resolved origin and period, omitting the previous dataset’s snapshot ID.
+**`building_facts`** — use `{"origin":{"address":"2860 Grand Concourse, Bronx"}}` for PLUTO lot facts and HPD organization roles. Cite the returned lot, registration and release. Missing names or links can reflect filtering or conflicting parcels.
+
+**`neighborhood`** — use `{"origin":{"address":"2860 Grand Concourse, Bronx"},"layer":"transit","radiusMeters":250}`. Layers are `transit`, `recreation`, `amenities`, `construction`, `roadwork`, `parking` and `incidents`. Preserve manifest limitations and source credits. See [data rights](mvp-rights.md) before sharing results. Undated inventory ignores the period. A missing period cannot establish zero incidents.
+
+The default `period` is `{"fromInclusive":"2025-12-01","toExclusive":"2026-12-01"}` in NYC local time. Inspections also cover earlier years from December 2021. For HPD trends on the three-year release use `2023-12-01` as the start date. For a follow-up, reuse the returned `query`, including the snapshot and selected address point, changing only the intended filters. For a different capability, reuse the resolved origin and period, omitting the previous dataset’s snapshot ID.
 
 `total` and `summary` (when provided) cover the whole query. Each call returns up to 20 evidence rows. Pass `nextArguments` unchanged to the same tool until null. Never add page totals. Cite `queryId`, dataset, source ID and HPD `kind` where applicable. HPD problems use `ygpa-z7cr`, violations `wvxf-dwi5`. Preserve warnings and distinguish building evidence from nearby reports.
 

@@ -53,15 +53,41 @@ const streetAliases = new Map([
   ["5:MCCLEAN AVE", "MC CLEAN AVE"],
 ])
 
-/** Require borough context. Only a clearly marked trailing unit can be discarded. */
-export function parseNycAddress(text: string) {
-  const parts = text
+const avenues =
+  "FIRST SECOND THIRD FOURTH FIFTH SIXTH SEVENTH EIGHTH NINTH TENTH ELEVENTH TWELFTH".split(" ")
+/** Normalize listing locality and state punctuation before exact matching or prefix lookup. */
+export function normalizeListingAddress(text: string) {
+  return text
     .trim()
     .toUpperCase()
     .replace(/\s+/g, " ")
-    .match(
-      /^(\d+(?:-\d+)?)([A-Z]| \d+\/\d+)? (.+?), *(MANHATTAN|BRONX|BROOKLYN|QUEENS|STATEN ISLAND)(?:,? (?:NY )?(\d{5}))?$/,
+    .replace(/\s*,\s*/g, ", ")
+    .replace(/,? (?:APARTMENT |APT\.? |UNIT |# *)[A-Z0-9-]+(?=,|$)/g, "")
+    .replace(/,? (?:NEW YORK|N\.?Y\.?)(?= \d{5}$|$)/, (state, offset, whole: string) =>
+      /,\s*(MANHATTAN|BRONX|BROOKLYN|QUEENS|STATEN ISLAND|NEW YORK|ASTORIA|FLUSHING|LONG ISLAND CITY|JAMAICA)$/.test(
+        whole.slice(0, offset),
+      )
+        ? ""
+        : state,
     )
+    .replace(/, NEW YORK(?= \d{5}$|$)/, ", MANHATTAN")
+    .replace(/, (ASTORIA|FLUSHING|LONG ISLAND CITY|JAMAICA)(?= \d{5}$|$)/, ", QUEENS")
+    .replace(/, THE BRONX\b/, ", BRONX")
+    .replace(/ ([^,]+?) (MANHATTAN|BRONX|BROOKLYN|QUEENS|STATEN ISLAND)(?= \d{5}$|$)/, " $1, $2")
+    .replace(
+      /^(\d+[A-Z]? )([A-Z]+)(?= AVE(?:NUE|\.)?, MANHATTAN\b)/,
+      (match, prefix: string, word: string) => {
+        const index = avenues.indexOf(word)
+        return index < 0 ? match : `${prefix}${index + 1}`
+      },
+    )
+}
+
+/** Require borough context. Only a clearly marked trailing unit can be discarded. */
+export function parseNycAddress(text: string) {
+  const parts = normalizeListingAddress(text).match(
+    /^(\d+(?:-\d+)?)([A-Z]| \d+\/\d+)? (.+?), *(MANHATTAN|BRONX|BROOKLYN|QUEENS|STATEN ISLAND)(?:,? (?:NY )?(\d{5}))?$/,
+  )
   if (!parts) return null
   const street = parts[3]!.replace(/,? (?:APT\.? |UNIT |# *)[A-Z0-9-]+$/, "")
   if (street.includes(",") || street.includes("#")) return null

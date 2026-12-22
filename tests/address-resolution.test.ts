@@ -63,6 +63,10 @@ it("preserves fractions and distinguishes Queens hyphens", () => {
   )
 })
 it.each([
+  ["350 Fifth Avenue, New York, NY 10118", "350 5th Ave, Manhattan 10118"],
+  ["691 FDR Drive Apt 3, New York, NY 10001", "691 FDR Drive, Manhattan 10001"],
+  ["30-70 34th Street #4, Astoria, NY 11103", "30-70 34 St, Queens 11103"],
+  ["2860 Grand Concourse Bronx 10458", "2860 Grand Conc, Bronx 10458"],
   ["691 FDR Drive, Manhattan", "691 Franklin D Roosevelt Dr, Manhattan"],
   ["1400 East New York Avenue, Brooklyn", "1400 E New York Ave, Brooklyn"],
   ["456 Beach 40th Street, Queens", "456 BCH 40 ST, Queens"],
@@ -75,6 +79,17 @@ it("requires selection, preserves both parcel references and replays the selecte
   const address = "4 Garden Street, Staten Island"
   expect((await ask({ address })).status).toBe(503)
   const addressVersion = await load(40.7)
+  const suggestions = async (search: string) =>
+    (await runtime.dispatchFetch(`http://localhost/v1/addresses?${search}`)).json()
+  expect(await suggestions("q=5-35+54th+Av")).toMatchObject({
+    addressVersion,
+    candidates: [{ addressPointId: "4", bin: "4000006" }],
+  })
+  expect(await suggestions("q=4B+Gard")).toMatchObject({ candidates: [{ addressPointId: "2" }] })
+  expect(await suggestions("bin=5110999")).toMatchObject({
+    candidates: [{ addressPointId: "1" }, { addressPointId: "3" }],
+  })
+  expect(await suggestions("q=270+East+2nd")).toMatchObject({ candidates: [] })
   const conflict = await ask({ address })
   expect(conflict.status).toBe(409)
   expect(await conflict.json()).toMatchObject({

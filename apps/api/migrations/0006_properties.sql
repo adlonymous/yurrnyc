@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS property_releases (revision INTEGER PRIMARY KEY, snapshot TEXT UNIQUE NOT NULL, manifest TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS property_lots (snapshot TEXT NOT NULL, bbl TEXT NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(snapshot,bbl)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS property_registrations (snapshot TEXT NOT NULL, bin TEXT NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(snapshot,bin)) WITHOUT ROWID;

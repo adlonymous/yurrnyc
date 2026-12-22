@@ -7,6 +7,7 @@ import { investigationPage } from "./investigation-page"
 import type { ServiceRequestGroup } from "./service-requests"
 import {
   inInspectionBounds,
+  inspectionResultCounts,
   inspectionSearchCells,
   validInspectionDate,
   type InspectionGroup,
@@ -36,7 +37,12 @@ const ServiceRequestQuery = Schema.Struct({
 const invalid = () => Response.json({ error: "Invalid investigation request" }, { status: 400 })
 const unavailable = () =>
   Response.json({ error: "Investigation snapshot unavailable" }, { status: 503 })
-type Manifest = { snapshotId: string; fromInclusive: string; toExclusive: string }
+type Manifest = {
+  snapshotId: string
+  fromInclusive: string
+  toExclusive: string
+  transformVersion: number
+}
 
 async function investigate(
   db: D1Database,
@@ -105,6 +111,8 @@ async function investigate(
     .all<{ payload: string }>()
   let total = 0
   const summary = { noise: 0, illegal_parking: 0, street_conditions: 0, sanitation: 0 }
+  const byResult =
+    !service && snapshot.transformVersion === 2 ? inspectionResultCounts() : undefined
   const evidence = []
   for (const row of cells.results) {
     for (const [lat, lon, events] of JSON.parse(row.payload) as (
@@ -121,10 +129,14 @@ async function investigate(
         if (!Array.isArray(event)) {
           if (topic && event.topic !== topic) continue
           summary[event.topic]++
+        } else if (byResult) {
+          const result = event[2]
+          if (!result || !Object.hasOwn(byResult, result)) return unavailable()
+          byResult[result]++
         }
         if (total >= offset && evidence.length < 250) {
           const details = Array.isArray(event)
-            ? { sourceId: event[0], inspectedAt: event[1] }
+            ? { sourceId: event[0], inspectedAt: event[1], result: event[2] }
             : event
           evidence.push({ ...details, location: destination, distanceMeters: meters })
         }
@@ -140,7 +152,7 @@ async function investigate(
     snapshot,
     resolution: resolved?.resolution,
     total,
-    ...(service ? { summary } : {}),
+    summary: service ? summary : byResult ? { byResult } : undefined,
     evidence,
     nextCursor: offset + evidence.length < total ? `${queryId}:${offset + evidence.length}` : null,
     warnings: [
@@ -154,7 +166,11 @@ async function investigate(
             "Selected 311 reports may describe the same incident. They do not confirm a condition or parking availability.",
             "HPD agencies and matching HPD request keys in the release window are excluded.",
           ]
-        : ["Inspection counts do not indicate positive findings."]),
+        : byResult
+          ? [
+              "DOHMH results describe individual visits, including treatments and monitoring. Nearby records do not establish a current infestation at the selected location.",
+            ]
+          : ["Inspection counts do not indicate positive findings."]),
     ],
   })
 }
