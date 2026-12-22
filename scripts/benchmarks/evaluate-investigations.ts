@@ -6,6 +6,8 @@ import type { HpdEvent } from "../../apps/api/src/hpd-events.ts"
 import { createLocalWorker } from "../local-worker.ts"
 import { initializeInspections } from "../inspection-import.ts"
 import { publishAddresses } from "../address-import.ts"
+import { validateGeoSearch } from "../address-aliases.ts"
+import { normalizeListingAddress } from "../../apps/api/src/nyc-address.ts"
 import { importHpdHistory } from "../hpd-import.ts"
 import { housingQuestions, readHousingReference } from "./investigation-reference.ts"
 import listings from "../../catalog/evaluation/listings.json" with { type: "json" }
@@ -46,21 +48,58 @@ try {
   await initializeInspections(runtime)
   const points = readFileSync(`${source}/uf93-f8nk.csv`)
   const footprints = readFileSync(`${source}/5zhs-2jue.csv`)
-  const addressVersion = await publishAddresses(
-    runtime,
-    points,
-    footprints,
-    "2026-12-22T04:42:10.548Z",
-    {
-      points: parse(points).length - 1,
-      footprints: parse(footprints).length - 1,
-    },
-  )
+  const publish = (supplements?: Parameters<typeof publishAddresses>[5]) =>
+    publishAddresses(
+      runtime,
+      points,
+      footprints,
+      "2026-12-22T04:42:10.548Z",
+      {
+        points: parse(points).length - 1,
+        footprints: parse(footprints).length - 1,
+      },
+      supplements,
+    )
+  const pad = readFileSync(`${source}/pad26c.csv.gz`)
+  const geosearch = readFileSync(`${source}/geosearch.json`)
+  const pointsVersion = await publish()
+  const padVersion = await publish({ pad })
+  const addressVersion = await publish({ pad, geosearch })
   const snapshotId = await importHpdHistory(runtime, source)
-  assert.equal(addressVersion, baseline.addressVersion, "Address evaluation release changed")
+  assert.equal(pointsVersion, baseline.addressVersion, "Address evaluation release changed")
+  assert.equal(padVersion, baseline.padVersion)
+  assert.equal(addressVersion, baseline.combinedVersion)
   assert.equal(snapshotId, baseline.snapshotId, "HPD evaluation release changed")
+  const geoRows: Parameters<typeof validateGeoSearch>[0][] = JSON.parse(geosearch.toString())
+  const comparisons = []
   for (const listing of listings) {
     const { lottery, address } = listing
+    const probe = async (version: string) => {
+      const response = await runtime.dispatchFetch("http://localhost/v1/investigations", {
+        method: "POST",
+        body: JSON.stringify({
+          city: "us-ny-nyc",
+          capability: "housing_conditions",
+          area: { origin: { address, addressVersion: version } },
+          snapshotId,
+          period: { fromInclusive: "2026-11-01", toExclusive: "2026-12-01" },
+        }),
+      })
+      const data = (await response.json()) as { resolution?: { bin: string }; error?: string }
+      if (response.status === 404 && data.error === "No exact NYC address match") return null
+      assert(response.ok, address)
+      assert.equal(data.resolution?.bin, listing.bin, address)
+      return data.resolution.bin
+    }
+    const geo = geoRows.find((row) => row.address === normalizeListingAddress(address))
+    assert(geo, address)
+    comparisons.push({
+      lottery,
+      expected: listing.bin,
+      points: await probe(pointsVersion),
+      pad: await probe(padVersion),
+      geosearch: validateGeoSearch(geo)?.bin ?? null,
+    })
     const periods = Object.values(bank.housing_conditions.periods)
     for (const start of periods) {
       const fromInclusive = start ?? "2026-09-01"
@@ -171,6 +210,10 @@ try {
     }
   }
   const summary = {
+    addressPointMatches: comparisons.filter((c) => c.points).length,
+    withPadMatches: comparisons.filter((c) => c.pad).length,
+    geoSearchOnlyMatches: comparisons.filter((c) => c.geosearch === c.expected).length,
+    geoSearchOnlyWrong: comparisons.filter((c) => c.geosearch && c.geosearch !== c.expected).length,
     listings: listings.length,
     resolved: listings.length - missed.length,
     uniquePrompts: questions.length,
@@ -192,6 +235,9 @@ try {
     JSON.stringify(
       {
         summary,
+        comparisons,
+        pointsVersion,
+        padVersion,
         addressVersion,
         snapshotId,
         registry,
@@ -206,6 +252,14 @@ try {
     ),
   )
   console.log("YurrNYC investigation evaluation", summary)
+  assert(
+    summary.addressPointMatches >= 81 && summary.withPadMatches >= 91,
+    "Local resolver coverage declined",
+  )
+  assert(
+    summary.geoSearchOnlyMatches >= 96 && summary.geoSearchOnlyWrong <= 2,
+    "GeoSearch validation regressed",
+  )
   assert.equal(summary.unsupported, summary.declined, "Unsupported question accepted")
   assert.equal(failures.length, 0, "Investigation regression; see coverage/investigations.json")
   assert.equal(checked + summary.blockedHousingChecks, listings.length * housingQuestions.length)

@@ -22,6 +22,8 @@
     "bench:spatial": "node scripts/benchmarks/run-spatial.ts",
     "replay:inspections": "pnpm build && node scripts/replay-inspections.ts",
     "download:addresses": "node scripts/download-addresses.ts",
+    "download:geosearch": "node scripts/download-geosearch.ts",
+    "prepare:pad": "python3 scripts/prepare-pad.py",
     "refresh:sources": "node scripts/refresh-sources.ts",
     "download:inspections": "node scripts/download-inspections.ts",
     "download:properties": "node scripts/download-properties.ts",

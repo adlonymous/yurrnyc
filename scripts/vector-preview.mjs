@@ -1,5 +1,6 @@
 import { Miniflare, convertV4MiniflareOptions } from "miniflare"
 import { importVectorMap } from "./import-vector-map.ts"
+import { importNycAddresses } from "./address-import.ts"
 
 // Use a disposable copy of the local citywide runtime, never the reviewed candidate.
 const root = process.env.VECTOR_PREVIEW_RUNTIME
@@ -20,6 +21,11 @@ const runtime = new Miniflare({
 })
 try {
   await importVectorMap(runtime)
+  if (process.env.NYC_ADDRESS_DIR)
+    console.log(
+      "Published addresses",
+      await importNycAddresses(runtime, process.env.NYC_ADDRESS_DIR),
+    )
   console.log(new URL("/?map=vector", await runtime.ready).href)
 } catch (error) {
   await runtime.dispose()

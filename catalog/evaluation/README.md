@@ -18,6 +18,12 @@ Selection uses descending lottery ID within construction type and borough, requi
 
 68 are new construction and 32 are preservation listings. The minimum advertised monthly rent was below $1,000 for 21, $1,000–1,999 for 32, and at least $2,000 for 47. Rent fields preserve positive `actualRent` extrema across the advertisement. Lottery 5039 has a suspicious $28,147 maximum. Treat rents as sampling metadata only.
 
+## Resolver comparison
+
+The table above is the AddressPoint baseline. `pnpm evaluate` also imports a PAD-only supplement and a combined release. On this cohort AddressPoint resolved 81, PAD extended that to 91, and the frozen GeoSearch responses for these 100 public queries extended it to 98. The combined run returned no wrong BINs. Its two misses were lottery 7574 (placeholder GeoSearch BIN) and 5105 (Queens address with a Brooklyn fallback). The independent GeoSearch comparison matched 96, returned two conflicting BINs (7630 and 7517) and declined two. Review `comparisons` in the report before changing precedence.
+
+These are regression cases. GeoSearch is precomputed for this sample; the 98% result does not measure coverage on unseen listings. The full citywide PAD index was checked separately against the same addresses. PAD and GeoSearch share a data source.
+
 ## How to read a run
 
 - `registry.json` records product scope for all 14 [catalog capabilities](../capabilities/nyc.json). Availability is a scope declaration. This suite tests building resolution and HPD answers; the other domains have no positive coverage here.
@@ -33,6 +39,8 @@ The committed data is the replay source. For a new cohort, download `https://dat
 ```sh
 python3 scripts/benchmarks/sample-lotteries.py buildings.json "$NYC_HPD_DIR/kj4p-ruqc-register.csv"
 python3 scripts/benchmarks/slice-investigations.py "$NYC_ADDRESS_DIR" "$NYC_HPD_DIR"
+pnpm prepare:pad "$NYC_ADDRESS_DIR/pad.zip" /tmp/pad26c.csv.gz catalog/evaluation/listings.json
+pnpm download:geosearch catalog/evaluation/listings.json /tmp/geosearch.json
 ```
 
-The slice retains address points with a sampled BIN or a matching borough and house number, sampled footprints and register entries, and the final year of HPD problems and violations. It uses the one-year HPD schema without certification fields. Recheck ambiguous addresses against the full index before promoting a new baseline. Source IDs in file names refer to NYC Open Data. No apartment numbers, applicant data or complaint narratives are required.
+Use the [reviewed PAD archive](../../docs/address-investigations.md#optional-pad-and-geosearch-supplements). Compare the two new supplements before replacing their counterparts in `sources/`. The slice retains address points with a sampled BIN or a matching borough and house number, PAD rows for the sample's house numbers, sampled footprints and register entries, and the final year of HPD problems and violations. It uses the one-year HPD schema without certification fields. Recheck ambiguous addresses against the full index before promoting a new baseline. Source IDs in file names refer to NYC Open Data. No apartment numbers, applicant data or complaint narratives are required.

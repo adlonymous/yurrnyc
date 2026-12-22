@@ -1,0 +1,6502 @@
+[
+  {
+    "address": "201 HAMILTON AVENUE, STATEN ISLAND",
+    "candidates": [
+      {
+        "name": "201 HAMILTON AVENUE",
+        "borough": "Staten Island",
+        "zip": "10301",
+        "bbl": "5000220070",
+        "bin": "5112216",
+        "version": "26d",
+        "coordinates": [
+          -74.083961,
+          40.64534
+        ]
+      },
+      {
+        "name": "201 FORT HAMILTON",
+        "borough": "Brooklyn",
+        "zip": "11209",
+        "bbl": "3061530001",
+        "bin": "3345703",
+        "version": "26d",
+        "coordinates": [
+          -74.031274,
+          40.60962
+        ]
+      },
+      {
+        "name": "201 FT HAMILTON",
+        "borough": "Brooklyn",
+        "zip": "11209",
+        "bbl": "3061530001",
+        "bin": "3345703",
+        "version": "26d",
+        "coordinates": [
+          -74.031274,
+          40.60962
+        ]
+      },
+      {
+        "name": "261 HAMILTON AVENUE",
+        "borough": "Staten Island",
+        "zip": "10301",
+        "bbl": "5000220200",
+        "bin": "5000376",
+        "version": "26d",
+        "coordinates": [
+          -74.085789,
+          40.646352
+        ]
+      },
+      {
+        "name": "180 HAMILTON AVENUE",
+        "borough": "Staten Island",
+        "zip": "10301",
+        "bbl": "5000310029",
+        "bin": "5000623",
+        "version": "26d",
+        "coordinates": [
+          -74.083702,
+          40.644864
+        ]
+      }
+    ]
+  },
+  {
+    "address": "56 BEACH STREET, STATEN ISLAND",
+    "candidates": [
+      {
+        "name": "56 BEACH STREET",
+        "borough": "Staten Island",
+        "zip": "10304",
+        "bbl": "5005217501",
+        "bin": "5013701",
+        "version": "26d",
+        "coordinates": [
+          -74.078257,
+          40.627883
+        ]
+      },
+      {
+        "name": "56 BEACH STREET",
+        "borough": "Manhattan",
+        "zip": "10013",
+        "bbl": "1001887505",
+        "bin": "1002125",
+        "version": "26d",
+        "coordinates": [
+          -74.009295,
+          40.720488
+        ]
+      },
+      {
+        "name": "56 BEACH 215 STREET",
+        "borough": "Queens",
+        "zip": "11697",
+        "bbl": "4163500400",
+        "bin": "4467149",
+        "version": "26d",
+        "coordinates": [
+          -73.924629,
+          40.555853
+        ]
+      },
+      {
+        "name": "56 BEACH 216 STREET",
+        "borough": "Queens",
+        "zip": "11697",
+        "bbl": "4163500400",
+        "bin": "4465946",
+        "version": "26d",
+        "coordinates": [
+          -73.925246,
+          40.557478
+        ]
+      },
+      {
+        "name": "56 BEACH 217 STREET",
+        "borough": "Queens",
+        "zip": "11697",
+        "bbl": "4163500400",
+        "bin": "4467236",
+        "version": "26d",
+        "coordinates": [
+          -73.92657,
+          40.556054
+        ]
+      }
+    ]
+  },
+  {
+    "address": "101 DANIEL LOW TERRACE, STATEN ISLAND",
+    "candidates": [
+      {
+        "name": "101 DANIEL LOW TERRACE",
+        "borough": "Staten Island",
+        "zip": "10301",
+        "bbl": "5000200008",
+        "bin": "5108464",
+        "version": "26d",
+        "coordinates": [
+          -74.080651,
+          40.642538
+        ]
+      },
+      {
+        "name": "227 DANIEL LOW TERRACE",
+        "borough": "Staten Island",
+        "zip": "10301",
+        "bbl": "5000180001",
+        "bin": "5171295",
+        "version": "26d",
+        "coordinates": [
+          -74.07935,
+          40.63862
+        ]
+      },
+      {
+        "name": "191 DANIEL LOW TERRACE",
+        "borough": "Staten Island",
+        "zip": "10301",
+        "bbl": "5000180015",
+        "bin": "5000291",
+        "version": "26d",
+        "coordinates": [
+          -74.07982,
+          40.639724
+        ]
+      },
+      {
+        "name": "193 DANIEL LOW TERRACE",
+        "borough": "Staten Island",
+        "zip": "10301",
+        "bbl": "5000180015",
+        "bin": "5000291",
+        "version": "26d",
+        "coordinates": [
+          -74.07982,
+          40.639724
+        ]
+      },
+      {
+        "name": "203 DANIEL LOW TERRACE",
+        "borough": "Staten Island",
+        "zip": "10301",
+        "bbl": "5000180015",
+        "bin": "5000291",
+        "version": "26d",
+        "coordinates": [
+          -74.07982,
+          40.639724
+        ]
+      }
+    ]
+  },
+  {
+    "address": "80 SCARBORO AVENUE, STATEN ISLAND",
+    "candidates": [
+      {
+        "name": "80 SCARBORO AVENUE",
+        "borough": "Staten Island",
+        "zip": "10305",
+        "bbl": "5028320140",
+        "bin": "5166607",
+        "version": "26d",
+        "coordinates": [
+          -74.06191,
+          40.61383
+        ]
+      },
+      {
+        "name": "1 SCARBORO AVENUE",
+        "borough": "Staten Island",
+        "zip": "10305",
+        "bbl": "5028310001",
+        "bin": "5042201",
+        "version": "26d",
+        "coordinates": [
+          -74.06479,
+          40.612703
+        ]
+      },
+      {
+        "name": "15 SCARBORO AVENUE",
+        "borough": "Staten Island",
+        "zip": "10305",
+        "bbl": "5028310209",
+        "bin": "5110355",
+        "version": "26d",
+        "coordinates": [
+          -74.064466,
+          40.612967
+        ]
+      },
+      {
+        "name": "17 SCARBORO AVENUE",
+        "borough": "Staten Island",
+        "zip": "10305",
+        "bbl": "5028310209",
+        "bin": "5110355",
+        "version": "26d",
+        "coordinates": [
+          -74.064466,
+          40.612967
+        ]
+      },
+      {
+        "name": "19 SCARBORO AVENUE",
+        "borough": "Staten Island",
+        "zip": "10305",
+        "bbl": "5028310209",
+        "bin": "5110355",
+        "version": "26d",
+        "coordinates": [
+          -74.064466,
+          40.612967
+        ]
+      }
+    ]
+  },
+  {
+    "address": "664 BECK STREET, BRONX",
+    "candidates": [
+      {
+        "name": "664 BECK STREET",
+        "borough": "Bronx",
+        "zip": "10455",
+        "bbl": "2026840054",
+        "bin": "2005093",
+        "version": "26d",
+        "coordinates": [
+          -73.901468,
+          40.814457
+        ]
+      },
+      {
+        "name": "700 BECK STREET",
+        "borough": "Bronx",
+        "zip": "10455",
+        "bbl": "2026840068",
+        "bin": "2005098",
+        "version": "26d",
+        "coordinates": [
+          -73.900318,
+          40.814888
+        ]
+      },
+      {
+        "name": "566 BECK STREET",
+        "borough": "Bronx",
+        "zip": "10455",
+        "bbl": "2026840106",
+        "bin": "2089908",
+        "version": "26d",
+        "coordinates": [
+          -73.903526,
+          40.813985
+        ]
+      },
+      {
+        "name": "572 BECK STREET",
+        "borough": "Bronx",
+        "zip": "10455",
+        "bbl": "2026840109",
+        "bin": "2100756",
+        "version": "26d",
+        "coordinates": [
+          -73.903137,
+          40.814006
+        ]
+      },
+      {
+        "name": "576 BECK STREET",
+        "borough": "Bronx",
+        "zip": "10455",
+        "bbl": "2026840111",
+        "bin": "2089913",
+        "version": "26d",
+        "coordinates": [
+          -73.902989,
+          40.814019
+        ]
+      }
+    ]
+  },
+  {
+    "address": "3060 3 AVENUE, BRONX",
+    "candidates": [
+      {
+        "name": "3060 3 AVENUE",
+        "borough": "Bronx",
+        "zip": "10451",
+        "bbl": "2023640010",
+        "bin": "2001186",
+        "version": "26d",
+        "coordinates": [
+          -73.912332,
+          40.82068
+        ]
+      },
+      {
+        "name": "2854 3 AVENUE",
+        "borough": "Bronx",
+        "zip": "10455",
+        "bbl": "2022940002",
+        "bin": "2097027",
+        "version": "26d",
+        "coordinates": [
+          -73.916792,
+          40.816107
+        ]
+      },
+      {
+        "name": "2862 3 AVENUE",
+        "borough": "Bronx",
+        "zip": "10455",
+        "bbl": "2022940002",
+        "bin": "2097027",
+        "version": "26d",
+        "coordinates": [
+          -73.916792,
+          40.816107
+        ]
+      },
+      {
+        "name": "2864 3 AVENUE",
+        "borough": "Bronx",
+        "zip": "10455",
+        "bbl": "2022940002",
+        "bin": "2097027",
+        "version": "26d",
+        "coordinates": [
+          -73.916792,
+          40.816107
+        ]
+      },
+      {
+        "name": "2866 3 AVENUE",
+        "borough": "Bronx",
+        "zip": "10455",
+        "bbl": "2022940002",
+        "bin": "2097027",
+        "version": "26d",
+        "coordinates": [
+          -73.916792,
+          40.816107
+        ]
+      }
+    ]
+  },
+  {
+    "address": "1727 BOSTON ROAD, BRONX",
+    "candidates": [
+      {
+        "name": "1727 BOSTON ROAD",
+        "borough": "Bronx",
+        "zip": "10460",
+        "bbl": "2029400053",
+        "bin": "2009881",
+        "version": "26d",
+        "coordinates": [
+          -73.888478,
+          40.837288
+        ]
+      },
+      {
+        "name": "1727 BOSTON POST ROAD",
+        "borough": "Bronx",
+        "zip": "10460",
+        "bbl": "2029400053",
+        "bin": "2009881",
+        "version": "26d",
+        "coordinates": [
+          -73.888478,
+          40.837288
+        ]
+      },
+      {
+        "name": "2191 BOSTON ROAD",
+        "borough": "Bronx",
+        "zip": "10462",
+        "bbl": "2043330001",
+        "bin": "2124088",
+        "version": "26d",
+        "coordinates": [
+          -73.870112,
+          40.856077
+        ]
+      },
+      {
+        "name": "2110 BOSTON ROAD",
+        "borough": "Bronx",
+        "zip": "10460",
+        "bbl": "2031200020",
+        "bin": "2128273",
+        "version": "26d",
+        "coordinates": [
+          -73.877344,
+          40.843174
+        ]
+      },
+      {
+        "name": "2110 BOSTON POST ROAD",
+        "borough": "Bronx",
+        "zip": "10460",
+        "bbl": "2031200020",
+        "bin": "2128273",
+        "version": "26d",
+        "coordinates": [
+          -73.877344,
+          40.843174
+        ]
+      }
+    ]
+  },
+  {
+    "address": "720 TIFFANY STREET, BRONX",
+    "candidates": [
+      {
+        "name": "720 TIFFANY STREET",
+        "borough": "Bronx",
+        "zip": "10474",
+        "bbl": "2027387501",
+        "bin": "2130390",
+        "version": "26d",
+        "coordinates": [
+          -73.89087,
+          40.81467
+        ]
+      },
+      {
+        "name": "729A TIFFANY STREET",
+        "borough": "Bronx",
+        "zip": "10474",
+        "bbl": "2027370102",
+        "bin": "2129664",
+        "version": "26d",
+        "coordinates": [
+          -73.89165,
+          40.81479
+        ]
+      },
+      {
+        "name": "549 TIFFANY STREET",
+        "borough": "Bronx",
+        "zip": "10474",
+        "bbl": "2027680101",
+        "bin": "2006777",
+        "version": "26d",
+        "coordinates": [
+          -73.890775,
+          40.811201
+        ]
+      },
+      {
+        "name": "537 TIFFANY STREET",
+        "borough": "Bronx",
+        "zip": "10474",
+        "bbl": "2027680105",
+        "bin": "2097257",
+        "version": "26d",
+        "coordinates": [
+          -73.890704,
+          40.810932
+        ]
+      },
+      {
+        "name": "502 TIFFANY STREET",
+        "borough": "Bronx",
+        "zip": "10474",
+        "bbl": "2027680171",
+        "bin": "2006786",
+        "version": "26d",
+        "coordinates": [
+          -73.889632,
+          40.810079
+        ]
+      }
+    ]
+  },
+  {
+    "address": "50 E 168TH ST, BRONX",
+    "candidates": [
+      {
+        "name": "50 EAST 168 STREET",
+        "borough": "Bronx",
+        "zip": "10452",
+        "bbl": "2024800001",
+        "bin": "2101464",
+        "version": "26d",
+        "coordinates": [
+          -73.918815,
+          40.836325
+        ]
+      },
+      {
+        "name": "50 REAR EAST 168 STREET",
+        "borough": "Bronx",
+        "zip": "10452",
+        "bbl": "2024800001",
+        "bin": "2103798",
+        "version": "26d",
+        "coordinates": [
+          -73.918882,
+          40.836142
+        ]
+      },
+      {
+        "name": "448 EAST 168 STREET",
+        "borough": "Bronx",
+        "zip": "10456",
+        "bbl": "2023890020",
+        "bin": "2000000",
+        "version": "26d",
+        "coordinates": [
+          -73.90781,
+          40.83143
+        ]
+      },
+      {
+        "name": "450 EAST 168 STREET",
+        "borough": "Bronx",
+        "zip": "10456",
+        "bbl": "2023890020",
+        "bin": "2000000",
+        "version": "26d",
+        "coordinates": [
+          -73.90781,
+          40.83143
+        ]
+      },
+      {
+        "name": "445 EAST 168 STREET",
+        "borough": "Bronx",
+        "zip": "10456",
+        "bbl": "2023900001",
+        "bin": "2001619",
+        "version": "26d",
+        "coordinates": [
+          -73.906992,
+          40.831902
+        ]
+      }
+    ]
+  },
+  {
+    "address": "690 EAST 182 STREET, BRONX",
+    "candidates": [
+      {
+        "name": "690 EAST 182 STREET",
+        "borough": "Bronx",
+        "zip": "10457",
+        "bbl": "2030830034",
+        "bin": "2012402",
+        "version": "26d",
+        "coordinates": [
+          -73.887366,
+          40.850572
+        ]
+      },
+      {
+        "name": "404 EAST 182 STREET",
+        "borough": "Bronx",
+        "zip": "10457",
+        "bbl": "2030300048",
+        "bin": "2011138",
+        "version": "26d",
+        "coordinates": [
+          -73.896309,
+          40.854501
+        ]
+      },
+      {
+        "name": "406 EAST 182 STREET",
+        "borough": "Bronx",
+        "zip": "10457",
+        "bbl": "2030300048",
+        "bin": "2011138",
+        "version": "26d",
+        "coordinates": [
+          -73.896309,
+          40.854501
+        ]
+      },
+      {
+        "name": "408 EAST 182 STREET",
+        "borough": "Bronx",
+        "zip": "10457",
+        "bbl": "2030300048",
+        "bin": "2011138",
+        "version": "26d",
+        "coordinates": [
+          -73.896309,
+          40.854501
+        ]
+      },
+      {
+        "name": "550 EAST 182 STREET",
+        "borough": "Bronx",
+        "zip": "10457",
+        "bbl": "2030480031",
+        "bin": "2011529",
+        "version": "26d",
+        "coordinates": [
+          -73.892486,
+          40.852736
+        ]
+      }
+    ]
+  },
+  {
+    "address": "2519 SEDGWICK AVENUE, BRONX",
+    "candidates": [
+      {
+        "name": "2519 SEDGWICK AVENUE",
+        "borough": "Bronx",
+        "zip": "10468",
+        "bbl": "2032370156",
+        "bin": "2129760",
+        "version": "26d",
+        "coordinates": [
+          -73.90796,
+          40.86703
+        ]
+      },
+      {
+        "name": "1514 SEDGWICK AVENUE",
+        "borough": "Bronx",
+        "zip": "10453",
+        "bbl": "2028800009",
+        "bin": "2114714",
+        "version": "26d",
+        "coordinates": [
+          -73.924741,
+          40.846597
+        ]
+      },
+      {
+        "name": "1910 SEDGWICK AVENUE",
+        "borough": "Bronx",
+        "zip": "10453",
+        "bbl": "2032220100",
+        "bin": "2118366",
+        "version": "26d",
+        "coordinates": [
+          -73.91609,
+          40.8557
+        ]
+      },
+      {
+        "name": "1916 SEDGWICK AVENUE",
+        "borough": "Bronx",
+        "zip": "10453",
+        "bbl": "2032220100",
+        "bin": "2118366",
+        "version": "26d",
+        "coordinates": [
+          -73.91609,
+          40.8557
+        ]
+      },
+      {
+        "name": "2024 SEDGWICK AVENUE",
+        "borough": "Bronx",
+        "zip": "10453",
+        "bbl": "2032220062",
+        "bin": "2100240",
+        "version": "26d",
+        "coordinates": [
+          -73.915296,
+          40.858495
+        ]
+      }
+    ]
+  },
+  {
+    "address": "1409 FULTON AVENUE, BRONX",
+    "candidates": [
+      {
+        "name": "1409 FULTON AVENUE",
+        "borough": "Bronx",
+        "zip": "10456",
+        "bbl": "2029260027",
+        "bin": "2009629",
+        "version": "26d",
+        "coordinates": [
+          -73.902087,
+          40.834997
+        ]
+      },
+      {
+        "name": "1409 FULTON STREET",
+        "borough": "Brooklyn",
+        "zip": "11216",
+        "bbl": "3018540057",
+        "bin": "3338749",
+        "version": "26d",
+        "coordinates": [
+          -73.94478,
+          40.680358
+        ]
+      },
+      {
+        "name": "1129 FULTON AVENUE",
+        "borough": "Bronx",
+        "zip": "10456",
+        "bbl": "2026080055",
+        "bin": "2000000",
+        "version": "26d",
+        "coordinates": [
+          -73.90612,
+          40.8287
+        ]
+      },
+      {
+        "name": "1117 FULTON AVENUE",
+        "borough": "Bronx",
+        "zip": "10456",
+        "bbl": "2026087501",
+        "bin": "2000000",
+        "version": "26d",
+        "coordinates": [
+          -73.90652,
+          40.82838
+        ]
+      },
+      {
+        "name": "1157 FULTON AVENUE",
+        "borough": "Bronx",
+        "zip": "10456",
+        "bbl": "2026090054",
+        "bin": "2004221",
+        "version": "26d",
+        "coordinates": [
+          -73.905643,
+          40.829328
+        ]
+      }
+    ]
+  },
+  {
+    "address": "3011 BRONXWOOD AVENUE, BRONX",
+    "candidates": [
+      {
+        "name": "3011 BRONXWOOD AVENUE",
+        "borough": "Bronx",
+        "zip": "10469",
+        "bbl": "2045730046",
+        "bin": "2055730",
+        "version": "26d",
+        "coordinates": [
+          -73.861721,
+          40.870062
+        ]
+      },
+      {
+        "name": "3011 GARAGE BRONXWOOD AVENUE",
+        "borough": "Bronx",
+        "zip": "10469",
+        "bbl": "2045730046",
+        "bin": "2106761",
+        "version": "26d",
+        "coordinates": [
+          -73.861888,
+          40.870114
+        ]
+      },
+      {
+        "name": "3355 BRONXWOOD AVENUE",
+        "borough": "Bronx",
+        "zip": "10469",
+        "bbl": "2046330001",
+        "bin": "2057043",
+        "version": "26d",
+        "coordinates": [
+          -73.86177,
+          40.873929
+        ]
+      },
+      {
+        "name": "3357 BRONXWOOD AVENUE",
+        "borough": "Bronx",
+        "zip": "10469",
+        "bbl": "2046330001",
+        "bin": "2057043",
+        "version": "26d",
+        "coordinates": [
+          -73.86177,
+          40.873929
+        ]
+      },
+      {
+        "name": "3359 BRONXWOOD AVENUE",
+        "borough": "Bronx",
+        "zip": "10469",
+        "bbl": "2046330001",
+        "bin": "2057043",
+        "version": "26d",
+        "coordinates": [
+          -73.86177,
+          40.873929
+        ]
+      }
+    ]
+  },
+  {
+    "address": "3196 WEBSTER AVENUE, BRONX",
+    "candidates": [
+      {
+        "name": "3196 WEBSTER AVENUE",
+        "borough": "Bronx",
+        "zip": "10467",
+        "bbl": "2033570061",
+        "bin": "2018675",
+        "version": "26d",
+        "coordinates": [
+          -73.874266,
+          40.873397
+        ]
+      },
+      {
+        "name": "3450 WEBSTER AVENUE",
+        "borough": "Bronx",
+        "zip": "10467",
+        "bbl": "2033570247",
+        "bin": "2018685",
+        "version": "26d",
+        "coordinates": [
+          -73.87271,
+          40.87509
+        ]
+      },
+      {
+        "name": "1053 WEBSTER AVENUE",
+        "borough": "Bronx",
+        "zip": "10456",
+        "bbl": "2024250020",
+        "bin": "2102353",
+        "version": "26d",
+        "coordinates": [
+          -73.911875,
+          40.828932
+        ]
+      },
+      {
+        "name": "1063 WEBSTER AVENUE",
+        "borough": "Bronx",
+        "zip": "10456",
+        "bbl": "2024250020",
+        "bin": "2102353",
+        "version": "26d",
+        "coordinates": [
+          -73.911875,
+          40.828932
+        ]
+      },
+      {
+        "name": "1067 WEBSTER AVENUE",
+        "borough": "Bronx",
+        "zip": "10456",
+        "bbl": "2024250020",
+        "bin": "2102353",
+        "version": "26d",
+        "coordinates": [
+          -73.911875,
+          40.828932
+        ]
+      }
+    ]
+  },
+  {
+    "address": "496 EAST 134 STREET, BRONX",
+    "candidates": [
+      {
+        "name": "496 EAST 134 STREET",
+        "borough": "Bronx",
+        "zip": "10454",
+        "bbl": "2022610003",
+        "bin": "2000011",
+        "version": "26d",
+        "coordinates": [
+          -73.921716,
+          40.805007
+        ]
+      },
+      {
+        "name": "528 EAST 134 STREET",
+        "borough": "Bronx",
+        "zip": "10454",
+        "bbl": "2022610027",
+        "bin": "2000014",
+        "version": "26d",
+        "coordinates": [
+          -73.920609,
+          40.804572
+        ]
+      },
+      {
+        "name": "530 EAST 134 STREET",
+        "borough": "Bronx",
+        "zip": "10454",
+        "bbl": "2022610030",
+        "bin": "2000015",
+        "version": "26d",
+        "coordinates": [
+          -73.920434,
+          40.804498
+        ]
+      },
+      {
+        "name": "536 EAST 134 STREET",
+        "borough": "Bronx",
+        "zip": "10454",
+        "bbl": "2022610032",
+        "bin": "2000016",
+        "version": "26d",
+        "coordinates": [
+          -73.920156,
+          40.804385
+        ]
+      },
+      {
+        "name": "518 EAST 134 STREET",
+        "borough": "Bronx",
+        "zip": "10454",
+        "bbl": "2022610062",
+        "bin": "2000022",
+        "version": "26d",
+        "coordinates": [
+          -73.921027,
+          40.804526
+        ]
+      }
+    ]
+  },
+  {
+    "address": "1968 MARMION AVENUE, BRONX",
+    "candidates": [
+      {
+        "name": "1968 MARMION AVENUE",
+        "borough": "Bronx",
+        "zip": "10460",
+        "bbl": "2031170010",
+        "bin": "2013091",
+        "version": "26d",
+        "coordinates": [
+          -73.886525,
+          40.843457
+        ]
+      },
+      {
+        "name": "1980 MARMION AVENUE",
+        "borough": "Bronx",
+        "zip": "10460",
+        "bbl": "2031170106",
+        "bin": "2112747",
+        "version": "26d",
+        "coordinates": [
+          -73.886208,
+          40.84377
+        ]
+      },
+      {
+        "name": "1833 MARMION AVENUE",
+        "borough": "Bronx",
+        "zip": "10460",
+        "bbl": "2029530039",
+        "bin": "2090458",
+        "version": "26d",
+        "coordinates": [
+          -73.889049,
+          40.841292
+        ]
+      },
+      {
+        "name": "1888 MARMION AVENUE",
+        "borough": "Bronx",
+        "zip": "10460",
+        "bbl": "2029590101",
+        "bin": "2115463",
+        "version": "26d",
+        "coordinates": [
+          -73.887879,
+          40.841898
+        ]
+      },
+      {
+        "name": "1940 MARMION AVENUE",
+        "borough": "Bronx",
+        "zip": "10460",
+        "bbl": "2029600053",
+        "bin": "2010155",
+        "version": "26d",
+        "coordinates": [
+          -73.887,
+          40.842744
+        ]
+      }
+    ]
+  },
+  {
+    "address": "3743 WHITE PLAINS ROAD, BRONX",
+    "candidates": [
+      {
+        "name": "3743 WHITE PLAINS ROAD",
+        "borough": "Bronx",
+        "zip": "10467",
+        "bbl": "2046510067",
+        "bin": "2131377",
+        "version": "26d",
+        "coordinates": [
+          -73.86379,
+          40.88281
+        ]
+      },
+      {
+        "name": "3743 WHITE PLNS ROAD",
+        "borough": "Bronx",
+        "zip": "10467",
+        "bbl": "2046510067",
+        "bin": "2131377",
+        "version": "26d",
+        "coordinates": [
+          -73.86379,
+          40.88281
+        ]
+      },
+      {
+        "name": "646 WHITE PLNS ROAD",
+        "borough": "Bronx",
+        "zip": "10473",
+        "bbl": "2035640001",
+        "bin": "2021923",
+        "version": "26d",
+        "coordinates": [
+          -73.856902,
+          40.81886
+        ]
+      },
+      {
+        "name": "637 WHITE PLAINS ROAD",
+        "borough": "Bronx",
+        "zip": "10473",
+        "bbl": "2035630005",
+        "bin": "2116665",
+        "version": "26d",
+        "coordinates": [
+          -73.85774,
+          40.818281
+        ]
+      },
+      {
+        "name": "639 WHITE PLNS ROAD",
+        "borough": "Bronx",
+        "zip": "10473",
+        "bbl": "2035630005",
+        "bin": "2116665",
+        "version": "26d",
+        "coordinates": [
+          -73.85774,
+          40.818281
+        ]
+      }
+    ]
+  },
+  {
+    "address": "2840 WEBB AVENUE, BRONX",
+    "candidates": [
+      {
+        "name": "2840 WEBB AVENUE",
+        "borough": "Bronx",
+        "zip": "10468",
+        "bbl": "2032500064",
+        "bin": "2130751",
+        "version": "26d",
+        "coordinates": [
+          -73.90048,
+          40.87289
+        ]
+      },
+      {
+        "name": "2404 WEBB AVENUE",
+        "borough": "Bronx",
+        "zip": "10468",
+        "bbl": "2032190055",
+        "bin": "2014757",
+        "version": "26d",
+        "coordinates": [
+          -73.906792,
+          40.864077
+        ]
+      },
+      {
+        "name": "2466 WEBB AVENUE",
+        "borough": "Bronx",
+        "zip": "10468",
+        "bbl": "2032190101",
+        "bin": "2014768",
+        "version": "26d",
+        "coordinates": [
+          -73.90537,
+          40.865166
+        ]
+      },
+      {
+        "name": "2470 WEBB AVENUE",
+        "borough": "Bronx",
+        "zip": "10468",
+        "bbl": "2032190104",
+        "bin": "2014770",
+        "version": "26d",
+        "coordinates": [
+          -73.905203,
+          40.865204
+        ]
+      },
+      {
+        "name": "2518 WEBB AVENUE",
+        "borough": "Bronx",
+        "zip": "10468",
+        "bbl": "2032200010",
+        "bin": "2014842",
+        "version": "26d",
+        "coordinates": [
+          -73.903508,
+          40.866736
+        ]
+      }
+    ]
+  },
+  {
+    "address": "941 INTERVALE AVENUE, BRONX",
+    "candidates": [
+      {
+        "name": "941 INTERVALE AVENUE",
+        "borough": "Bronx",
+        "zip": "10459",
+        "bbl": "2026970045",
+        "bin": "2005359",
+        "version": "26d",
+        "coordinates": [
+          -73.897211,
+          40.821304
+        ]
+      },
+      {
+        "name": "1163 INTERVALE AVENUE",
+        "borough": "Bronx",
+        "zip": "10459",
+        "bbl": "2026920045",
+        "bin": "2000000",
+        "version": "26d",
+        "coordinates": [
+          -73.89574,
+          40.82804
+        ]
+      },
+      {
+        "name": "1153 INTERVALE AVENUE",
+        "borough": "Bronx",
+        "zip": "10459",
+        "bbl": "2026920048",
+        "bin": "2000000",
+        "version": "26d",
+        "coordinates": [
+          -73.89603,
+          40.82778
+        ]
+      },
+      {
+        "name": "1157A INTERVALE AVENUE",
+        "borough": "Bronx",
+        "zip": "10459",
+        "bbl": "2026920048",
+        "bin": "2120266",
+        "version": "26d",
+        "coordinates": [
+          -73.896001,
+          40.827735
+        ]
+      },
+      {
+        "name": "1143 INTERVALE AVENUE",
+        "borough": "Bronx",
+        "zip": "10459",
+        "bbl": "2026920053",
+        "bin": "2112809",
+        "version": "26d",
+        "coordinates": [
+          -73.8962,
+          40.827553
+        ]
+      }
+    ]
+  },
+  {
+    "address": "2351 LORILLARD PL, BRONX",
+    "candidates": [
+      {
+        "name": "2351 LORILLARD PLACE",
+        "borough": "Bronx",
+        "zip": "10458",
+        "bbl": "2030550029",
+        "bin": "2000000",
+        "version": "26d",
+        "coordinates": [
+          -73.89028,
+          40.85552
+        ]
+      },
+      {
+        "name": "2344 LORILLARD PLACE",
+        "borough": "Bronx",
+        "zip": "10458",
+        "bbl": "2030540002",
+        "bin": "2011649",
+        "version": "26d",
+        "coordinates": [
+          -73.890141,
+          40.85507
+        ]
+      },
+      {
+        "name": "2374 LORILLARD PLACE",
+        "borough": "Bronx",
+        "zip": "10458",
+        "bbl": "2030540014",
+        "bin": "2011657",
+        "version": "26d",
+        "coordinates": [
+          -73.889448,
+          40.855763
+        ]
+      },
+      {
+        "name": "2381 LORILLARD PLACE",
+        "borough": "Bronx",
+        "zip": "10458",
+        "bbl": "2030550021",
+        "bin": "2130467",
+        "version": "26d",
+        "coordinates": [
+          -73.889785,
+          40.856057
+        ]
+      },
+      {
+        "name": "2365 LORILLARD PLACE",
+        "borough": "Bronx",
+        "zip": "10458",
+        "bbl": "2030550027",
+        "bin": "2011693",
+        "version": "26d",
+        "coordinates": [
+          -73.890094,
+          40.855755
+        ]
+      }
+    ]
+  },
+  {
+    "address": "2406 HOFFMAN STREET, BRONX",
+    "candidates": [
+      {
+        "name": "2406 HOFFMAN STREET",
+        "borough": "Bronx",
+        "zip": "10458",
+        "bbl": "2030660003",
+        "bin": "2129016",
+        "version": "26d",
+        "coordinates": [
+          -73.887998,
+          40.856107
+        ]
+      },
+      {
+        "name": "2391 HOFFMAN STREET",
+        "borough": "Bronx",
+        "zip": "10458",
+        "bbl": "2030540025",
+        "bin": "2011664",
+        "version": "26d",
+        "coordinates": [
+          -73.888902,
+          40.855919
+        ]
+      },
+      {
+        "name": "2381 HOFFMAN STREET",
+        "borough": "Bronx",
+        "zip": "10458",
+        "bbl": "2030540030",
+        "bin": "2011668",
+        "version": "26d",
+        "coordinates": [
+          -73.889139,
+          40.855626
+        ]
+      },
+      {
+        "name": "2381A HOFFMAN STREET",
+        "borough": "Bronx",
+        "zip": "10458",
+        "bbl": "2030540030",
+        "bin": "2011668",
+        "version": "26d",
+        "coordinates": [
+          -73.889139,
+          40.855626
+        ]
+      },
+      {
+        "name": "2369 HOFFMAN STREET",
+        "borough": "Bronx",
+        "zip": "10458",
+        "bbl": "2030540033",
+        "bin": "2128438",
+        "version": "26d",
+        "coordinates": [
+          -73.88925,
+          40.85549
+        ]
+      }
+    ]
+  },
+  {
+    "address": "1407 NELSON AVENUE, BRONX",
+    "candidates": [
+      {
+        "name": "1407 NELSON AVENUE",
+        "borough": "Bronx",
+        "zip": "10452",
+        "bbl": "2028740157",
+        "bin": "2008783",
+        "version": "26d",
+        "coordinates": [
+          -73.922212,
+          40.842556
+        ]
+      },
+      {
+        "name": "1039 NELSON AVENUE",
+        "borough": "Bronx",
+        "zip": "10452",
+        "bbl": "2025120015",
+        "bin": "2003209",
+        "version": "26d",
+        "coordinates": [
+          -73.928277,
+          40.833866
+        ]
+      },
+      {
+        "name": "1013 NELSON AVENUE",
+        "borough": "Bronx",
+        "zip": "10452",
+        "bbl": "2025120040",
+        "bin": "2003222",
+        "version": "26d",
+        "coordinates": [
+          -73.92869,
+          40.833146
+        ]
+      },
+      {
+        "name": "1032 NELSON AVENUE",
+        "borough": "Bronx",
+        "zip": "10452",
+        "bbl": "2025120059",
+        "bin": "2003231",
+        "version": "26d",
+        "coordinates": [
+          -73.927785,
+          40.833731
+        ]
+      },
+      {
+        "name": "1034 NELSON AVENUE",
+        "borough": "Bronx",
+        "zip": "10452",
+        "bbl": "2025120059",
+        "bin": "2003231",
+        "version": "26d",
+        "coordinates": [
+          -73.927785,
+          40.833731
+        ]
+      }
+    ]
+  },
+  {
+    "address": "3602 HOLLAND AVENUE, BRONX",
+    "candidates": [
+      {
+        "name": "3602 HOLLAND AVENUE",
+        "borough": "Bronx",
+        "zip": "10467",
+        "bbl": "2046610040",
+        "bin": "2057803",
+        "version": "26d",
+        "coordinates": [
+          -73.86364,
+          40.878853
+        ]
+      },
+      {
+        "name": "1731 HOLLAND AVENUE",
+        "borough": "Bronx",
+        "zip": "10462",
+        "bbl": "2040340012",
+        "bin": "2043078",
+        "version": "26d",
+        "coordinates": [
+          -73.864349,
+          40.844988
+        ]
+      },
+      {
+        "name": "1719 HOLLAND AVENUE",
+        "borough": "Bronx",
+        "zip": "10462",
+        "bbl": "2040340017",
+        "bin": "2043082",
+        "version": "26d",
+        "coordinates": [
+          -73.864212,
+          40.844668
+        ]
+      },
+      {
+        "name": "1713 HOLLAND AVENUE",
+        "borough": "Bronx",
+        "zip": "10462",
+        "bbl": "2040340020",
+        "bin": "2114351",
+        "version": "26d",
+        "coordinates": [
+          -73.864159,
+          40.844462
+        ]
+      },
+      {
+        "name": "1709 HOLLAND AVENUE",
+        "borough": "Bronx",
+        "zip": "10462",
+        "bbl": "2040340021",
+        "bin": "2043084",
+        "version": "26d",
+        "coordinates": [
+          -73.864049,
+          40.844398
+        ]
+      }
+    ]
+  },
+  {
+    "address": "1081 ANDERSON AVENUE, BRONX",
+    "candidates": [
+      {
+        "name": "1081 ANDERSON AVENUE",
+        "borough": "Bronx",
+        "zip": "10452",
+        "bbl": "2025090022",
+        "bin": "2129692",
+        "version": "26d",
+        "coordinates": [
+          -73.92582,
+          40.83434
+        ]
+      },
+      {
+        "name": "952 ANDERSON AVENUE",
+        "borough": "Bronx",
+        "zip": "10452",
+        "bbl": "2025040058",
+        "bin": "2003037",
+        "version": "26d",
+        "coordinates": [
+          -73.927878,
+          40.831057
+        ]
+      },
+      {
+        "name": "968 ANDERSON AVENUE",
+        "borough": "Bronx",
+        "zip": "10452",
+        "bbl": "2025040069",
+        "bin": "2003045",
+        "version": "26d",
+        "coordinates": [
+          -73.927445,
+          40.831567
+        ]
+      },
+      {
+        "name": "970 ANDERSON AVENUE",
+        "borough": "Bronx",
+        "zip": "10452",
+        "bbl": "2025040070",
+        "bin": "2003046",
+        "version": "26d",
+        "coordinates": [
+          -73.927295,
+          40.831636
+        ]
+      },
+      {
+        "name": "1036 ANDERSON AVENUE",
+        "borough": "Bronx",
+        "zip": "10452",
+        "bbl": "2025040094",
+        "bin": "2000000",
+        "version": "26d",
+        "coordinates": [
+          -73.92592,
+          40.83324
+        ]
+      }
+    ]
+  },
+  {
+    "address": "1120 BRYANT AVENUE, BRONX",
+    "candidates": [
+      {
+        "name": "1120 BRYANT AVENUE",
+        "borough": "Bronx",
+        "zip": "10459",
+        "bbl": "2027540061",
+        "bin": "2006204",
+        "version": "26d",
+        "coordinates": [
+          -73.888718,
+          40.827008
+        ]
+      },
+      {
+        "name": "963 BRYANT AVENUE",
+        "borough": "Bronx",
+        "zip": "10459",
+        "bbl": "2027470001",
+        "bin": "2006079",
+        "version": "26d",
+        "coordinates": [
+          -73.88895,
+          40.822521
+        ]
+      },
+      {
+        "name": "1075 BRYANT AVENUE",
+        "borough": "Bronx",
+        "zip": "10459",
+        "bbl": "2027500030",
+        "bin": "2000000",
+        "version": "26d",
+        "coordinates": [
+          -73.88902,
+          40.8254
+        ]
+      },
+      {
+        "name": "1185 BRYANT AVENUE",
+        "borough": "Bronx",
+        "zip": "10459",
+        "bbl": "2027530031",
+        "bin": "2096381",
+        "version": "26d",
+        "coordinates": [
+          -73.889322,
+          40.828644
+        ]
+      },
+      {
+        "name": "643 BRYANT AVENUE",
+        "borough": "Bronx",
+        "zip": "10474",
+        "bbl": "2027660074",
+        "bin": "2115742",
+        "version": "26d",
+        "coordinates": [
+          -73.885572,
+          40.813564
+        ]
+      }
+    ]
+  },
+  {
+    "address": "874 HOME STREET, BRONX",
+    "candidates": [
+      {
+        "name": "874 HOME STREET",
+        "borough": "Bronx",
+        "zip": "10459",
+        "bbl": "2026920036",
+        "bin": "2127517",
+        "version": "26d",
+        "coordinates": [
+          -73.896397,
+          40.827867
+        ]
+      },
+      {
+        "name": "800 HOME STREET",
+        "borough": "Bronx",
+        "zip": "10456",
+        "bbl": "2026710011",
+        "bin": "2004868",
+        "version": "26d",
+        "coordinates": [
+          -73.900541,
+          40.827382
+        ]
+      },
+      {
+        "name": "826 HOME STREET",
+        "borough": "Bronx",
+        "zip": "10459",
+        "bbl": "2026800019",
+        "bin": "2005038",
+        "version": "26d",
+        "coordinates": [
+          -73.899412,
+          40.827416
+        ]
+      },
+      {
+        "name": "848 HOME STREET",
+        "borough": "Bronx",
+        "zip": "10459",
+        "bbl": "2026800019",
+        "bin": "2005038",
+        "version": "26d",
+        "coordinates": [
+          -73.899412,
+          40.827416
+        ]
+      },
+      {
+        "name": "839 HOME STREET",
+        "borough": "Bronx",
+        "zip": "10459",
+        "bbl": "2026810029",
+        "bin": "2005052",
+        "version": "26d",
+        "coordinates": [
+          -73.898446,
+          40.828044
+        ]
+      }
+    ]
+  },
+  {
+    "address": "220 EAST 197 STREET, BRONX",
+    "candidates": [
+      {
+        "name": "220 EAST 197 STREET",
+        "borough": "Bronx",
+        "zip": "10458",
+        "bbl": "2033040156",
+        "bin": "2017158",
+        "version": "26d",
+        "coordinates": [
+          -73.891205,
+          40.868905
+        ]
+      },
+      {
+        "name": "328 EAST 197 STREET",
+        "borough": "Bronx",
+        "zip": "10458",
+        "bbl": "2032880031",
+        "bin": "2016663",
+        "version": "26d",
+        "coordinates": [
+          -73.888924,
+          40.866578
+        ]
+      },
+      {
+        "name": "330 EAST 197 STREET",
+        "borough": "Bronx",
+        "zip": "10458",
+        "bbl": "2032880035",
+        "bin": "2016664",
+        "version": "26d",
+        "coordinates": [
+          -73.888929,
+          40.866346
+        ]
+      },
+      {
+        "name": "262 EAST 197 STREET",
+        "borough": "Bronx",
+        "zip": "10458",
+        "bbl": "2032950030",
+        "bin": "2016873",
+        "version": "26d",
+        "coordinates": [
+          -73.889731,
+          40.868138
+        ]
+      },
+      {
+        "name": "261 EAST 197 STREET",
+        "borough": "Bronx",
+        "zip": "10458",
+        "bbl": "2032950033",
+        "bin": "2016875",
+        "version": "26d",
+        "coordinates": [
+          -73.889427,
+          40.868425
+        ]
+      }
+    ]
+  },
+  {
+    "address": "1113 GRANT AVENUE, BRONX",
+    "candidates": [
+      {
+        "name": "1113 GRANT AVENUE",
+        "borough": "Bronx",
+        "zip": "10456",
+        "bbl": "2024520029",
+        "bin": "2002660",
+        "version": "26d",
+        "coordinates": [
+          -73.916676,
+          40.831039
+        ]
+      },
+      {
+        "name": "1113 GRANT AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11208",
+        "bbl": "3045700110",
+        "bin": "3387895",
+        "version": "26d",
+        "coordinates": [
+          -73.861694,
+          40.662128
+        ]
+      },
+      {
+        "name": "916 GRANT AVENUE",
+        "borough": "Bronx",
+        "zip": "10451",
+        "bbl": "2024450028",
+        "bin": "2096463",
+        "version": "26d",
+        "coordinates": [
+          -73.918276,
+          40.827178
+        ]
+      },
+      {
+        "name": "918 GRANT AVENUE",
+        "borough": "Bronx",
+        "zip": "10451",
+        "bbl": "2024450028",
+        "bin": "2096463",
+        "version": "26d",
+        "coordinates": [
+          -73.918276,
+          40.827178
+        ]
+      },
+      {
+        "name": "920 GRANT AVENUE",
+        "borough": "Bronx",
+        "zip": "10451",
+        "bbl": "2024450028",
+        "bin": "2096463",
+        "version": "26d",
+        "coordinates": [
+          -73.918276,
+          40.827178
+        ]
+      }
+    ]
+  },
+  {
+    "address": "2759 FULTON STREET, BROOKLYN",
+    "candidates": [
+      {
+        "name": "2759 FULTON STREET",
+        "borough": "Brooklyn",
+        "zip": "11207",
+        "bbl": "3036640046",
+        "bin": "3083216",
+        "version": "26d",
+        "coordinates": [
+          -73.89285,
+          40.67808
+        ]
+      },
+      {
+        "name": "415 FULTON STREET",
+        "borough": "Brooklyn",
+        "zip": "11201",
+        "bbl": "3001440001",
+        "bin": "3000281",
+        "version": "26d",
+        "coordinates": [
+          -73.988456,
+          40.69209
+        ]
+      },
+      {
+        "name": "419 FULTON STREET",
+        "borough": "Brooklyn",
+        "zip": "11201",
+        "bbl": "3001440001",
+        "bin": "3000281",
+        "version": "26d",
+        "coordinates": [
+          -73.988456,
+          40.69209
+        ]
+      },
+      {
+        "name": "519 FULTON STREET",
+        "borough": "Brooklyn",
+        "zip": "11201",
+        "bbl": "3001450044",
+        "bin": "3000300",
+        "version": "26d",
+        "coordinates": [
+          -73.984581,
+          40.690537
+        ]
+      },
+      {
+        "name": "497 FULTON STREET",
+        "borough": "Brooklyn",
+        "zip": "11201",
+        "bbl": "3001457501",
+        "bin": "3413889",
+        "version": "26d",
+        "coordinates": [
+          -73.984868,
+          40.690925
+        ]
+      }
+    ]
+  },
+  {
+    "address": "275 20 STREET, BROOKLYN",
+    "candidates": [
+      {
+        "name": "275 20 STREET",
+        "borough": "Brooklyn",
+        "zip": "11215",
+        "bbl": "3008850058",
+        "bin": "3017170",
+        "version": "26d",
+        "coordinates": [
+          -73.991422,
+          40.661332
+        ]
+      },
+      {
+        "name": "275 BAY 20 STREET",
+        "borough": "Brooklyn",
+        "zip": "11214",
+        "bbl": "3064640119",
+        "bin": "3169763",
+        "version": "26d",
+        "coordinates": [
+          -74.006659,
+          40.600826
+        ]
+      },
+      {
+        "name": "20-20 20 STREET",
+        "borough": "Queens",
+        "zip": "11105",
+        "bbl": "4008930030",
+        "bin": "4620122",
+        "version": "26d",
+        "coordinates": [
+          -73.914152,
+          40.784251
+        ]
+      },
+      {
+        "name": "293 20 STREET",
+        "borough": "Brooklyn",
+        "zip": "11215",
+        "bbl": "3008850050",
+        "bin": "3017165",
+        "version": "26d",
+        "coordinates": [
+          -73.990869,
+          40.660928
+        ]
+      },
+      {
+        "name": "291 20 STREET",
+        "borough": "Brooklyn",
+        "zip": "11215",
+        "bbl": "3008850051",
+        "bin": "3017166",
+        "version": "26d",
+        "coordinates": [
+          -73.990939,
+          40.660971
+        ]
+      }
+    ]
+  },
+  {
+    "address": "827 STERLING PLACE, BROOKLYN",
+    "candidates": [
+      {
+        "name": "827 STERLING PLACE",
+        "borough": "Brooklyn",
+        "zip": "11216",
+        "bbl": "3012400049",
+        "bin": "3427446",
+        "version": "26d",
+        "coordinates": [
+          -73.95096,
+          40.67284
+        ]
+      },
+      {
+        "name": "123 STERLING PLACE",
+        "borough": "Brooklyn",
+        "zip": "11217",
+        "bbl": "3009427501",
+        "bin": "3019121",
+        "version": "26d",
+        "coordinates": [
+          -73.974327,
+          40.677572
+        ]
+      },
+      {
+        "name": "63 STERLING PLACE",
+        "borough": "Brooklyn",
+        "zip": "11217",
+        "bbl": "3009410030",
+        "bin": "3019017",
+        "version": "26d",
+        "coordinates": [
+          -73.976485,
+          40.678446
+        ]
+      },
+      {
+        "name": "65 STERLING PLACE",
+        "borough": "Brooklyn",
+        "zip": "11217",
+        "bbl": "3009410030",
+        "bin": "3019017",
+        "version": "26d",
+        "coordinates": [
+          -73.976485,
+          40.678446
+        ]
+      },
+      {
+        "name": "67 STERLING PLACE",
+        "borough": "Brooklyn",
+        "zip": "11217",
+        "bbl": "3009410030",
+        "bin": "3019017",
+        "version": "26d",
+        "coordinates": [
+          -73.976485,
+          40.678446
+        ]
+      }
+    ]
+  },
+  {
+    "address": "196 WILLOUGHBY STREET, BROOKLYN",
+    "candidates": [
+      {
+        "name": "196 WILLOUGHBY STREET",
+        "borough": "Brooklyn",
+        "zip": "11201",
+        "bbl": "3020857502",
+        "bin": "3426373",
+        "version": "26d",
+        "coordinates": [
+          -73.979955,
+          40.691373
+        ]
+      },
+      {
+        "name": "196 WILLOUGHBY AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11205",
+        "bbl": "3019200001",
+        "bin": "3334961",
+        "version": "26d",
+        "coordinates": [
+          -73.964165,
+          40.691783
+        ]
+      },
+      {
+        "name": "10 WILLOUGHBY STREET",
+        "borough": "Brooklyn",
+        "zip": "11201",
+        "bbl": "3001440001",
+        "bin": "3000281",
+        "version": "26d",
+        "coordinates": [
+          -73.988456,
+          40.69209
+        ]
+      },
+      {
+        "name": "16 WILLOUGHBY STREET",
+        "borough": "Brooklyn",
+        "zip": "11201",
+        "bbl": "3001440001",
+        "bin": "3000281",
+        "version": "26d",
+        "coordinates": [
+          -73.988456,
+          40.69209
+        ]
+      },
+      {
+        "name": "90 WILLOUGHBY STREET",
+        "borough": "Brooklyn",
+        "zip": "11201",
+        "bbl": "3001457502",
+        "bin": "3000000",
+        "version": "26d",
+        "coordinates": [
+          -73.9849,
+          40.69179
+        ]
+      }
+    ]
+  },
+  {
+    "address": "240 WILLOUGHBY STREET, BROOKLYN",
+    "candidates": [
+      {
+        "name": "240 WILLOUGHBY STREET",
+        "borough": "Brooklyn",
+        "zip": "11201",
+        "bbl": "3020880025",
+        "bin": "3058411",
+        "version": "26d",
+        "coordinates": [
+          -73.977999,
+          40.691641
+        ]
+      },
+      {
+        "name": "10 WILLOUGHBY STREET",
+        "borough": "Brooklyn",
+        "zip": "11201",
+        "bbl": "3001440001",
+        "bin": "3000281",
+        "version": "26d",
+        "coordinates": [
+          -73.988456,
+          40.69209
+        ]
+      },
+      {
+        "name": "16 WILLOUGHBY STREET",
+        "borough": "Brooklyn",
+        "zip": "11201",
+        "bbl": "3001440001",
+        "bin": "3000281",
+        "version": "26d",
+        "coordinates": [
+          -73.988456,
+          40.69209
+        ]
+      },
+      {
+        "name": "90 WILLOUGHBY STREET",
+        "borough": "Brooklyn",
+        "zip": "11201",
+        "bbl": "3001457502",
+        "bin": "3000000",
+        "version": "26d",
+        "coordinates": [
+          -73.9849,
+          40.69179
+        ]
+      },
+      {
+        "name": "94 WILLOUGHBY STREET",
+        "borough": "Brooklyn",
+        "zip": "11201",
+        "bbl": "3001457502",
+        "bin": "3000000",
+        "version": "26d",
+        "coordinates": [
+          -73.9849,
+          40.69179
+        ]
+      }
+    ]
+  },
+  {
+    "address": "254 EUCLID AVENUE, BROOKLYN",
+    "candidates": [
+      {
+        "name": "254 EUCLID AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11208",
+        "bbl": "3041437502",
+        "bin": "3428952",
+        "version": "26d",
+        "coordinates": [
+          -73.87447,
+          40.6819
+        ]
+      },
+      {
+        "name": "269 EUCLID AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11208",
+        "bbl": "3041450017",
+        "bin": "3092668",
+        "version": "26d",
+        "coordinates": [
+          -73.873595,
+          40.682086
+        ]
+      },
+      {
+        "name": "255 EUCLID AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11208",
+        "bbl": "3041450123",
+        "bin": "3092711",
+        "version": "26d",
+        "coordinates": [
+          -73.873686,
+          40.682375
+        ]
+      },
+      {
+        "name": "352 EUCLID AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11208",
+        "bbl": "3041580230",
+        "bin": "3093260",
+        "version": "26d",
+        "coordinates": [
+          -73.873374,
+          40.679409
+        ]
+      },
+      {
+        "name": "400 EUCLID AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11208",
+        "bbl": "3041940023",
+        "bin": "3378282",
+        "version": "26d",
+        "coordinates": [
+          -73.872639,
+          40.677461
+        ]
+      }
+    ]
+  },
+  {
+    "address": "589 CHRISTOPHER AVENUE, BROOKLYN",
+    "candidates": [
+      {
+        "name": "589 CHRISTOPHER AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11212",
+        "bbl": "3038617501",
+        "bin": "3428616",
+        "version": "26d",
+        "coordinates": [
+          -73.9022,
+          40.65738
+        ]
+      },
+      {
+        "name": "169 CHRISTOPHER AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11212",
+        "bbl": "3037270001",
+        "bin": "3327015",
+        "version": "26d",
+        "coordinates": [
+          -73.905184,
+          40.669808
+        ]
+      },
+      {
+        "name": "455 CHRISTOPHER AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11212",
+        "bbl": "3038290061",
+        "bin": "3085243",
+        "version": "26d",
+        "coordinates": [
+          -73.903383,
+          40.661039
+        ]
+      },
+      {
+        "name": "453 CHRISTOPHER AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11212",
+        "bbl": "3038290062",
+        "bin": "3085244",
+        "version": "26d",
+        "coordinates": [
+          -73.903396,
+          40.661088
+        ]
+      },
+      {
+        "name": "445 CHRISTOPHER AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11212",
+        "bbl": "3038290066",
+        "bin": "3085248",
+        "version": "26d",
+        "coordinates": [
+          -73.903452,
+          40.66128
+        ]
+      }
+    ]
+  },
+  {
+    "address": "435 VANDALIA AVENUE, BROOKLYN",
+    "candidates": [
+      {
+        "name": "435 VANDALIA AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11239",
+        "bbl": "3044520112",
+        "bin": "3426788",
+        "version": "26d",
+        "coordinates": [
+          -73.87657,
+          40.65487
+        ]
+      },
+      {
+        "name": "VANDALIA HOUSES",
+        "borough": "Brooklyn",
+        "zip": "11239",
+        "bbl": "3044310100",
+        "bin": "3000000",
+        "version": "26d",
+        "coordinates": [
+          -73.88708,
+          40.65013
+        ]
+      },
+      {
+        "name": "VANDALIA PROJECTS",
+        "borough": "Brooklyn",
+        "zip": "11239",
+        "bbl": "3044310100",
+        "bin": "3000000",
+        "version": "26d",
+        "coordinates": [
+          -73.88708,
+          40.65013
+        ]
+      },
+      {
+        "name": "38 VANDALIA AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11239",
+        "bbl": "3044520001",
+        "bin": "3342906",
+        "version": "26d",
+        "coordinates": [
+          -73.886664,
+          40.649046
+        ]
+      },
+      {
+        "name": "52 VANDALIA AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11239",
+        "bbl": "3044520001",
+        "bin": "3342908",
+        "version": "26d",
+        "coordinates": [
+          -73.886008,
+          40.649874
+        ]
+      }
+    ]
+  },
+  {
+    "address": "228 NORTH 7 STREET, BROOKLYN",
+    "candidates": [
+      {
+        "name": "228 NORTH 7 STREET",
+        "borough": "Brooklyn",
+        "zip": "11211",
+        "bbl": "3023290013",
+        "bin": "3062112",
+        "version": "26d",
+        "coordinates": [
+          -73.956137,
+          40.71654
+        ]
+      },
+      {
+        "name": "7 NORTH 7 STREET",
+        "borough": "Brooklyn",
+        "zip": "11249",
+        "bbl": "3023160001",
+        "bin": "3061863",
+        "version": "26d",
+        "coordinates": [
+          -73.96239,
+          40.72121
+        ]
+      },
+      {
+        "name": "11 NORTH 7 STREET",
+        "borough": "Brooklyn",
+        "zip": "11249",
+        "bbl": "3023160001",
+        "bin": "3061863",
+        "version": "26d",
+        "coordinates": [
+          -73.96239,
+          40.72121
+        ]
+      },
+      {
+        "name": "39 NORTH 7 STREET",
+        "borough": "Brooklyn",
+        "zip": "11249",
+        "bbl": "3023160001",
+        "bin": "3061863",
+        "version": "26d",
+        "coordinates": [
+          -73.96239,
+          40.72121
+        ]
+      },
+      {
+        "name": "71 NORTH 7 STREET",
+        "borough": "Brooklyn",
+        "zip": "11249",
+        "bbl": "3023170030",
+        "bin": "3061873",
+        "version": "26d",
+        "coordinates": [
+          -73.96072,
+          40.719987
+        ]
+      }
+    ]
+  },
+  {
+    "address": "904 EAST 98 STREET, BROOKLYN",
+    "candidates": [
+      {
+        "name": "904 EAST 98 STREET",
+        "borough": "Brooklyn",
+        "zip": "11236",
+        "bbl": "3081470024",
+        "bin": "3229074",
+        "version": "26d",
+        "coordinates": [
+          -73.904814,
+          40.648131
+        ]
+      },
+      {
+        "name": "98 EAST 98 STREET",
+        "borough": "Brooklyn",
+        "zip": "11212",
+        "bbl": "3046160014",
+        "bin": "3100148",
+        "version": "26d",
+        "coordinates": [
+          -73.92249,
+          40.664231
+        ]
+      },
+      {
+        "name": "53 EAST 98 STREET",
+        "borough": "Brooklyn",
+        "zip": "11212",
+        "bbl": "3035080001",
+        "bin": "3080769",
+        "version": "26d",
+        "coordinates": [
+          -73.922904,
+          40.66554
+        ]
+      },
+      {
+        "name": "45 EAST 98 STREET",
+        "borough": "Brooklyn",
+        "zip": "11212",
+        "bbl": "3035080003",
+        "bin": "3000000",
+        "version": "26d",
+        "coordinates": [
+          -73.92328,
+          40.66569
+        ]
+      },
+      {
+        "name": "41 EAST 98 STREET",
+        "borough": "Brooklyn",
+        "zip": "11212",
+        "bbl": "3035080004",
+        "bin": "3080771",
+        "version": "26d",
+        "coordinates": [
+          -73.92336,
+          40.665716
+        ]
+      }
+    ]
+  },
+  {
+    "address": "899 FULTON STREET, BROOKLYN",
+    "candidates": [
+      {
+        "name": "899 FULTON STREET",
+        "borough": "Brooklyn",
+        "zip": "11238",
+        "bbl": "3019760018",
+        "bin": "3056600",
+        "version": "26d",
+        "coordinates": [
+          -73.967258,
+          40.68371
+        ]
+      },
+      {
+        "name": "415 FULTON STREET",
+        "borough": "Brooklyn",
+        "zip": "11201",
+        "bbl": "3001440001",
+        "bin": "3000281",
+        "version": "26d",
+        "coordinates": [
+          -73.988456,
+          40.69209
+        ]
+      },
+      {
+        "name": "419 FULTON STREET",
+        "borough": "Brooklyn",
+        "zip": "11201",
+        "bbl": "3001440001",
+        "bin": "3000281",
+        "version": "26d",
+        "coordinates": [
+          -73.988456,
+          40.69209
+        ]
+      },
+      {
+        "name": "519 FULTON STREET",
+        "borough": "Brooklyn",
+        "zip": "11201",
+        "bbl": "3001450044",
+        "bin": "3000300",
+        "version": "26d",
+        "coordinates": [
+          -73.984581,
+          40.690537
+        ]
+      },
+      {
+        "name": "497 FULTON STREET",
+        "borough": "Brooklyn",
+        "zip": "11201",
+        "bbl": "3001457501",
+        "bin": "3413889",
+        "version": "26d",
+        "coordinates": [
+          -73.984868,
+          40.690925
+        ]
+      }
+    ]
+  },
+  {
+    "address": "7910 4 AVENUE, BROOKLYN",
+    "candidates": [
+      {
+        "name": "7910 4 AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11209",
+        "bbl": "3059797501",
+        "bin": "3150870",
+        "version": "26d",
+        "coordinates": [
+          -74.026641,
+          40.627708
+        ]
+      },
+      {
+        "name": "4 4 AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11217",
+        "bbl": "3001807501",
+        "bin": "3388494",
+        "version": "26d",
+        "coordinates": [
+          -73.978555,
+          40.684923
+        ]
+      },
+      {
+        "name": "126 4 AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11217",
+        "bbl": "3004070026",
+        "bin": "3006476",
+        "version": "26d",
+        "coordinates": [
+          -73.981318,
+          40.680497
+        ]
+      },
+      {
+        "name": "138 4 AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11217",
+        "bbl": "3004070032",
+        "bin": "3006477",
+        "version": "26d",
+        "coordinates": [
+          -73.981428,
+          40.680325
+        ]
+      },
+      {
+        "name": "142 4 AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11217",
+        "bbl": "3004070035",
+        "bin": "3323330",
+        "version": "26d",
+        "coordinates": [
+          -73.981503,
+          40.680209
+        ]
+      }
+    ]
+  },
+  {
+    "address": "729 ROGERS AVENUE, BROOKLYN",
+    "candidates": [
+      {
+        "name": "729 ROGERS AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11226",
+        "bbl": "3050850017",
+        "bin": "3116669",
+        "version": "26d",
+        "coordinates": [
+          -73.952522,
+          40.653522
+        ]
+      },
+      {
+        "name": "463 ROGERS AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11225",
+        "bbl": "3050300006",
+        "bin": "3114802",
+        "version": "26d",
+        "coordinates": [
+          -73.953298,
+          40.661061
+        ]
+      },
+      {
+        "name": "461 ROGERS AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11225",
+        "bbl": "3050300007",
+        "bin": "3114803",
+        "version": "26d",
+        "coordinates": [
+          -73.953304,
+          40.661116
+        ]
+      },
+      {
+        "name": "478 ROGERS AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11225",
+        "bbl": "3050320048",
+        "bin": "3114945",
+        "version": "26d",
+        "coordinates": [
+          -73.953706,
+          40.660485
+        ]
+      },
+      {
+        "name": "500 ROGERS AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11225",
+        "bbl": "3050320051",
+        "bin": "3114946",
+        "version": "26d",
+        "coordinates": [
+          -73.953662,
+          40.660113
+        ]
+      }
+    ]
+  },
+  {
+    "address": "920 MONTGOMERY STREET, BROOKLYN",
+    "candidates": [
+      {
+        "name": "920 MONTGOMERY STREET",
+        "borough": "Brooklyn",
+        "zip": "11213",
+        "bbl": "3014230073",
+        "bin": "3038381",
+        "version": "26d",
+        "coordinates": [
+          -73.934493,
+          40.664254
+        ]
+      },
+      {
+        "name": "100 MONTGOMERY STREET",
+        "borough": "Brooklyn",
+        "zip": "11225",
+        "bbl": "3011920018",
+        "bin": "3029726",
+        "version": "26d",
+        "coordinates": [
+          -73.961218,
+          40.666349
+        ]
+      },
+      {
+        "name": "102 MONTGOMERY STREET",
+        "borough": "Brooklyn",
+        "zip": "11225",
+        "bbl": "3011920018",
+        "bin": "3029726",
+        "version": "26d",
+        "coordinates": [
+          -73.961218,
+          40.666349
+        ]
+      },
+      {
+        "name": "106 MONTGOMERY STREET",
+        "borough": "Brooklyn",
+        "zip": "11225",
+        "bbl": "3011920030",
+        "bin": "3029727",
+        "version": "26d",
+        "coordinates": [
+          -73.960974,
+          40.666343
+        ]
+      },
+      {
+        "name": "110 MONTGOMERY STREET",
+        "borough": "Brooklyn",
+        "zip": "11225",
+        "bbl": "3011920030",
+        "bin": "3029727",
+        "version": "26d",
+        "coordinates": [
+          -73.960974,
+          40.666343
+        ]
+      }
+    ]
+  },
+  {
+    "address": "80 AINSLIE STREET, BROOKLYN",
+    "candidates": [
+      {
+        "name": "80 AINSLIE STREET",
+        "borough": "Brooklyn",
+        "zip": "11211",
+        "bbl": "3023750012",
+        "bin": "3062551",
+        "version": "26d",
+        "coordinates": [
+          -73.951847,
+          40.712288
+        ]
+      },
+      {
+        "name": "68 AINSLIE STREET",
+        "borough": "Brooklyn",
+        "zip": "11211",
+        "bbl": "3023750005",
+        "bin": "3426260",
+        "version": "26d",
+        "coordinates": [
+          -73.952217,
+          40.712455
+        ]
+      },
+      {
+        "name": "76 AINSLIE STREET",
+        "borough": "Brooklyn",
+        "zip": "11211",
+        "bbl": "3023750010",
+        "bin": "3062550",
+        "version": "26d",
+        "coordinates": [
+          -73.952023,
+          40.712352
+        ]
+      },
+      {
+        "name": "69 AINSLIE STREET",
+        "borough": "Brooklyn",
+        "zip": "11211",
+        "bbl": "3023720001",
+        "bin": "3335754",
+        "version": "26d",
+        "coordinates": [
+          -73.951851,
+          40.712741
+        ]
+      },
+      {
+        "name": "71 AINSLIE STREET",
+        "borough": "Brooklyn",
+        "zip": "11211",
+        "bbl": "3023720001",
+        "bin": "3335754",
+        "version": "26d",
+        "coordinates": [
+          -73.951851,
+          40.712741
+        ]
+      }
+    ]
+  },
+  {
+    "address": "283 FLATBUSH AVENUE, BROOKLYN",
+    "candidates": [
+      {
+        "name": "283 FLATBUSH AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11217",
+        "bbl": "3011500012",
+        "bin": "3028340",
+        "version": "26d",
+        "coordinates": [
+          -73.973698,
+          40.679323
+        ]
+      },
+      {
+        "name": "4 FLATBUSH AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11217",
+        "bbl": "3001610043",
+        "bin": "3000468",
+        "version": "26d",
+        "coordinates": [
+          -73.981179,
+          40.688724
+        ]
+      },
+      {
+        "name": "20A FLATBUSH AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11217",
+        "bbl": "3001620001",
+        "bin": "3000483",
+        "version": "26d",
+        "coordinates": [
+          -73.980768,
+          40.688087
+        ]
+      },
+      {
+        "name": "20 FLATBUSH AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11217",
+        "bbl": "3001620001",
+        "bin": "3000483",
+        "version": "26d",
+        "coordinates": [
+          -73.980768,
+          40.688087
+        ]
+      },
+      {
+        "name": "8 FLATBUSH AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11217",
+        "bbl": "3001610043",
+        "bin": "3000468",
+        "version": "26d",
+        "coordinates": [
+          -73.981179,
+          40.688724
+        ]
+      }
+    ]
+  },
+  {
+    "address": "477 CENTRAL AVENUE, BROOKLYN",
+    "candidates": [
+      {
+        "name": "477 CENTRAL AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11221",
+        "bbl": "3033830003",
+        "bin": "3414001",
+        "version": "26d",
+        "coordinates": [
+          -73.91337,
+          40.69167
+        ]
+      },
+      {
+        "name": "477 CENTRAL PARK WEST",
+        "borough": "Manhattan",
+        "zip": "10025",
+        "bbl": "1018430036",
+        "bin": "1055694",
+        "version": "26d",
+        "coordinates": [
+          -73.959446,
+          40.799362
+        ]
+      },
+      {
+        "name": "698 CENTRAL AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11207",
+        "bbl": "3034460037",
+        "bin": "3080146",
+        "version": "26d",
+        "coordinates": [
+          -73.90621,
+          40.686929
+        ]
+      },
+      {
+        "name": "702 CENTRAL AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11207",
+        "bbl": "3034460037",
+        "bin": "3080146",
+        "version": "26d",
+        "coordinates": [
+          -73.90621,
+          40.686929
+        ]
+      },
+      {
+        "name": "704 CENTRAL AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11207",
+        "bbl": "3034460037",
+        "bin": "3080146",
+        "version": "26d",
+        "coordinates": [
+          -73.90621,
+          40.686929
+        ]
+      }
+    ]
+  },
+  {
+    "address": "673 EAST 32 STREET, BROOKLYN",
+    "candidates": [
+      {
+        "name": "673 EAST 32 STREET",
+        "borough": "Brooklyn",
+        "zip": "11210",
+        "bbl": "3050070111",
+        "bin": "3428757",
+        "version": "26d",
+        "coordinates": [
+          -73.94563,
+          40.63462
+        ]
+      },
+      {
+        "name": "32 EAST 32 STREET",
+        "borough": "Brooklyn",
+        "zip": "11226",
+        "bbl": "3048850021",
+        "bin": "3109287",
+        "version": "26d",
+        "coordinates": [
+          -73.947792,
+          40.650052
+        ]
+      },
+      {
+        "name": "32 GARAGE EAST 32 STREET",
+        "borough": "Brooklyn",
+        "zip": "11226",
+        "bbl": "3048850021",
+        "bin": "3354882",
+        "version": "26d",
+        "coordinates": [
+          -73.948004,
+          40.650032
+        ]
+      },
+      {
+        "name": "32 EAST 32 STREET",
+        "borough": "Manhattan",
+        "zip": "10016",
+        "bbl": "1008610054",
+        "bin": "1016996",
+        "version": "26d",
+        "coordinates": [
+          -73.983431,
+          40.746046
+        ]
+      },
+      {
+        "name": "54 EAST 32 STREET",
+        "borough": "Brooklyn",
+        "zip": "11226",
+        "bbl": "3048850030",
+        "bin": "3109296",
+        "version": "26d",
+        "coordinates": [
+          -73.947764,
+          40.649552
+        ]
+      }
+    ]
+  },
+  {
+    "address": "100 SOUTH 9 STREET, BROOKLYN",
+    "candidates": [
+      {
+        "name": "100 SOUTH 9 STREET",
+        "borough": "Brooklyn",
+        "zip": "11249",
+        "bbl": "3021460015",
+        "bin": "3379696",
+        "version": "26d",
+        "coordinates": [
+          -73.964903,
+          40.708579
+        ]
+      },
+      {
+        "name": "22 SOUTH 9 STREET",
+        "borough": "Brooklyn",
+        "zip": "11249",
+        "bbl": "3021357501",
+        "bin": "3395346",
+        "version": "26d",
+        "coordinates": [
+          -73.968185,
+          40.708999
+        ]
+      },
+      {
+        "name": "34 SOUTH 9 STREET",
+        "borough": "Brooklyn",
+        "zip": "11249",
+        "bbl": "3021357503",
+        "bin": "3395350",
+        "version": "26d",
+        "coordinates": [
+          -73.967648,
+          40.708936
+        ]
+      },
+      {
+        "name": "75 SOUTH 9 STREET",
+        "borough": "Brooklyn",
+        "zip": "11249",
+        "bbl": "3021360031",
+        "bin": "3059577",
+        "version": "26d",
+        "coordinates": [
+          -73.966284,
+          40.709143
+        ]
+      },
+      {
+        "name": "73 SOUTH 9 STREET",
+        "borough": "Brooklyn",
+        "zip": "11249",
+        "bbl": "3021360032",
+        "bin": "3059578",
+        "version": "26d",
+        "coordinates": [
+          -73.966369,
+          40.709146
+        ]
+      }
+    ]
+  },
+  {
+    "address": "2683 ATLANTIC AVENUE, BROOKLYN",
+    "candidates": [
+      {
+        "name": "2683 ATLANTIC AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11207",
+        "bbl": "3036710038",
+        "bin": "3430638",
+        "version": "26d",
+        "coordinates": [
+          -73.89536,
+          40.67617
+        ]
+      },
+      {
+        "name": "93 ATLANTIC AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11201",
+        "bbl": "3002740013",
+        "bin": "3002714",
+        "version": "26d",
+        "coordinates": [
+          -73.997101,
+          40.691304
+        ]
+      },
+      {
+        "name": "89 ATLANTIC AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11201",
+        "bbl": "3002740014",
+        "bin": "3002715",
+        "version": "26d",
+        "coordinates": [
+          -73.997215,
+          40.691274
+        ]
+      },
+      {
+        "name": "85 ATLANTIC AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11201",
+        "bbl": "3002740016",
+        "bin": "3002716",
+        "version": "26d",
+        "coordinates": [
+          -73.997339,
+          40.691309
+        ]
+      },
+      {
+        "name": "135 ATLANTIC AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11201",
+        "bbl": "3002750017",
+        "bin": "3002741",
+        "version": "26d",
+        "coordinates": [
+          -73.995614,
+          40.690847
+        ]
+      }
+    ]
+  },
+  {
+    "address": "1730 BEDFORD AVENUE, BROOKLYN",
+    "candidates": [
+      {
+        "name": "1730 BEDFORD AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11225",
+        "bbl": "3013067501",
+        "bin": "3430013",
+        "version": "26d",
+        "coordinates": [
+          -73.95764,
+          40.6639
+        ]
+      },
+      {
+        "name": "1823 BEDFORD AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11225",
+        "bbl": "3050290006",
+        "bin": "3114714",
+        "version": "26d",
+        "coordinates": [
+          -73.956749,
+          40.66097
+        ]
+      },
+      {
+        "name": "1848 BEDFORD AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11225",
+        "bbl": "3050310055",
+        "bin": "3253051",
+        "version": "26d",
+        "coordinates": [
+          -73.957063,
+          40.660258
+        ]
+      },
+      {
+        "name": "1854 BEDFORD AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11225",
+        "bbl": "3050310055",
+        "bin": "3253051",
+        "version": "26d",
+        "coordinates": [
+          -73.957063,
+          40.660258
+        ]
+      },
+      {
+        "name": "1858 BEDFORD AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11225",
+        "bbl": "3050310055",
+        "bin": "3253051",
+        "version": "26d",
+        "coordinates": [
+          -73.957063,
+          40.660258
+        ]
+      }
+    ]
+  },
+  {
+    "address": "400 THATFORD AVENUE, BROOKLYN",
+    "candidates": [
+      {
+        "name": "400 THATFORD AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11212",
+        "bbl": "3036030042",
+        "bin": "3326671",
+        "version": "26d",
+        "coordinates": [
+          -73.907719,
+          40.660515
+        ]
+      },
+      {
+        "name": "400 THATFORD STREET",
+        "borough": "Brooklyn",
+        "zip": "11212",
+        "bbl": "3036030042",
+        "bin": "3326671",
+        "version": "26d",
+        "coordinates": [
+          -73.907719,
+          40.660515
+        ]
+      },
+      {
+        "name": "356 THATFORD AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11212",
+        "bbl": "3035900002",
+        "bin": "3082152",
+        "version": "26d",
+        "coordinates": [
+          -73.908211,
+          40.661372
+        ]
+      },
+      {
+        "name": "364 THATFORD AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11212",
+        "bbl": "3035900002",
+        "bin": "3082152",
+        "version": "26d",
+        "coordinates": [
+          -73.908211,
+          40.661372
+        ]
+      },
+      {
+        "name": "355 THATFORD AVENUE",
+        "borough": "Brooklyn",
+        "zip": "11212",
+        "bbl": "3035900011",
+        "bin": "3326582",
+        "version": "26d",
+        "coordinates": [
+          -73.907192,
+          40.662103
+        ]
+      }
+    ]
+  },
+  {
+    "address": "107 SOUTH 6 STREET, BROOKLYN",
+    "candidates": [
+      {
+        "name": "107 SOUTH 6 STREET",
+        "borough": "Brooklyn",
+        "zip": "11249",
+        "bbl": "3024560034",
+        "bin": "3339457",
+        "version": "26d",
+        "coordinates": [
+          -73.964356,
+          40.710857
+        ]
+      },
+      {
+        "name": "6 SOUTH 6 STREET",
+        "borough": "Brooklyn",
+        "zip": "11249",
+        "bbl": "3024670001",
+        "bin": "3063635",
+        "version": "26d",
+        "coordinates": [
+          -73.968613,
+          40.711396
+        ]
+      },
+      {
+        "name": "13 SOUTH 6 STREET",
+        "borough": "Brooklyn",
+        "zip": "11249",
+        "bbl": "3024530001",
+        "bin": "3335960",
+        "version": "26d",
+        "coordinates": [
+          -73.96842,
+          40.71237
+        ]
+      },
+      {
+        "name": "3 SOUTH 6 STREET",
+        "borough": "Brooklyn",
+        "zip": "11249",
+        "bbl": "3024530001",
+        "bin": "3335961",
+        "version": "26d",
+        "coordinates": [
+          -73.968324,
+          40.712164
+        ]
+      },
+      {
+        "name": "5 SOUTH 6 STREET",
+        "borough": "Brooklyn",
+        "zip": "11249",
+        "bbl": "3024530001",
+        "bin": "3335961",
+        "version": "26d",
+        "coordinates": [
+          -73.968324,
+          40.712164
+        ]
+      }
+    ]
+  },
+  {
+    "address": "991 ST JOHNS PLACE, BROOKLYN",
+    "candidates": [
+      {
+        "name": "991 SAINT JOHNS PLACE",
+        "borough": "Brooklyn",
+        "zip": "11213",
+        "bbl": "3012490138",
+        "bin": "3332427",
+        "version": "26d",
+        "coordinates": [
+          -73.945405,
+          40.671703
+        ]
+      },
+      {
+        "name": "991 ST JOHN'S PLACE",
+        "borough": "Brooklyn",
+        "zip": "11213",
+        "bbl": "3012490138",
+        "bin": "3332427",
+        "version": "26d",
+        "coordinates": [
+          -73.945405,
+          40.671703
+        ]
+      },
+      {
+        "name": "991 ST JOHNS PLACE",
+        "borough": "Brooklyn",
+        "zip": "11213",
+        "bbl": "3012490138",
+        "bin": "3332427",
+        "version": "26d",
+        "coordinates": [
+          -73.945405,
+          40.671703
+        ]
+      },
+      {
+        "name": "991 SAINT JOHN'S PLACE",
+        "borough": "Brooklyn",
+        "zip": "11213",
+        "bbl": "3012490138",
+        "bin": "3332427",
+        "version": "26d",
+        "coordinates": [
+          -73.945405,
+          40.671703
+        ]
+      },
+      {
+        "name": "79 ST JOHN'S PLACE",
+        "borough": "Brooklyn",
+        "zip": "11217",
+        "bbl": "3009440049",
+        "bin": "3019234",
+        "version": "26d",
+        "coordinates": [
+          -73.976769,
+          40.677618
+        ]
+      }
+    ]
+  },
+  {
+    "address": "340 EAST 56 STREET, MANHATTAN",
+    "candidates": [
+      {
+        "name": "340 EAST 56 STREET",
+        "borough": "Manhattan",
+        "zip": "10022",
+        "bbl": "1013480023",
+        "bin": "1039972",
+        "version": "26d",
+        "coordinates": [
+          -73.964012,
+          40.757459
+        ]
+      },
+      {
+        "name": "340 56 STREET",
+        "borough": "Brooklyn",
+        "zip": "11220",
+        "bbl": "3008380022",
+        "bin": "3015267",
+        "version": "26d",
+        "coordinates": [
+          -74.017327,
+          40.643638
+        ]
+      },
+      {
+        "name": "340 WEST 56 STREET",
+        "borough": "Manhattan",
+        "zip": "10019",
+        "bbl": "1010460047",
+        "bin": "1025442",
+        "version": "26d",
+        "coordinates": [
+          -73.985066,
+          40.766496
+        ]
+      },
+      {
+        "name": "340 B 56 STREET",
+        "borough": "Queens",
+        "zip": "11692",
+        "bbl": "4158920001",
+        "bin": "4436422",
+        "version": "26d",
+        "coordinates": [
+          -73.785634,
+          40.593578
+        ]
+      },
+      {
+        "name": "340 BEACH 56 STREET",
+        "borough": "Queens",
+        "zip": "11692",
+        "bbl": "4158920001",
+        "bin": "4436422",
+        "version": "26d",
+        "coordinates": [
+          -73.785634,
+          40.593578
+        ]
+      }
+    ]
+  },
+  {
+    "address": "125 CHRYSTIE STREET, MANHATTAN",
+    "candidates": [
+      {
+        "name": "125 CHRYSTIE STREET",
+        "borough": "Manhattan",
+        "zip": "10002",
+        "bbl": "1004240035",
+        "bin": "1091812",
+        "version": "26d",
+        "coordinates": [
+          -73.99349,
+          40.71932
+        ]
+      },
+      {
+        "name": "69 CHRYSTIE STREET",
+        "borough": "Manhattan",
+        "zip": "10002",
+        "bbl": "1003030020",
+        "bin": "1003912",
+        "version": "26d",
+        "coordinates": [
+          -73.994717,
+          40.716926
+        ]
+      },
+      {
+        "name": "57 CHRYSTIE STREET",
+        "borough": "Manhattan",
+        "zip": "10002",
+        "bbl": "1003030027",
+        "bin": "1003915",
+        "version": "26d",
+        "coordinates": [
+          -73.994925,
+          40.716525
+        ]
+      },
+      {
+        "name": "51 CHRYSTIE STREET",
+        "borough": "Manhattan",
+        "zip": "10002",
+        "bbl": "1003030030",
+        "bin": "1003916",
+        "version": "26d",
+        "coordinates": [
+          -73.995095,
+          40.716286
+        ]
+      },
+      {
+        "name": "45 CHRYSTIE STREET",
+        "borough": "Manhattan",
+        "zip": "10002",
+        "bbl": "1003030035",
+        "bin": "1003917",
+        "version": "26d",
+        "coordinates": [
+          -73.995201,
+          40.716096
+        ]
+      }
+    ]
+  },
+  {
+    "address": "635 WEST 59 STREET, MANHATTAN",
+    "candidates": [
+      {
+        "name": "635 WEST 59 STREET",
+        "borough": "Manhattan",
+        "zip": "10019",
+        "bbl": "1011717515",
+        "bin": "1089374",
+        "version": "26d",
+        "coordinates": [
+          -73.991769,
+          40.772504
+        ]
+      },
+      {
+        "name": "635 59 STREET",
+        "borough": "Brooklyn",
+        "zip": "11220",
+        "bbl": "3008570064",
+        "bin": "3016168",
+        "version": "26d",
+        "coordinates": [
+          -74.012225,
+          40.638287
+        ]
+      },
+      {
+        "name": "130 WEST 59 STREET",
+        "borough": "Manhattan",
+        "zip": "10019",
+        "bbl": "1010110045",
+        "bin": "1023758",
+        "version": "26d",
+        "coordinates": [
+          -73.977584,
+          40.765976
+        ]
+      },
+      {
+        "name": "150 WEST 59 STREET",
+        "borough": "Manhattan",
+        "zip": "10019",
+        "bbl": "1010110052",
+        "bin": "1023759",
+        "version": "26d",
+        "coordinates": [
+          -73.977918,
+          40.766048
+        ]
+      },
+      {
+        "name": "156 WEST 59 STREET",
+        "borough": "Manhattan",
+        "zip": "10019",
+        "bbl": "1010117501",
+        "bin": "1023760",
+        "version": "26d",
+        "coordinates": [
+          -73.978513,
+          40.76618
+        ]
+      }
+    ]
+  },
+  {
+    "address": "675 WEST 59 STREET, MANHATTAN",
+    "candidates": [
+      {
+        "name": "675 WEST 59 STREET",
+        "borough": "Manhattan",
+        "zip": "10019",
+        "bbl": "1011717512",
+        "bin": "1089741",
+        "version": "26d",
+        "coordinates": [
+          -73.992651,
+          40.772832
+        ]
+      },
+      {
+        "name": "675 59 STREET",
+        "borough": "Brooklyn",
+        "zip": "11220",
+        "bbl": "3008570048",
+        "bin": "3016152",
+        "version": "26d",
+        "coordinates": [
+          -74.011327,
+          40.637734
+        ]
+      },
+      {
+        "name": "130 WEST 59 STREET",
+        "borough": "Manhattan",
+        "zip": "10019",
+        "bbl": "1010110045",
+        "bin": "1023758",
+        "version": "26d",
+        "coordinates": [
+          -73.977584,
+          40.765976
+        ]
+      },
+      {
+        "name": "150 WEST 59 STREET",
+        "borough": "Manhattan",
+        "zip": "10019",
+        "bbl": "1010110052",
+        "bin": "1023759",
+        "version": "26d",
+        "coordinates": [
+          -73.977918,
+          40.766048
+        ]
+      },
+      {
+        "name": "156 WEST 59 STREET",
+        "borough": "Manhattan",
+        "zip": "10019",
+        "bbl": "1010117501",
+        "bin": "1023760",
+        "version": "26d",
+        "coordinates": [
+          -73.978513,
+          40.76618
+        ]
+      }
+    ]
+  },
+  {
+    "address": "223 EAST 117 STREET, MANHATTAN",
+    "candidates": [
+      {
+        "name": "223 EAST 117 STREET",
+        "borough": "Manhattan",
+        "zip": "10035",
+        "bbl": "1016670012",
+        "bin": "1085963",
+        "version": "26d",
+        "coordinates": [
+          -73.938238,
+          40.798276
+        ]
+      },
+      {
+        "name": "117 EAST 117 STREET",
+        "borough": "Manhattan",
+        "zip": "10035",
+        "bbl": "1016450007",
+        "bin": "1052335",
+        "version": "26d",
+        "coordinates": [
+          -73.941628,
+          40.799921
+        ]
+      },
+      {
+        "name": "216 EAST 117 STREET",
+        "borough": "Manhattan",
+        "zip": "10035",
+        "bbl": "1016660040",
+        "bin": "1085272",
+        "version": "26d",
+        "coordinates": [
+          -73.938899,
+          40.798136
+        ]
+      },
+      {
+        "name": "201 EAST 117 STREET",
+        "borough": "Manhattan",
+        "zip": "10035",
+        "bbl": "1016670001",
+        "bin": "1052610",
+        "version": "26d",
+        "coordinates": [
+          -73.939149,
+          40.79863
+        ]
+      },
+      {
+        "name": "203 EAST 117 STREET",
+        "borough": "Manhattan",
+        "zip": "10035",
+        "bbl": "1016670001",
+        "bin": "1052610",
+        "version": "26d",
+        "coordinates": [
+          -73.939149,
+          40.79863
+        ]
+      }
+    ]
+  },
+  {
+    "address": "158 EAST 126 STREET, MANHATTAN",
+    "candidates": [
+      {
+        "name": "158 EAST 126 STREET",
+        "borough": "Manhattan",
+        "zip": "10035",
+        "bbl": "1017747501",
+        "bin": "1090966",
+        "version": "26d",
+        "coordinates": [
+          -73.936445,
+          40.804593
+        ]
+      },
+      {
+        "name": "126 EAST 126 STREET",
+        "borough": "Manhattan",
+        "zip": "10035",
+        "bbl": "1017740056",
+        "bin": "1054488",
+        "version": "26d",
+        "coordinates": [
+          -73.937351,
+          40.804989
+        ]
+      },
+      {
+        "name": "158 WEST 126 STREET",
+        "borough": "Manhattan",
+        "zip": "10027",
+        "bbl": "1019100001",
+        "bin": "1081602",
+        "version": "26d",
+        "coordinates": [
+          -73.947416,
+          40.809225
+        ]
+      },
+      {
+        "name": "70 EAST 126 STREET",
+        "borough": "Manhattan",
+        "zip": "10035",
+        "bbl": "1017500040",
+        "bin": "1054045",
+        "version": "26d",
+        "coordinates": [
+          -73.938849,
+          40.805758
+        ]
+      },
+      {
+        "name": "54 EAST 126 STREET",
+        "borough": "Manhattan",
+        "zip": "10035",
+        "bbl": "1017500046",
+        "bin": "1000000",
+        "version": "26d",
+        "coordinates": [
+          -73.93963,
+          40.80594
+        ]
+      }
+    ]
+  },
+  {
+    "address": "2156 MADISON AVENUE, MANHATTAN",
+    "candidates": [
+      {
+        "name": "2156 MADISON AVENUE",
+        "borough": "Manhattan",
+        "zip": "10037",
+        "bbl": "1017600001",
+        "bin": "1081105",
+        "version": "26d",
+        "coordinates": [
+          -73.936221,
+          40.812673
+        ]
+      },
+      {
+        "name": "2058 MADISON AVENUE",
+        "borough": "Manhattan",
+        "zip": "10037",
+        "bbl": "1017550011",
+        "bin": "1000000",
+        "version": "26d",
+        "coordinates": [
+          -73.93849,
+          40.80938
+        ]
+      },
+      {
+        "name": "2064 MADISON AVENUE",
+        "borough": "Manhattan",
+        "zip": "10037",
+        "bbl": "1017550011",
+        "bin": "1000000",
+        "version": "26d",
+        "coordinates": [
+          -73.93849,
+          40.80938
+        ]
+      },
+      {
+        "name": "2072 MADISON AVENUE",
+        "borough": "Manhattan",
+        "zip": "10037",
+        "bbl": "1017550011",
+        "bin": "1000000",
+        "version": "26d",
+        "coordinates": [
+          -73.93849,
+          40.80938
+        ]
+      },
+      {
+        "name": "2074 MADISON AVENUE",
+        "borough": "Manhattan",
+        "zip": "10037",
+        "bbl": "1017550011",
+        "bin": "1000000",
+        "version": "26d",
+        "coordinates": [
+          -73.93849,
+          40.80938
+        ]
+      }
+    ]
+  },
+  {
+    "address": "2171 MADISON AVE, MANHATTAN",
+    "candidates": [
+      {
+        "name": "2171 MADISON AVENUE",
+        "borough": "Manhattan",
+        "zip": "10037",
+        "bbl": "1017600101",
+        "bin": "1082614",
+        "version": "26d",
+        "coordinates": [
+          -73.935146,
+          40.812701
+        ]
+      },
+      {
+        "name": "2058 MADISON AVENUE",
+        "borough": "Manhattan",
+        "zip": "10037",
+        "bbl": "1017550011",
+        "bin": "1000000",
+        "version": "26d",
+        "coordinates": [
+          -73.93849,
+          40.80938
+        ]
+      },
+      {
+        "name": "2064 MADISON AVENUE",
+        "borough": "Manhattan",
+        "zip": "10037",
+        "bbl": "1017550011",
+        "bin": "1000000",
+        "version": "26d",
+        "coordinates": [
+          -73.93849,
+          40.80938
+        ]
+      },
+      {
+        "name": "2072 MADISON AVENUE",
+        "borough": "Manhattan",
+        "zip": "10037",
+        "bbl": "1017550011",
+        "bin": "1000000",
+        "version": "26d",
+        "coordinates": [
+          -73.93849,
+          40.80938
+        ]
+      },
+      {
+        "name": "2074 MADISON AVENUE",
+        "borough": "Manhattan",
+        "zip": "10037",
+        "bbl": "1017550011",
+        "bin": "1000000",
+        "version": "26d",
+        "coordinates": [
+          -73.93849,
+          40.80938
+        ]
+      }
+    ]
+  },
+  {
+    "address": "110 MAIDEN LANE, MANHATTAN",
+    "candidates": [
+      {
+        "name": "110 MAIDEN LANE",
+        "borough": "Manhattan",
+        "zip": "10005",
+        "bbl": "1000397502",
+        "bin": "1000880",
+        "version": "26d",
+        "coordinates": [
+          -74.006797,
+          40.706191
+        ]
+      },
+      {
+        "name": "160 MAIDEN LANE",
+        "borough": "Manhattan",
+        "zip": "10005",
+        "bbl": "1000370023",
+        "bin": "1000874",
+        "version": "26d",
+        "coordinates": [
+          -74.005467,
+          40.705261
+        ]
+      },
+      {
+        "name": "170 MAIDEN LANE",
+        "borough": "Manhattan",
+        "zip": "10005",
+        "bbl": "1000370023",
+        "bin": "1000874",
+        "version": "26d",
+        "coordinates": [
+          -74.005467,
+          40.705261
+        ]
+      },
+      {
+        "name": "138 MAIDEN LANE",
+        "borough": "Manhattan",
+        "zip": "10005",
+        "bbl": "1000380017",
+        "bin": "1000876",
+        "version": "26d",
+        "coordinates": [
+          -74.006083,
+          40.705693
+        ]
+      },
+      {
+        "name": "114 MAIDEN LANE",
+        "borough": "Manhattan",
+        "zip": "10005",
+        "bbl": "1000397502",
+        "bin": "1000880",
+        "version": "26d",
+        "coordinates": [
+          -74.006797,
+          40.706191
+        ]
+      }
+    ]
+  },
+  {
+    "address": "1768 3 AVENUE, MANHATTAN",
+    "candidates": [
+      {
+        "name": "1768 3 AVENUE",
+        "borough": "Manhattan",
+        "zip": "10029",
+        "bbl": "1016250033",
+        "bin": "1051738",
+        "version": "26d",
+        "coordinates": [
+          -73.948918,
+          40.786322
+        ]
+      },
+      {
+        "name": "1768 EAST 3 STREET",
+        "borough": "Brooklyn",
+        "zip": "11223",
+        "bbl": "3066340042",
+        "bin": "3253586",
+        "version": "26d",
+        "coordinates": [
+          -73.970668,
+          40.607127
+        ]
+      },
+      {
+        "name": "1768 WEST 3 STREET",
+        "borough": "Brooklyn",
+        "zip": "11223",
+        "bbl": "3066530034",
+        "bin": "3176967",
+        "version": "26d",
+        "coordinates": [
+          -73.976328,
+          40.604206
+        ]
+      },
+      {
+        "name": "1947 3 AVENUE",
+        "borough": "Manhattan",
+        "zip": "10029",
+        "bbl": "1016560001",
+        "bin": "1080688",
+        "version": "26d",
+        "coordinates": [
+          -73.943746,
+          40.792391
+        ]
+      },
+      {
+        "name": "1955 3 AVENUE",
+        "borough": "Manhattan",
+        "zip": "10029",
+        "bbl": "1016560001",
+        "bin": "1080688",
+        "version": "26d",
+        "coordinates": [
+          -73.943746,
+          40.792391
+        ]
+      }
+    ]
+  },
+  {
+    "address": "400 WEST 31 STREET, MANHATTAN",
+    "candidates": [
+      {
+        "name": "400 WEST 31 STREET",
+        "borough": "Manhattan",
+        "zip": "10001",
+        "bbl": "1007287501",
+        "bin": "1012833",
+        "version": "26d",
+        "coordinates": [
+          -73.998166,
+          40.751484
+        ]
+      },
+      {
+        "name": "31 WEST 31 STREET",
+        "borough": "Manhattan",
+        "zip": "10001",
+        "bbl": "1008330022",
+        "bin": "1015808",
+        "version": "26d",
+        "coordinates": [
+          -73.9874,
+          40.747388
+        ]
+      },
+      {
+        "name": "406 WEST 31 STREET",
+        "borough": "Manhattan",
+        "zip": "10001",
+        "bbl": "1007280042",
+        "bin": "1012834",
+        "version": "26d",
+        "coordinates": [
+          -73.998715,
+          40.751727
+        ]
+      },
+      {
+        "name": "418 WEST 31 STREET",
+        "borough": "Manhattan",
+        "zip": "10001",
+        "bbl": "1007280042",
+        "bin": "1012834",
+        "version": "26d",
+        "coordinates": [
+          -73.998715,
+          40.751727
+        ]
+      },
+      {
+        "name": "420 WEST 31 STREET",
+        "borough": "Manhattan",
+        "zip": "10001",
+        "bbl": "1007280042",
+        "bin": "1012834",
+        "version": "26d",
+        "coordinates": [
+          -73.998715,
+          40.751727
+        ]
+      }
+    ]
+  },
+  {
+    "address": "5055 BROADWAY, MANHATTAN",
+    "candidates": [
+      {
+        "name": "5055 BROADWAY",
+        "borough": "Manhattan",
+        "zip": "10034",
+        "bbl": "1022430255",
+        "bin": "1090922",
+        "version": "26d",
+        "coordinates": [
+          -73.915663,
+          40.87024
+        ]
+      },
+      {
+        "name": "5055 B'WAY",
+        "borough": "Manhattan",
+        "zip": "10034",
+        "bbl": "1022430255",
+        "bin": "1090922",
+        "version": "26d",
+        "coordinates": [
+          -73.915663,
+          40.87024
+        ]
+      },
+      {
+        "name": "2575 B'WAY",
+        "borough": "Manhattan",
+        "zip": "10025",
+        "bbl": "1018687501",
+        "bin": "1056068",
+        "version": "26d",
+        "coordinates": [
+          -73.972126,
+          40.795188
+        ]
+      },
+      {
+        "name": "2575 BROADWAY",
+        "borough": "Manhattan",
+        "zip": "10025",
+        "bbl": "1018687501",
+        "bin": "1056068",
+        "version": "26d",
+        "coordinates": [
+          -73.972126,
+          40.795188
+        ]
+      },
+      {
+        "name": "2563 BROADWAY",
+        "borough": "Manhattan",
+        "zip": "10025",
+        "bbl": "1018687501",
+        "bin": "1056068",
+        "version": "26d",
+        "coordinates": [
+          -73.972126,
+          40.795188
+        ]
+      }
+    ]
+  },
+  {
+    "address": "650 1 AVENUE, MANHATTAN",
+    "candidates": [
+      {
+        "name": "650 1 AVENUE",
+        "borough": "Manhattan",
+        "zip": "10016",
+        "bbl": "1009690001",
+        "bin": "1022547",
+        "version": "26d",
+        "coordinates": [
+          -73.971681,
+          40.745672
+        ]
+      },
+      {
+        "name": "650B 1 AVENUE",
+        "borough": "Manhattan",
+        "zip": "10016",
+        "bbl": "1009690001",
+        "bin": "1022547",
+        "version": "26d",
+        "coordinates": [
+          -73.971681,
+          40.745672
+        ]
+      },
+      {
+        "name": "650A 1 AVENUE",
+        "borough": "Manhattan",
+        "zip": "10016",
+        "bbl": "1009690001",
+        "bin": "1022547",
+        "version": "26d",
+        "coordinates": [
+          -73.971681,
+          40.745672
+        ]
+      },
+      {
+        "name": "1 1 AVENUE",
+        "borough": "Manhattan",
+        "zip": "10003",
+        "bbl": "1004420001",
+        "bin": "1000000",
+        "version": "26d",
+        "coordinates": [
+          -73.98964,
+          40.72352
+        ]
+      },
+      {
+        "name": "2033 1/2 1 AVENUE",
+        "borough": "Manhattan",
+        "zip": "10029",
+        "bbl": "1016760030",
+        "bin": "1052720",
+        "version": "26d",
+        "coordinates": [
+          -73.940928,
+          40.788955
+        ]
+      }
+    ]
+  },
+  {
+    "address": "313 EAST 17 STREET, MANHATTAN",
+    "candidates": [
+      {
+        "name": "313 EAST 17 STREET",
+        "borough": "Manhattan",
+        "zip": "10003",
+        "bbl": "1009230011",
+        "bin": "1020430",
+        "version": "26d",
+        "coordinates": [
+          -73.982647,
+          40.73417
+        ]
+      },
+      {
+        "name": "313 WEST 17 STREET",
+        "borough": "Manhattan",
+        "zip": "10011",
+        "bbl": "1007410028",
+        "bin": "1013074",
+        "version": "26d",
+        "coordinates": [
+          -74.001609,
+          40.742081
+        ]
+      },
+      {
+        "name": "17 EAST 17 STREET",
+        "borough": "Manhattan",
+        "zip": "10003",
+        "bbl": "1008467504",
+        "bin": "1016118",
+        "version": "26d",
+        "coordinates": [
+          -73.990976,
+          40.737597
+        ]
+      },
+      {
+        "name": "128 EAST 17 STREET",
+        "borough": "Manhattan",
+        "zip": "10003",
+        "bbl": "1008720057",
+        "bin": "1017828",
+        "version": "26d",
+        "coordinates": [
+          -73.987057,
+          40.735361
+        ]
+      },
+      {
+        "name": "112 EAST 17 STREET",
+        "borough": "Manhattan",
+        "zip": "10003",
+        "bbl": "1008720069",
+        "bin": "1017834",
+        "version": "26d",
+        "coordinates": [
+          -73.988094,
+          40.735984
+        ]
+      }
+    ]
+  },
+  {
+    "address": "2183 3 AVENUE, MANHATTAN",
+    "candidates": [
+      {
+        "name": "2183 3 AVENUE",
+        "borough": "Manhattan",
+        "zip": "10035",
+        "bbl": "1017847501",
+        "bin": "1088905",
+        "version": "26d",
+        "coordinates": [
+          -73.938206,
+          40.799936
+        ]
+      },
+      {
+        "name": "2183A 3 AVENUE",
+        "borough": "Manhattan",
+        "zip": "10035",
+        "bbl": "1017847501",
+        "bin": "1088905",
+        "version": "26d",
+        "coordinates": [
+          -73.938206,
+          40.799936
+        ]
+      },
+      {
+        "name": "2183B 3 AVENUE",
+        "borough": "Manhattan",
+        "zip": "10035",
+        "bbl": "1017847501",
+        "bin": "1088905",
+        "version": "26d",
+        "coordinates": [
+          -73.938206,
+          40.799936
+        ]
+      },
+      {
+        "name": "1947 3 AVENUE",
+        "borough": "Manhattan",
+        "zip": "10029",
+        "bbl": "1016560001",
+        "bin": "1080688",
+        "version": "26d",
+        "coordinates": [
+          -73.943746,
+          40.792391
+        ]
+      },
+      {
+        "name": "1955 3 AVENUE",
+        "borough": "Manhattan",
+        "zip": "10029",
+        "bbl": "1016560001",
+        "bin": "1080688",
+        "version": "26d",
+        "coordinates": [
+          -73.943746,
+          40.792391
+        ]
+      }
+    ]
+  },
+  {
+    "address": "55 BROAD STREET, MANHATTAN",
+    "candidates": [
+      {
+        "name": "55 BROAD STREET",
+        "borough": "Manhattan",
+        "zip": "10004",
+        "bbl": "1000250001",
+        "bin": "1000821",
+        "version": "26d",
+        "coordinates": [
+          -74.011029,
+          40.705289
+        ]
+      },
+      {
+        "name": "55 BROAD STREET",
+        "borough": "Staten Island",
+        "zip": "10304",
+        "bbl": "5005250051",
+        "bin": "5013774",
+        "version": "26d",
+        "coordinates": [
+          -74.077215,
+          40.625556
+        ]
+      },
+      {
+        "name": "155-55 BROAD STREET",
+        "borough": "Queens",
+        "zip": "11422",
+        "bbl": "4139110115",
+        "bin": "4292090",
+        "version": "26d",
+        "coordinates": [
+          -73.746687,
+          40.637287
+        ]
+      },
+      {
+        "name": "128 BROAD STREET",
+        "borough": "Manhattan",
+        "zip": "10004",
+        "bbl": "1000047501",
+        "bin": "1000005",
+        "version": "26d",
+        "coordinates": [
+          -74.012017,
+          40.7021
+        ]
+      },
+      {
+        "name": "140 BROAD STREET",
+        "borough": "Manhattan",
+        "zip": "10004",
+        "bbl": "1000047501",
+        "bin": "1000005",
+        "version": "26d",
+        "coordinates": [
+          -74.012017,
+          40.7021
+        ]
+      }
+    ]
+  },
+  {
+    "address": "2369 FREDERICK DOUGLASS BOULEVARD, MANHATTAN",
+    "candidates": [
+      {
+        "name": "2369 FREDERICK DOUGLASS BOULEVARD",
+        "borough": "Manhattan",
+        "zip": "10027",
+        "bbl": "1019540029",
+        "bin": "1059380",
+        "version": "26d",
+        "coordinates": [
+          -73.950413,
+          40.811716
+        ]
+      },
+      {
+        "name": "2112 FREDERICK DOUGLASS BOULEVARD",
+        "borough": "Manhattan",
+        "zip": "10026",
+        "bbl": "1018307502",
+        "bin": "1087928",
+        "version": "26d",
+        "coordinates": [
+          -73.955886,
+          40.803193
+        ]
+      },
+      {
+        "name": "2142 FREDERICK DOUGLASS BOULEVARD",
+        "borough": "Manhattan",
+        "zip": "10026",
+        "bbl": "1018310062",
+        "bin": "1055250",
+        "version": "26d",
+        "coordinates": [
+          -73.955208,
+          40.804083
+        ]
+      },
+      {
+        "name": "2099 FREDERICK DOUGLASS BOULEVARD",
+        "borough": "Manhattan",
+        "zip": "10026",
+        "bbl": "1018470054",
+        "bin": "1055812",
+        "version": "26d",
+        "coordinates": [
+          -73.956951,
+          40.802802
+        ]
+      },
+      {
+        "name": "2103 FREDERICK DOUGLASS BOULEVARD",
+        "borough": "Manhattan",
+        "zip": "10026",
+        "bbl": "1018470057",
+        "bin": "1055813",
+        "version": "26d",
+        "coordinates": [
+          -73.95679,
+          40.802953
+        ]
+      }
+    ]
+  },
+  {
+    "address": "25 WATER STREET, MANHATTAN",
+    "candidates": [
+      {
+        "name": "25 WATER STREET",
+        "borough": "Manhattan",
+        "zip": "10004",
+        "bbl": "1000050010",
+        "bin": "1000007",
+        "version": "26d",
+        "coordinates": [
+          -74.010723,
+          40.702726
+        ]
+      },
+      {
+        "name": "25 WATER STREET",
+        "borough": "Brooklyn",
+        "zip": "11201",
+        "bbl": "3000250012",
+        "bin": "3000000",
+        "version": "26d",
+        "coordinates": [
+          -73.99396,
+          40.70389
+        ]
+      },
+      {
+        "name": "25 WATER STREET",
+        "borough": "Staten Island",
+        "zip": "10304",
+        "bbl": "5004920045",
+        "bin": "5000000",
+        "version": "26d",
+        "coordinates": [
+          -74.07533,
+          40.62738
+        ]
+      },
+      {
+        "name": "25 BRIDGE WATER STREET",
+        "borough": "Brooklyn",
+        "zip": "11222",
+        "bbl": "3026640127",
+        "bin": "3330174",
+        "version": "26d",
+        "coordinates": [
+          -73.935383,
+          40.726961
+        ]
+      },
+      {
+        "name": "25 DEEP WATER WAY",
+        "borough": "Bronx",
+        "zip": "10464",
+        "bbl": "2056427501",
+        "bin": "2094257",
+        "version": "26d",
+        "coordinates": [
+          -73.783412,
+          40.846035
+        ]
+      }
+    ]
+  },
+  {
+    "address": "360 WEST 43 STREET, MANHATTAN",
+    "candidates": [
+      {
+        "name": "360 WEST 43 STREET",
+        "borough": "Manhattan",
+        "zip": "10036",
+        "bbl": "1010330001",
+        "bin": "1086106",
+        "version": "26d",
+        "coordinates": [
+          -73.991632,
+          40.758709
+        ]
+      },
+      {
+        "name": "43 WEST 43 STREET",
+        "borough": "Manhattan",
+        "zip": "10036",
+        "bbl": "1012590014",
+        "bin": "1034204",
+        "version": "26d",
+        "coordinates": [
+          -73.98218,
+          40.755414
+        ]
+      },
+      {
+        "name": "136 WEST 43 STREET",
+        "borough": "Manhattan",
+        "zip": "10036",
+        "bbl": "1009950033",
+        "bin": "1087268",
+        "version": "26d",
+        "coordinates": [
+          -73.984708,
+          40.755566
+        ]
+      },
+      {
+        "name": "149 WEST 43 STREET",
+        "borough": "Manhattan",
+        "zip": "10036",
+        "bbl": "1009960009",
+        "bin": "1022611",
+        "version": "26d",
+        "coordinates": [
+          -73.985398,
+          40.756505
+        ]
+      },
+      {
+        "name": "129 WEST 43 STREET",
+        "borough": "Manhattan",
+        "zip": "10036",
+        "bbl": "1009960014",
+        "bin": "1000000",
+        "version": "26d",
+        "coordinates": [
+          -73.98487,
+          40.7563
+        ]
+      }
+    ]
+  },
+  {
+    "address": "525 WEST 52 STREET, MANHATTAN",
+    "candidates": [
+      {
+        "name": "525 WEST 52 STREET",
+        "borough": "Manhattan",
+        "zip": "10019",
+        "bbl": "1010817501",
+        "bin": "1090143",
+        "version": "26d",
+        "coordinates": [
+          -73.991955,
+          40.76681
+        ]
+      },
+      {
+        "name": "525A WEST 52 STREET",
+        "borough": "Manhattan",
+        "zip": "10019",
+        "bbl": "1010817501",
+        "bin": "1090143",
+        "version": "26d",
+        "coordinates": [
+          -73.991955,
+          40.76681
+        ]
+      },
+      {
+        "name": "52 WEST 52 STREET",
+        "borough": "Manhattan",
+        "zip": "10019",
+        "bbl": "1012670001",
+        "bin": "1034510",
+        "version": "26d",
+        "coordinates": [
+          -73.978873,
+          40.760476
+        ]
+      },
+      {
+        "name": "525 52 STREET",
+        "borough": "Brooklyn",
+        "zip": "11220",
+        "bbl": "3008000068",
+        "bin": "3013645",
+        "version": "26d",
+        "coordinates": [
+          -74.010644,
+          40.643721
+        ]
+      },
+      {
+        "name": "132 WEST 52 STREET",
+        "borough": "Manhattan",
+        "zip": "10019",
+        "bbl": "1010040020",
+        "bin": "1023157",
+        "version": "26d",
+        "coordinates": [
+          -73.981791,
+          40.761705
+        ]
+      }
+    ]
+  },
+  {
+    "address": "4586 BROADWAY, MANHATTAN",
+    "candidates": [
+      {
+        "name": "4586 BROADWAY",
+        "borough": "Manhattan",
+        "zip": "10040",
+        "bbl": "1021720004",
+        "bin": "1064136",
+        "version": "26d",
+        "coordinates": [
+          -73.930521,
+          40.860107
+        ]
+      },
+      {
+        "name": "4586 B'WAY",
+        "borough": "Manhattan",
+        "zip": "10040",
+        "bbl": "1021720004",
+        "bin": "1064136",
+        "version": "26d",
+        "coordinates": [
+          -73.930521,
+          40.860107
+        ]
+      },
+      {
+        "name": "2575 B'WAY",
+        "borough": "Manhattan",
+        "zip": "10025",
+        "bbl": "1018687501",
+        "bin": "1056068",
+        "version": "26d",
+        "coordinates": [
+          -73.972126,
+          40.795188
+        ]
+      },
+      {
+        "name": "2575 BROADWAY",
+        "borough": "Manhattan",
+        "zip": "10025",
+        "bbl": "1018687501",
+        "bin": "1056068",
+        "version": "26d",
+        "coordinates": [
+          -73.972126,
+          40.795188
+        ]
+      },
+      {
+        "name": "2563 BROADWAY",
+        "borough": "Manhattan",
+        "zip": "10025",
+        "bbl": "1018687501",
+        "bin": "1056068",
+        "version": "26d",
+        "coordinates": [
+          -73.972126,
+          40.795188
+        ]
+      }
+    ]
+  },
+  {
+    "address": "563 WEST 170 STREET, MANHATTAN",
+    "candidates": [
+      {
+        "name": "563 WEST 170 STREET",
+        "borough": "Manhattan",
+        "zip": "10032",
+        "bbl": "1021277501",
+        "bin": "1089165",
+        "version": "26d",
+        "coordinates": [
+          -73.9381,
+          40.84221
+        ]
+      },
+      {
+        "name": "559 WEST 170 STREET",
+        "borough": "Manhattan",
+        "zip": "10032",
+        "bbl": "1021270023",
+        "bin": "1063044",
+        "version": "26d",
+        "coordinates": [
+          -73.937927,
+          40.842121
+        ]
+      },
+      {
+        "name": "517 WEST 170 STREET",
+        "borough": "Manhattan",
+        "zip": "10032",
+        "bbl": "1021270029",
+        "bin": "1063046",
+        "version": "26d",
+        "coordinates": [
+          -73.937138,
+          40.841852
+        ]
+      },
+      {
+        "name": "501 WEST 170 STREET",
+        "borough": "Manhattan",
+        "zip": "10032",
+        "bbl": "1021270051",
+        "bin": "1063056",
+        "version": "26d",
+        "coordinates": [
+          -73.936228,
+          40.841353
+        ]
+      },
+      {
+        "name": "507 WEST 170 STREET",
+        "borough": "Manhattan",
+        "zip": "10032",
+        "bbl": "1021270054",
+        "bin": "1063058",
+        "version": "26d",
+        "coordinates": [
+          -73.936608,
+          40.841574
+        ]
+      }
+    ]
+  },
+  {
+    "address": "250 E 83RD ST, MANHATTAN",
+    "candidates": [
+      {
+        "name": "250 EAST 83 STREET",
+        "borough": "Manhattan",
+        "zip": "10028",
+        "bbl": "1015280028",
+        "bin": "1091807",
+        "version": "26d",
+        "coordinates": [
+          -73.95362,
+          40.77587
+        ]
+      },
+      {
+        "name": "250 83 STREET",
+        "borough": "Brooklyn",
+        "zip": "11209",
+        "bbl": "3060160026",
+        "bin": "3152381",
+        "version": "26d",
+        "coordinates": [
+          -74.031343,
+          40.625772
+        ]
+      },
+      {
+        "name": "250 GARAGE 83 STREET",
+        "borough": "Brooklyn",
+        "zip": "11209",
+        "bbl": "3060160026",
+        "bin": "3362693",
+        "version": "26d",
+        "coordinates": [
+          -74.031294,
+          40.625656
+        ]
+      },
+      {
+        "name": "250 WEST 83 STREET",
+        "borough": "Manhattan",
+        "zip": "10024",
+        "bbl": "1012300008",
+        "bin": "1032755",
+        "version": "26d",
+        "coordinates": [
+          -73.978701,
+          40.786252
+        ]
+      },
+      {
+        "name": "158 EAST 83 STREET",
+        "borough": "Manhattan",
+        "zip": "10028",
+        "bbl": "1015110145",
+        "bin": "1047640",
+        "version": "26d",
+        "coordinates": [
+          -73.956385,
+          40.77711
+        ]
+      }
+    ]
+  },
+  {
+    "address": "4778 BROADWAY, MANHATTAN",
+    "candidates": [
+      {
+        "name": "4778 BROADWAY",
+        "borough": "Manhattan",
+        "zip": "10034",
+        "bbl": "1022337502",
+        "bin": "1091659",
+        "version": "26d",
+        "coordinates": [
+          -73.92604,
+          40.86558
+        ]
+      },
+      {
+        "name": "4778 B'WAY",
+        "borough": "Manhattan",
+        "zip": "10034",
+        "bbl": "1022337502",
+        "bin": "1091659",
+        "version": "26d",
+        "coordinates": [
+          -73.92604,
+          40.86558
+        ]
+      },
+      {
+        "name": "4778A B'WAY",
+        "borough": "Manhattan",
+        "zip": "10034",
+        "bbl": "1022337502",
+        "bin": "1091659",
+        "version": "26d",
+        "coordinates": [
+          -73.92604,
+          40.86558
+        ]
+      },
+      {
+        "name": "4778A BROADWAY",
+        "borough": "Manhattan",
+        "zip": "10034",
+        "bbl": "1022337502",
+        "bin": "1091659",
+        "version": "26d",
+        "coordinates": [
+          -73.92604,
+          40.86558
+        ]
+      },
+      {
+        "name": "2575 B'WAY",
+        "borough": "Manhattan",
+        "zip": "10025",
+        "bbl": "1018687501",
+        "bin": "1056068",
+        "version": "26d",
+        "coordinates": [
+          -73.972126,
+          40.795188
+        ]
+      }
+    ]
+  },
+  {
+    "address": "45-14 42 STREET, QUEENS",
+    "candidates": [
+      {
+        "name": "45-14 42 STREET",
+        "borough": "Queens",
+        "zip": "11104",
+        "bbl": "4001920035",
+        "bin": "4002539",
+        "version": "26d",
+        "coordinates": [
+          -73.922796,
+          40.743011
+        ]
+      },
+      {
+        "name": "45-45 42 STREET",
+        "borough": "Queens",
+        "zip": "11104",
+        "bbl": "4001690006",
+        "bin": "4540402",
+        "version": "26d",
+        "coordinates": [
+          -73.922468,
+          40.74199
+        ]
+      },
+      {
+        "name": "21-45 42 STREET",
+        "borough": "Queens",
+        "zip": "11105",
+        "bbl": "4007850115",
+        "bin": "4015084",
+        "version": "26d",
+        "coordinates": [
+          -73.90341,
+          40.772541
+        ]
+      },
+      {
+        "name": "45-29 42 STREET",
+        "borough": "Queens",
+        "zip": "11104",
+        "bbl": "4001690013",
+        "bin": "4002010",
+        "version": "26d",
+        "coordinates": [
+          -73.922365,
+          40.742496
+        ]
+      },
+      {
+        "name": "45-34 42 STREET",
+        "borough": "Queens",
+        "zip": "11104",
+        "bbl": "4001920045",
+        "bin": "4002543",
+        "version": "26d",
+        "coordinates": [
+          -73.922906,
+          40.742467
+        ]
+      }
+    ]
+  },
+  {
+    "address": "22-37 DIX AVENUE, QUEENS",
+    "candidates": [
+      {
+        "name": "22-37 DIX AVENUE",
+        "borough": "Queens",
+        "zip": "11691",
+        "bbl": "4156610049",
+        "bin": "4458768",
+        "version": "26d",
+        "coordinates": [
+          -73.756128,
+          40.606359
+        ]
+      },
+      {
+        "name": "22-54 DIX AVENUE",
+        "borough": "Queens",
+        "zip": "11691",
+        "bbl": "4156620001",
+        "bin": "4000000",
+        "version": "26d",
+        "coordinates": [
+          -73.75677,
+          40.60689
+        ]
+      },
+      {
+        "name": "22-51 DIX AVENUE",
+        "borough": "Queens",
+        "zip": "11691",
+        "bbl": "4156610041",
+        "bin": "4532836",
+        "version": "26d",
+        "coordinates": [
+          -73.756667,
+          40.606492
+        ]
+      },
+      {
+        "name": "22-01 DIX AVENUE",
+        "borough": "Queens",
+        "zip": "11691",
+        "bbl": "4156610070",
+        "bin": "4000000",
+        "version": "26d",
+        "coordinates": [
+          -73.75532,
+          40.60625
+        ]
+      },
+      {
+        "name": "22-59 DIX AVENUE",
+        "borough": "Queens",
+        "zip": "11691",
+        "bbl": "4156610031",
+        "bin": "4532835",
+        "version": "26d",
+        "coordinates": [
+          -73.756926,
+          40.606608
+        ]
+      }
+    ]
+  },
+  {
+    "address": "105-18 NORTHERN BOULEVARD, QUEENS",
+    "candidates": [
+      {
+        "name": "105-18 NORTHERN BOULEVARD",
+        "borough": "Queens",
+        "zip": "11368",
+        "bbl": "4017200008",
+        "bin": "4042689",
+        "version": "26d",
+        "coordinates": [
+          -73.863043,
+          40.75753
+        ]
+      },
+      {
+        "name": "105-18 NORTHERN BL EAST",
+        "borough": "Queens",
+        "zip": "11368",
+        "bbl": "4017200008",
+        "bin": "4042689",
+        "version": "26d",
+        "coordinates": [
+          -73.863043,
+          40.75753
+        ]
+      },
+      {
+        "name": "105-18 NORTHERN BOULEVARD EAST",
+        "borough": "Queens",
+        "zip": "11368",
+        "bbl": "4017200008",
+        "bin": "4042689",
+        "version": "26d",
+        "coordinates": [
+          -73.863043,
+          40.75753
+        ]
+      },
+      {
+        "name": "105-18 NORTHERN BLVD EAST",
+        "borough": "Queens",
+        "zip": "11368",
+        "bbl": "4017200008",
+        "bin": "4042689",
+        "version": "26d",
+        "coordinates": [
+          -73.863043,
+          40.75753
+        ]
+      },
+      {
+        "name": "18 NORTHERN BOULEVARD",
+        "borough": "Staten Island",
+        "zip": "10301",
+        "bbl": "5006700004",
+        "bin": "5016773",
+        "version": "26d",
+        "coordinates": [
+          -74.105786,
+          40.613766
+        ]
+      }
+    ]
+  },
+  {
+    "address": "23-10 42 ROAD, QUEENS",
+    "candidates": [
+      {
+        "name": "23-10 42 ROAD",
+        "borough": "Queens",
+        "zip": "11101",
+        "bbl": "4004280019",
+        "bin": "4624033",
+        "version": "26d",
+        "coordinates": [
+          -73.94273,
+          40.75033
+        ]
+      },
+      {
+        "name": "23-10 42 STREET",
+        "borough": "Queens",
+        "zip": "11105",
+        "bbl": "4007920062",
+        "bin": "4015270",
+        "version": "26d",
+        "coordinates": [
+          -73.90737,
+          40.769915
+        ]
+      },
+      {
+        "name": "42-10 23 STREET",
+        "borough": "Queens",
+        "zip": "11101",
+        "bbl": "4004260075",
+        "bin": "4005069",
+        "version": "26d",
+        "coordinates": [
+          -73.942703,
+          40.751192
+        ]
+      },
+      {
+        "name": "42-23 10 STREET",
+        "borough": "Queens",
+        "zip": "11101",
+        "bbl": "4004600016",
+        "bin": "4436825",
+        "version": "26d",
+        "coordinates": [
+          -73.947805,
+          40.752985
+        ]
+      },
+      {
+        "name": "42-10 23 AVENUE",
+        "borough": "Queens",
+        "zip": "11105",
+        "bbl": "4007810045",
+        "bin": "4014879",
+        "version": "26d",
+        "coordinates": [
+          -73.906623,
+          40.76971
+        ]
+      }
+    ]
+  },
+  {
+    "address": "41-34 27 STREET, QUEENS",
+    "candidates": [
+      {
+        "name": "41-34 27 STREET",
+        "borough": "Queens",
+        "zip": "11101",
+        "bbl": "4004150004",
+        "bin": "4624843",
+        "version": "26d",
+        "coordinates": [
+          -73.93964,
+          40.75104
+        ]
+      },
+      {
+        "name": "41-41 27 STREET",
+        "borough": "Queens",
+        "zip": "11101",
+        "bbl": "4004160010",
+        "bin": "4005016",
+        "version": "26d",
+        "coordinates": [
+          -73.938658,
+          40.75085
+        ]
+      },
+      {
+        "name": "27-34 27 STREET",
+        "borough": "Queens",
+        "zip": "11102",
+        "bbl": "4005747503",
+        "bin": "4006840",
+        "version": "26d",
+        "coordinates": [
+          -73.923839,
+          40.76911
+        ]
+      },
+      {
+        "name": "41-27 27 STREET",
+        "borough": "Queens",
+        "zip": "11101",
+        "bbl": "4004160010",
+        "bin": "4005017",
+        "version": "26d",
+        "coordinates": [
+          -73.93861,
+          40.75081
+        ]
+      },
+      {
+        "name": "24-34 27 STREET",
+        "borough": "Queens",
+        "zip": "11102",
+        "bbl": "4008520048",
+        "bin": "4017996",
+        "version": "26d",
+        "coordinates": [
+          -73.918884,
+          40.773352
+        ]
+      }
+    ]
+  },
+  {
+    "address": "214-33 41 AVENUE, QUEENS",
+    "candidates": [
+      {
+        "name": "214-33 41 AVENUE",
+        "borough": "Queens",
+        "zip": "11361",
+        "bbl": "4062880035",
+        "bin": "4623899",
+        "version": "26d",
+        "coordinates": [
+          -73.77009,
+          40.76395
+        ]
+      },
+      {
+        "name": "214-07 41 AVENUE",
+        "borough": "Queens",
+        "zip": "11361",
+        "bbl": "4062880001",
+        "bin": "4438269",
+        "version": "26d",
+        "coordinates": [
+          -73.770697,
+          40.763771
+        ]
+      },
+      {
+        "name": "214-18 41 AVENUE",
+        "borough": "Queens",
+        "zip": "11361",
+        "bbl": "4062900021",
+        "bin": "4138309",
+        "version": "26d",
+        "coordinates": [
+          -73.770162,
+          40.763514
+        ]
+      },
+      {
+        "name": "214-20 41 AVENUE",
+        "borough": "Queens",
+        "zip": "11361",
+        "bbl": "4062900022",
+        "bin": "4138310",
+        "version": "26d",
+        "coordinates": [
+          -73.770093,
+          40.763525
+        ]
+      },
+      {
+        "name": "214-15 41 AVENUE",
+        "borough": "Queens",
+        "zip": "11361",
+        "bbl": "4062880041",
+        "bin": "4443847",
+        "version": "26d",
+        "coordinates": [
+          -73.770407,
+          40.763833
+        ]
+      }
+    ]
+  },
+  {
+    "address": "37-46 72 STREET, QUEENS",
+    "candidates": [
+      {
+        "name": "37-46 72 STREET",
+        "borough": "Queens",
+        "zip": "11372",
+        "bbl": "4012827501",
+        "bin": "4618758",
+        "version": "26d",
+        "coordinates": [
+          -73.89446,
+          40.74729
+        ]
+      },
+      {
+        "name": "46 72 STREET",
+        "borough": "Brooklyn",
+        "zip": "11209",
+        "bbl": "3059040051",
+        "bin": "3147174",
+        "version": "26d",
+        "coordinates": [
+          -74.035688,
+          40.6354
+        ]
+      },
+      {
+        "name": "37 72 STREET",
+        "borough": "Brooklyn",
+        "zip": "11209",
+        "bbl": "3058870040",
+        "bin": "3146398",
+        "version": "26d",
+        "coordinates": [
+          -74.035796,
+          40.635807
+        ]
+      },
+      {
+        "name": "46-23 72 STREET",
+        "borough": "Queens",
+        "zip": "11377",
+        "bbl": "4024460001",
+        "bin": "4056422",
+        "version": "26d",
+        "coordinates": [
+          -73.892044,
+          40.739137
+        ]
+      },
+      {
+        "name": "60-46 72 STREET",
+        "borough": "Queens",
+        "zip": "11378",
+        "bbl": "4028420127",
+        "bin": "4064230",
+        "version": "26d",
+        "coordinates": [
+          -73.887389,
+          40.72244
+        ]
+      }
+    ]
+  },
+  {
+    "address": "36-45 31 STREET, QUEENS",
+    "candidates": [
+      {
+        "name": "36-45 31 STREET",
+        "borough": "Queens",
+        "zip": "11106",
+        "bbl": "4006000008",
+        "bin": "4623835",
+        "version": "26d",
+        "coordinates": [
+          -73.93041,
+          40.75527
+        ]
+      },
+      {
+        "name": "45-36 31 STREET",
+        "borough": "Queens",
+        "zip": "11101",
+        "bbl": "4002770001",
+        "bin": "4003533",
+        "version": "26d",
+        "coordinates": [
+          -73.93608,
+          40.744072
+        ]
+      },
+      {
+        "name": "36-36 31 STREET",
+        "borough": "Queens",
+        "zip": "11106",
+        "bbl": "4005990046",
+        "bin": "4007876",
+        "version": "26d",
+        "coordinates": [
+          -73.930745,
+          40.755794
+        ]
+      },
+      {
+        "name": "45-45 31 STREET",
+        "borough": "Queens",
+        "zip": "11101",
+        "bbl": "4002780001",
+        "bin": "4003534",
+        "version": "26d",
+        "coordinates": [
+          -73.935066,
+          40.743956
+        ]
+      },
+      {
+        "name": "31-36 31 STREET",
+        "borough": "Queens",
+        "zip": "11106",
+        "bbl": "4005890054",
+        "bin": "4000000",
+        "version": "26d",
+        "coordinates": [
+          -73.92446,
+          40.76361
+        ]
+      }
+    ]
+  },
+  {
+    "address": "96-11 37 AVENUE, QUEENS",
+    "candidates": [
+      {
+        "name": "96-11 37 AVENUE",
+        "borough": "Queens",
+        "zip": "11368",
+        "bbl": "4017370030",
+        "bin": "4625412",
+        "version": "26d",
+        "coordinates": [
+          -73.87039,
+          40.75191
+        ]
+      },
+      {
+        "name": "96-08 37 AVENUE",
+        "borough": "Queens",
+        "zip": "11368",
+        "bbl": "4017590001",
+        "bin": "4043836",
+        "version": "26d",
+        "coordinates": [
+          -73.870399,
+          40.751466
+        ]
+      },
+      {
+        "name": "96-05 37 AVENUE",
+        "borough": "Queens",
+        "zip": "11368",
+        "bbl": "4017370033",
+        "bin": "4043102",
+        "version": "26d",
+        "coordinates": [
+          -73.870563,
+          40.751803
+        ]
+      },
+      {
+        "name": "96-01 37 AVENUE",
+        "borough": "Queens",
+        "zip": "11368",
+        "bbl": "4017370034",
+        "bin": "4439100",
+        "version": "26d",
+        "coordinates": [
+          -73.870766,
+          40.751797
+        ]
+      },
+      {
+        "name": "96-02 37 AVENUE",
+        "borough": "Queens",
+        "zip": "11368",
+        "bbl": "4017590001",
+        "bin": "4043836",
+        "version": "26d",
+        "coordinates": [
+          -73.870399,
+          40.751466
+        ]
+      }
+    ]
+  },
+  {
+    "address": "30-43 31 STREET, QUEENS",
+    "candidates": [
+      {
+        "name": "30-43 31 STREET",
+        "borough": "Queens",
+        "zip": "11102",
+        "bbl": "4006150018",
+        "bin": "4624081",
+        "version": "26d",
+        "coordinates": [
+          -73.92209,
+          40.76556
+        ]
+      },
+      {
+        "name": "30-30 31 STREET",
+        "borough": "Queens",
+        "zip": "11102",
+        "bbl": "4005930038",
+        "bin": "4007657",
+        "version": "26d",
+        "coordinates": [
+          -73.922252,
+          40.766242
+        ]
+      },
+      {
+        "name": "30-31 31 STREET",
+        "borough": "Queens",
+        "zip": "11102",
+        "bbl": "4006150025",
+        "bin": "4008481",
+        "version": "26d",
+        "coordinates": [
+          -73.921844,
+          40.765975
+        ]
+      },
+      {
+        "name": "31-43 31 STREET",
+        "borough": "Queens",
+        "zip": "11106",
+        "bbl": "4006137501",
+        "bin": "4008368",
+        "version": "26d",
+        "coordinates": [
+          -73.923893,
+          40.763334
+        ]
+      },
+      {
+        "name": "39-30 31 STREET",
+        "borough": "Queens",
+        "zip": "11101",
+        "bbl": "4004000005",
+        "bin": "4004855",
+        "version": "26d",
+        "coordinates": [
+          -73.934169,
+          40.751954
+        ]
+      }
+    ]
+  },
+  {
+    "address": "86-15 60 ROAD, QUEENS",
+    "candidates": [
+      {
+        "name": "86-15 60 ROAD",
+        "borough": "Queens",
+        "zip": "11373",
+        "bbl": "4028740035",
+        "bin": "4065247",
+        "version": "26d",
+        "coordinates": [
+          -73.872645,
+          40.730568
+        ]
+      },
+      {
+        "name": "86-15 GARAGE 60 ROAD",
+        "borough": "Queens",
+        "zip": "11373",
+        "bbl": "4028740035",
+        "bin": "4474915",
+        "version": "26d",
+        "coordinates": [
+          -73.872785,
+          40.730697
+        ]
+      },
+      {
+        "name": "206-15 86 ROAD",
+        "borough": "Queens",
+        "zip": "11427",
+        "bbl": "4105990100",
+        "bin": "4434656",
+        "version": "26d",
+        "coordinates": [
+          -73.76248,
+          40.724218
+        ]
+      },
+      {
+        "name": "60-15 60 ROAD",
+        "borough": "Queens",
+        "zip": "11378",
+        "bbl": "4027320071",
+        "bin": "4060992",
+        "version": "26d",
+        "coordinates": [
+          -73.90548,
+          40.716013
+        ]
+      },
+      {
+        "name": "62-86 60 ROAD",
+        "borough": "Queens",
+        "zip": "11378",
+        "bbl": "4027580041",
+        "bin": "4061671",
+        "version": "26d",
+        "coordinates": [
+          -73.899074,
+          40.71715
+        ]
+      }
+    ]
+  },
+  {
+    "address": "88-34 54 AVENUE, QUEENS",
+    "candidates": [
+      {
+        "name": "88-34 54 AVENUE",
+        "borough": "Queens",
+        "zip": "11373",
+        "bbl": "4018400013",
+        "bin": "4045371",
+        "version": "26d",
+        "coordinates": [
+          -73.874081,
+          40.737088
+        ]
+      },
+      {
+        "name": "88-41 54 AVENUE",
+        "borough": "Queens",
+        "zip": "11373",
+        "bbl": "4018390036",
+        "bin": "4045344",
+        "version": "26d",
+        "coordinates": [
+          -73.873866,
+          40.737499
+        ]
+      },
+      {
+        "name": "88-21 54 AVENUE",
+        "borough": "Queens",
+        "zip": "11373",
+        "bbl": "4018390047",
+        "bin": "4045352",
+        "version": "26d",
+        "coordinates": [
+          -73.874526,
+          40.73737
+        ]
+      },
+      {
+        "name": "88-09 54 AVENUE",
+        "borough": "Queens",
+        "zip": "11373",
+        "bbl": "4018390052",
+        "bin": "4045357",
+        "version": "26d",
+        "coordinates": [
+          -73.874912,
+          40.73728
+        ]
+      },
+      {
+        "name": "88-18 54 AVENUE",
+        "borough": "Queens",
+        "zip": "11373",
+        "bbl": "4018400005",
+        "bin": "4045366",
+        "version": "26d",
+        "coordinates": [
+          -73.874582,
+          40.736977
+        ]
+      }
+    ]
+  },
+  {
+    "address": "44-14 DOUGLASTON PARKWAY, QUEENS",
+    "candidates": [
+      {
+        "name": "44-14 DOUGLASTON PARKWAY",
+        "borough": "Queens",
+        "zip": "11363",
+        "bbl": "4080920025",
+        "bin": "4542820",
+        "version": "26d",
+        "coordinates": [
+          -73.74573,
+          40.76599
+        ]
+      },
+      {
+        "name": "44-30 DOUGLASTON PARKWAY",
+        "borough": "Queens",
+        "zip": "11363",
+        "bbl": "4080920033",
+        "bin": "4168637",
+        "version": "26d",
+        "coordinates": [
+          -73.74523,
+          40.765667
+        ]
+      },
+      {
+        "name": "44-36 DOUGLASTON PARKWAY",
+        "borough": "Queens",
+        "zip": "11363",
+        "bbl": "4080927501",
+        "bin": "4000000",
+        "version": "26d",
+        "coordinates": [
+          -73.74498,
+          40.76547
+        ]
+      },
+      {
+        "name": "44-46 DOUGLASTON PARKWAY",
+        "borough": "Queens",
+        "zip": "11363",
+        "bbl": "4080927501",
+        "bin": "4000000",
+        "version": "26d",
+        "coordinates": [
+          -73.74498,
+          40.76547
+        ]
+      },
+      {
+        "name": "44-25 DOUGLASTON PARKWAY",
+        "borough": "Queens",
+        "zip": "11363",
+        "bbl": "4081110009",
+        "bin": "4168862",
+        "version": "26d",
+        "coordinates": [
+          -73.744622,
+          40.765918
+        ]
+      }
+    ]
+  },
+  {
+    "address": "32-24 STEINWAY STREET, QUEENS",
+    "candidates": [
+      {
+        "name": "32-24 STEINWAY STREET",
+        "borough": "Queens",
+        "zip": "11103",
+        "bbl": "4006560047",
+        "bin": "4010414",
+        "version": "26d",
+        "coordinates": [
+          -73.919779,
+          40.758468
+        ]
+      },
+      {
+        "name": "24-32 STEINWAY STREET",
+        "borough": "Queens",
+        "zip": "11103",
+        "bbl": "4006540054",
+        "bin": "4010273",
+        "version": "26d",
+        "coordinates": [
+          -73.911663,
+          40.768447
+        ]
+      },
+      {
+        "name": "24-24 STEINWAY STREET",
+        "borough": "Queens",
+        "zip": "11103",
+        "bbl": "4006540054",
+        "bin": "4010273",
+        "version": "26d",
+        "coordinates": [
+          -73.911663,
+          40.768447
+        ]
+      },
+      {
+        "name": "32-32 STEINWAY STREET",
+        "borough": "Queens",
+        "zip": "11103",
+        "bbl": "4006560050",
+        "bin": "4010417",
+        "version": "26d",
+        "coordinates": [
+          -73.919927,
+          40.758285
+        ]
+      },
+      {
+        "name": "24-32 STEINWAY AVENUE",
+        "borough": "Queens",
+        "zip": "11103",
+        "bbl": "4006540054",
+        "bin": "4010273",
+        "version": "26d",
+        "coordinates": [
+          -73.911663,
+          40.768447
+        ]
+      }
+    ]
+  },
+  {
+    "address": "38-03 31ST STREET, QUEENS",
+    "candidates": [
+      {
+        "name": "38-03 31 STREET",
+        "borough": "Queens",
+        "zip": "11101",
+        "bbl": "4003820015",
+        "bin": "4004595",
+        "version": "26d",
+        "coordinates": [
+          -73.931942,
+          40.75351
+        ]
+      },
+      {
+        "name": "38-38 31 STREET",
+        "borough": "Queens",
+        "zip": "11101",
+        "bbl": "4003830027",
+        "bin": "4004620",
+        "version": "26d",
+        "coordinates": [
+          -73.932987,
+          40.752925
+        ]
+      },
+      {
+        "name": "38-03 31 AVENUE",
+        "borough": "Queens",
+        "zip": "11103",
+        "bbl": "4006607503",
+        "bin": "4010626",
+        "version": "26d",
+        "coordinates": [
+          -73.917596,
+          40.761822
+        ]
+      },
+      {
+        "name": "31-38 31 STREET",
+        "borough": "Queens",
+        "zip": "11106",
+        "bbl": "4005890056",
+        "bin": "4007558",
+        "version": "26d",
+        "coordinates": [
+          -73.924504,
+          40.763516
+        ]
+      },
+      {
+        "name": "38-31 31 STREET",
+        "borough": "Queens",
+        "zip": "11101",
+        "bbl": "4003820005",
+        "bin": "4004590",
+        "version": "26d",
+        "coordinates": [
+          -73.932304,
+          40.752958
+        ]
+      }
+    ]
+  },
+  {
+    "address": "34-34 9 STREET, QUEENS",
+    "candidates": [
+      {
+        "name": "34-34 9 STREET",
+        "borough": "Queens",
+        "zip": "11106",
+        "bbl": "4003230014",
+        "bin": "4003826",
+        "version": "26d",
+        "coordinates": [
+          -73.940153,
+          40.764682
+        ]
+      },
+      {
+        "name": "34 9 STREET",
+        "borough": "Brooklyn",
+        "zip": "11215",
+        "bbl": "3010070006",
+        "bin": "3022198",
+        "version": "26d",
+        "coordinates": [
+          -73.99589,
+          40.67353
+        ]
+      },
+      {
+        "name": "34 9 STREET",
+        "borough": "Staten Island",
+        "zip": "10306",
+        "bbl": "5042110019",
+        "bin": "5146206",
+        "version": "26d",
+        "coordinates": [
+          -74.115223,
+          40.572412
+        ]
+      },
+      {
+        "name": "34 GARAGE 9 STREET",
+        "borough": "Staten Island",
+        "zip": "10306",
+        "bbl": "5042110019",
+        "bin": "5161631",
+        "version": "26d",
+        "coordinates": [
+          -74.115121,
+          40.572312
+        ]
+      },
+      {
+        "name": "34 SOUTH 9 STREET",
+        "borough": "Brooklyn",
+        "zip": "11249",
+        "bbl": "3021357503",
+        "bin": "3395350",
+        "version": "26d",
+        "coordinates": [
+          -73.967648,
+          40.708936
+        ]
+      }
+    ]
+  },
+  {
+    "address": "30-67 31 STREET, QUEENS",
+    "candidates": [
+      {
+        "name": "30-67 31 STREET",
+        "borough": "Queens",
+        "zip": "11102",
+        "bbl": "4006150009",
+        "bin": "4617267",
+        "version": "26d",
+        "coordinates": [
+          -73.92248,
+          40.76508
+        ]
+      },
+      {
+        "name": "30-67 REAR 31 STREET",
+        "borough": "Queens",
+        "zip": "11102",
+        "bbl": "4006150009",
+        "bin": "4000000",
+        "version": "26d",
+        "coordinates": [
+          -73.92248,
+          40.76508
+        ]
+      },
+      {
+        "name": "30-30 31 STREET",
+        "borough": "Queens",
+        "zip": "11102",
+        "bbl": "4005930038",
+        "bin": "4007657",
+        "version": "26d",
+        "coordinates": [
+          -73.922252,
+          40.766242
+        ]
+      },
+      {
+        "name": "30-31 31 STREET",
+        "borough": "Queens",
+        "zip": "11102",
+        "bbl": "4006150025",
+        "bin": "4008481",
+        "version": "26d",
+        "coordinates": [
+          -73.921844,
+          40.765975
+        ]
+      },
+      {
+        "name": "21-67 31 STREET",
+        "borough": "Queens",
+        "zip": "11105",
+        "bbl": "4008310001",
+        "bin": "4016921",
+        "version": "26d",
+        "coordinates": [
+          -73.910042,
+          40.776289
+        ]
+      }
+    ]
+  },
+  {
+    "address": "34-46 VERNON BOULEVARD, QUEENS",
+    "candidates": [
+      {
+        "name": "34-46 VERNON BOULEVARD",
+        "borough": "Queens",
+        "zip": "11106",
+        "bbl": "4003227501",
+        "bin": "4540366",
+        "version": "26d",
+        "coordinates": [
+          -73.941919,
+          40.764789
+        ]
+      },
+      {
+        "name": "46-46 VERNON BOULEVARD",
+        "borough": "Queens",
+        "zip": "11101",
+        "bbl": "4000280001",
+        "bin": "4000043",
+        "version": "26d",
+        "coordinates": [
+          -73.953446,
+          40.745672
+        ]
+      },
+      {
+        "name": "46-12 VERNON BOULEVARD",
+        "borough": "Queens",
+        "zip": "11101",
+        "bbl": "4000270004",
+        "bin": "4000038",
+        "version": "26d",
+        "coordinates": [
+          -73.953036,
+          40.746549
+        ]
+      },
+      {
+        "name": "46-29 VERNON BOULEVARD",
+        "borough": "Queens",
+        "zip": "11101",
+        "bbl": "4000470048",
+        "bin": "4000375",
+        "version": "26d",
+        "coordinates": [
+          -73.952722,
+          40.745995
+        ]
+      },
+      {
+        "name": "46-33 VERNON BOULEVARD",
+        "borough": "Queens",
+        "zip": "11101",
+        "bbl": "4000470050",
+        "bin": "4000377",
+        "version": "26d",
+        "coordinates": [
+          -73.952801,
+          40.745904
+        ]
+      }
+    ]
+  },
+  {
+    "address": "18-15 LINDEN ST, QUEENS",
+    "candidates": [
+      {
+        "name": "18 LINDEN STREET",
+        "borough": "Brooklyn",
+        "zip": "11221",
+        "bbl": "3033300005",
+        "bin": "3076213",
+        "version": "26d",
+        "coordinates": [
+          -73.922161,
+          40.69027
+        ]
+      },
+      {
+        "name": "15 LINDEN STREET",
+        "borough": "Brooklyn",
+        "zip": "11221",
+        "bbl": "3033210151",
+        "bin": "3076058",
+        "version": "26d",
+        "coordinates": [
+          -73.922584,
+          40.690453
+        ]
+      },
+      {
+        "name": "15 LINDEN STREET",
+        "borough": "Staten Island",
+        "zip": "10310",
+        "bbl": "5000780306",
+        "bin": "5001964",
+        "version": "26d",
+        "coordinates": [
+          -74.106579,
+          40.641487
+        ]
+      },
+      {
+        "name": "59-18 LINDEN STREET",
+        "borough": "Queens",
+        "zip": "11385",
+        "bbl": "4034970021",
+        "bin": "4083718",
+        "version": "26d",
+        "coordinates": [
+          -73.903246,
+          40.70844
+        ]
+      },
+      {
+        "name": "61-18 LINDEN STREET",
+        "borough": "Queens",
+        "zip": "11385",
+        "bbl": "4036110014",
+        "bin": "4087562",
+        "version": "26d",
+        "coordinates": [
+          -73.89809,
+          40.709692
+        ]
+      }
+    ]
+  },
+  {
+    "address": "163-05 ARCHER AVENUE, QUEENS",
+    "candidates": [
+      {
+        "name": "163-05 ARCHER AVENUE",
+        "borough": "Queens",
+        "zip": "11433",
+        "bbl": "4101510075",
+        "bin": "4623723",
+        "version": "26d",
+        "coordinates": [
+          -73.79596,
+          40.70386
+        ]
+      },
+      {
+        "name": "163-25 ARCHER AVENUE",
+        "borough": "Queens",
+        "zip": "11433",
+        "bbl": "4101510065",
+        "bin": "4000000",
+        "version": "26d",
+        "coordinates": [
+          -73.79541,
+          40.70402
+        ]
+      },
+      {
+        "name": "163-09 ARCHER AVENUE",
+        "borough": "Queens",
+        "zip": "11433",
+        "bbl": "4101510075",
+        "bin": "4623723",
+        "version": "26d",
+        "coordinates": [
+          -73.79596,
+          40.70386
+        ]
+      },
+      {
+        "name": "163-29 ARCHER AVENUE",
+        "borough": "Queens",
+        "zip": "11433",
+        "bbl": "4101510065",
+        "bin": "4000000",
+        "version": "26d",
+        "coordinates": [
+          -73.79541,
+          40.70402
+        ]
+      },
+      {
+        "name": "163-07 ARCHER AVENUE",
+        "borough": "Queens",
+        "zip": "11433",
+        "bbl": "4101510075",
+        "bin": "4623723",
+        "version": "26d",
+        "coordinates": [
+          -73.79596,
+          40.70386
+        ]
+      }
+    ]
+  },
+  {
+    "address": "103-41 120 STREET, QUEENS",
+    "candidates": [
+      {
+        "name": "103-41 120 STREET",
+        "borough": "Queens",
+        "zip": "11419",
+        "bbl": "4095580045",
+        "bin": "4620913",
+        "version": "26d",
+        "coordinates": [
+          -73.82308,
+          40.68718
+        ]
+      },
+      {
+        "name": "103-14 120 STREET",
+        "borough": "Queens",
+        "zip": "11419",
+        "bbl": "4095570014",
+        "bin": "4203722",
+        "version": "26d",
+        "coordinates": [
+          -73.824075,
+          40.687725
+        ]
+      },
+      {
+        "name": "103-30 120 STREET",
+        "borough": "Queens",
+        "zip": "11419",
+        "bbl": "4095570022",
+        "bin": "4203727",
+        "version": "26d",
+        "coordinates": [
+          -73.823862,
+          40.68734
+        ]
+      },
+      {
+        "name": "103-43 120 STREET",
+        "borough": "Queens",
+        "zip": "11419",
+        "bbl": "4095580044",
+        "bin": "4203780",
+        "version": "26d",
+        "coordinates": [
+          -73.823102,
+          40.687112
+        ]
+      },
+      {
+        "name": "103-40 120 STREET",
+        "borough": "Queens",
+        "zip": "11419",
+        "bbl": "4095570028",
+        "bin": "4447095",
+        "version": "26d",
+        "coordinates": [
+          -73.823706,
+          40.686931
+        ]
+      }
+    ]
+  },
+  {
+    "address": "31-18 30 STREET, QUEENS",
+    "candidates": [
+      {
+        "name": "31-18 30 STREET",
+        "borough": "Queens",
+        "zip": "11106",
+        "bbl": "4005880048",
+        "bin": "4007487",
+        "version": "26d",
+        "coordinates": [
+          -73.925029,
+          40.764411
+        ]
+      },
+      {
+        "name": "31-31 30 STREET",
+        "borough": "Queens",
+        "zip": "11106",
+        "bbl": "4005890028",
+        "bin": "4000000",
+        "version": "26d",
+        "coordinates": [
+          -73.92474,
+          40.76374
+        ]
+      },
+      {
+        "name": "31-18 30 AVENUE",
+        "borough": "Queens",
+        "zip": "11102",
+        "bbl": "4006150039",
+        "bin": "4008489",
+        "version": "26d",
+        "coordinates": [
+          -73.920932,
+          40.766395
+        ]
+      },
+      {
+        "name": "30-31 30 STREET",
+        "borough": "Queens",
+        "zip": "11102",
+        "bbl": "4005930014",
+        "bin": "4007641",
+        "version": "26d",
+        "coordinates": [
+          -73.922653,
+          40.766356
+        ]
+      },
+      {
+        "name": "31-30 30 STREET",
+        "borough": "Queens",
+        "zip": "11106",
+        "bbl": "4005880053",
+        "bin": "4007492",
+        "version": "26d",
+        "coordinates": [
+          -73.92509,
+          40.764013
+        ]
+      }
+    ]
+  },
+  {
+    "address": "5-22 49TH AVE, QUEENS",
+    "candidates": [
+      {
+        "name": "5-22 49 AVENUE",
+        "borough": "Queens",
+        "zip": "11101",
+        "bbl": "4000320035",
+        "bin": "4623858",
+        "version": "26d",
+        "coordinates": [
+          -73.95556,
+          40.74353
+        ]
+      },
+      {
+        "name": "22-22 49 AVENUE",
+        "borough": "Queens",
+        "zip": "11101",
+        "bbl": "4000717501",
+        "bin": "4000542",
+        "version": "26d",
+        "coordinates": [
+          -73.945935,
+          40.741508
+        ]
+      },
+      {
+        "name": "5-49 49 AVENUE",
+        "borough": "Queens",
+        "zip": "11101",
+        "bbl": "4000310005",
+        "bin": "4000110",
+        "version": "26d",
+        "coordinates": [
+          -73.954326,
+          40.743739
+        ]
+      },
+      {
+        "name": "5-32 49 AVENUE",
+        "borough": "Queens",
+        "zip": "11101",
+        "bbl": "4000320039",
+        "bin": "4000144",
+        "version": "26d",
+        "coordinates": [
+          -73.955064,
+          40.743484
+        ]
+      },
+      {
+        "name": "5-56 49 AVENUE",
+        "borough": "Queens",
+        "zip": "11101",
+        "bbl": "4000320048",
+        "bin": "4000145",
+        "version": "26d",
+        "coordinates": [
+          -73.954215,
+          40.743373
+        ]
+      }
+    ]
+  },
+  {
+    "address": "36-26 172ND STREET, QUEENS",
+    "candidates": [
+      {
+        "name": "36-26 172 STREET",
+        "borough": "Queens",
+        "zip": "11358",
+        "bbl": "4053020115",
+        "bin": "4119922",
+        "version": "26d",
+        "coordinates": [
+          -73.794528,
+          40.762301
+        ]
+      },
+      {
+        "name": "36-36 172 STREET",
+        "borough": "Queens",
+        "zip": "11358",
+        "bbl": "4053020117",
+        "bin": "4446092",
+        "version": "26d",
+        "coordinates": [
+          -73.794678,
+          40.762039
+        ]
+      },
+      {
+        "name": "36-18 172 STREET",
+        "borough": "Queens",
+        "zip": "11358",
+        "bbl": "4053020111",
+        "bin": "4119920",
+        "version": "26d",
+        "coordinates": [
+          -73.794494,
+          40.76252
+        ]
+      },
+      {
+        "name": "36-30 172 STREET",
+        "borough": "Queens",
+        "zip": "11358",
+        "bbl": "4053020117",
+        "bin": "4119923",
+        "version": "26d",
+        "coordinates": [
+          -73.794562,
+          40.762147
+        ]
+      },
+      {
+        "name": "36-32 172 STREET",
+        "borough": "Queens",
+        "zip": "11358",
+        "bbl": "4053020117",
+        "bin": "4119923",
+        "version": "26d",
+        "coordinates": [
+          -73.794562,
+          40.762147
+        ]
+      }
+    ]
+  }
+]

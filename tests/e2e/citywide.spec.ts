@@ -1,6 +1,38 @@
 import { test, expect } from "@playwright/test"
 import { createHash } from "node:crypto"
 
+test("building aliases disclose approximate locations and replay without external requests", async ({
+  page,
+}) => {
+  test.skip(!process.env.PAD_MAP, "Requires the citywide PAD and public GeoSearch release")
+  const outside: string[] = []
+  page.on("request", (request) => {
+    const url = new URL(request.url())
+    if (
+      url.protocol.startsWith("http") &&
+      url.origin !== new URL(page.url()).origin &&
+      request.resourceType() !== "document"
+    )
+      outside.push(url.host)
+  })
+  await page.goto("/?map=vector")
+  await expect(page.locator("#identity")).toContainText("2017170")
+  const search = page.getByLabel("Street address and borough")
+  for (const [address, bin] of [
+    ["496 East 134 Street, Bronx", "2000011"],
+    ["874 Home Street, Bronx", "2127517"],
+  ] as const) {
+    await search.fill(address)
+    await expect(page.locator("#suggestions")).toContainText("Building alias")
+    await search.press("Enter")
+    await expect(page.locator("#identity")).toContainText(`${bin} · Approximate building location`)
+    await expect(page).toHaveURL(/point=9900000000\d+/)
+    await page.reload()
+    await expect(page.locator("#identity")).toContainText(bin)
+  }
+  expect(outside).toEqual([])
+})
+
 test("citywide renter investigation, local notes, pins and seven neighborhood layers", async ({
   page,
 }) => {

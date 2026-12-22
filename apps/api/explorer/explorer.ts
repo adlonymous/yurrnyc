@@ -661,7 +661,7 @@ async function explore() {
     for (const candidate of failure.candidates ?? []) {
       status.append(
         button(
-          `${candidate.address} · BIN ${candidate.bin} · Entrance ${candidate.addressPointId}`,
+          `${candidate.address} · BIN ${candidate.bin} · ${candidate.alias ? "Approximate building" : `Entrance ${candidate.addressPointId}`}`,
           () => {
             origin = {
               address: origin.address,
@@ -697,6 +697,7 @@ async function explore() {
   rememberAddress({
     address,
     bin,
+    approximate: !!first.resolution.alias,
     addressVersion: origin.addressVersion!,
     addressPointId: origin.addressPointId!,
   })
@@ -706,6 +707,7 @@ async function explore() {
     .split(",")
   document.querySelector("h1")!.textContent = street!.replace(/Grand Conc$/, "Grand Concourse")
   el("identity").textContent = `${borough?.trim() ?? ""} ${zip}  ·  BIN ${bin}`
+  if (first.resolution.alias) el("identity").append(" · Approximate building location")
   map.investigate(location, radius, address, bin)
   el("center").hidden = false
   el("center").onclick = () => map.recenter()

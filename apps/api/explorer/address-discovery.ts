@@ -1,5 +1,11 @@
 import { normalizeListingAddress } from "../src/nyc-address"
-type Candidate = { address: string; bin: string; addressPointId: string; addressVersion: string }
+type Candidate = {
+  address: string
+  bin: string
+  addressPointId: string
+  addressVersion: string
+  approximate?: boolean
+}
 type Results = { candidates: Candidate[]; addressVersion: string }
 const key = "yurrnyc.recent"
 function recent() {
@@ -52,7 +58,7 @@ export function setupDiscovery(field: HTMLInputElement, choose: (row: Candidate)
       entry.id = `suggestion-${i}`
       entry.setAttribute("role", "option")
       entry.tabIndex = -1
-      entry.textContent = `${history ? "Recent · " : ""}${row.address} · BIN ${row.bin} · Point ${row.addressPointId}`
+      entry.textContent = `${history ? "Recent · " : ""}${row.address} · BIN ${row.bin} · ${row.approximate ? "Building alias" : `Point ${row.addressPointId}`}`
       entry.onmousedown = (e) => e.preventDefault()
       entry.onclick = () => {
         close()
@@ -116,7 +122,7 @@ export function setupDiscovery(field: HTMLInputElement, choose: (row: Candidate)
         : "No registered address point for this footprint."
       for (const row of data.candidates) {
         const entry = document.createElement("button")
-        entry.textContent = `${row.address} · Point ${row.addressPointId} →`
+        entry.textContent = `${row.address} · ${row.approximate ? "Building alias" : `Point ${row.addressPointId}`} →`
         entry.onclick = () => choose({ ...row, addressVersion: data.addressVersion })
         container.append(entry)
       }

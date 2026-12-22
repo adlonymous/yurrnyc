@@ -3,6 +3,14 @@ export const nycBoroughs = ["MANHATTAN", "BRONX", "BROOKLYN", "QUEENS", "STATEN 
 
 /** Footprint parcel references can disagree, especially for condos. */
 export type NycAddressPoint = {
+  alias?: {
+    method: "pad" | "geosearch"
+    bbl: string
+    kind: "range" | "single" | "vanity" | "geosearch"
+    coordinateSource: "same_bin" | "geosearch"
+    geosearchVersion?: string
+    geosearchBbl?: string
+  }
   addressPointId: string
   address: string
   suffix: string

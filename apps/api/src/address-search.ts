@@ -34,11 +34,12 @@ export async function searchAddresses(request: Request, db: D1Database) {
     Response.json(
       {
         addressVersion,
-        candidates: candidates.map(({ address, bin, zip, addressPointId }) => ({
+        candidates: candidates.map(({ address, bin, zip, addressPointId, alias }) => ({
           address,
           bin,
           zip,
           addressPointId,
+          ...(alias && { approximate: true }),
         })),
       },
       { headers: { "Cache-Control": "no-store" } },

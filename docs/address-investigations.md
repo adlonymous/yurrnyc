@@ -19,9 +19,28 @@ In the verified releases this returned BIN `1084093`, address point `1050505`, p
 
 ## Matching rules
 
-- Preserve Queens hyphens, letter suffixes and fractions. Recognize common street types, numbered ordinals and a small set of borough-specific aliases. A trailing `Apt 6`, `Unit 6` or `#6` before the borough is discarded. The query identifies an entrance, never a unit.
+- Preserve Queens hyphens, letter suffixes and fractions. Recognize common street types, numbered ordinals and a small set of borough-specific aliases. A trailing `Apt 6`, `Unit 6` or `#6` before the borough is discarded. Matches identify buildings or entrances, never units.
 - Require a borough after a comma. Invalid format returns 400. Missing matches and ZIP conflicts return 404. A placeholder or missing BIN returns 422. Without an address release the API returns 503.
 - `4 Garden St, Staten Island` has conflicting BINs. A 409 response supplies `candidates` and `addressVersion`. Resubmit the original `area.origin.address` with `addressVersion` and the chosen `addressPointId` inside `area.origin`. A unique unsuffixed point can resolve automatically when all variants agree on the BIN. No external geocoder runs during lookup or replay.
+
+## Optional PAD and GeoSearch supplements
+
+For a new release run these steps after `pnpm download:addresses` and before importing. Use a private source directory. `prepare:pad` requires Python 3 and checks the downloaded ZIP against the reviewed 26C digest. Review the schema and update the pin on a publisher refresh. Do not replace files in approved releases.
+
+```sh
+curl -fL 'https://data.cityofnewyork.us/download/bc8t-ecyu/application%2Fzip' -o "$NYC_ADDRESS_DIR/pad.zip"
+pnpm prepare:pad "$NYC_ADDRESS_DIR/pad.zip" "$NYC_ADDRESS_DIR/pad26c.csv.gz"
+# Optional: only send approved public addresses to NYC Planning.
+pnpm download:geosearch catalog/evaluation/listings.json "$NYC_ADDRESS_DIR/geosearch.json"
+```
+
+`importNycAddresses` detects these files during local and staging preparation. The automatic refresh retains its original two-source behavior. The [PAD address file](https://data.cityofnewyork.us/d/bc8t-ecyu) supplies single addresses, vanity addresses and bounded ranges with matching parity and Queens prefixes. The importer reserves every existing address key, including ambiguous and suffixed keys. Conflicting PAD aliases are withheld. Existing entrance choices still require explicit selection. Supplemental rows do not establish that an apartment, entrance or exact street number exists.
+
+The optional [GeoSearch](https://geosearch.planninglabs.nyc/) job accepts a JSON array of `{ "address": "..." }` records. Only submitted public addresses receive this supplemental coverage. Never feed it renter searches, notes or private listings. It filters on street, number, borough, suffix, supplied ZIP, valid BIN, lot and coordinates. GeoSearch-only aliases require footprint corroboration. Where PAD and GeoSearch agree on building, block and ZIP but differ on lot, both lot claims remain in `resolution.alias`; property investigations use independent footprint links.
+
+The Worker returns `resolution.method` (`address_point`, `pad` or `geosearch`). Alias coordinates use the first indexed point for the same BIN, or a validated GeoSearch point when no local point exists. Distances use that approximate origin. Numeric alias IDs beginning `9900000000` are internal release-local replay keys. Neither the raw ID nor the location establishes an entrance. The manifest pins both supplemental inputs by SHA-256. Previously shared views retain the original release.
+
+[Geoservice Function 1B](https://geoservice.planning.nyc.gov/Function1B) is a separate, key-required comparison pending credentials. Its street interpolation and tax-lot centroid should not be interpreted as an entrance.
 
 ## Local data and verification
 
