@@ -105,3 +105,50 @@ test("streets cover the map throughout a long drag before pointer release", asyn
   await page.mouse.up()
   expect(await map.getAttribute("data-pan-gap")).toBeNull()
 })
+
+test("wheel zoom starts immediately and keeps the map covered in both directions", async ({
+  page,
+}) => {
+  test.skip(!process.env.CITYWIDE, "Requires citywide geometry and address pin")
+  await page.goto("/", { waitUntil: "networkidle" })
+  const result = await page.locator("#map").evaluate(async (node) => {
+    const map = node.getBoundingClientRect()
+    const pin = node.querySelector(".pin")!
+    const start = pin.getBoundingClientRect().left
+    let gap = 0
+    const steps = []
+    for (const deltaY of [100, -100]) {
+      const before = pin.getBoundingClientRect().left
+      node.dispatchEvent(
+        new WheelEvent("wheel", {
+          deltaY,
+          clientX: map.left + map.width * 0.25,
+          clientY: map.top + map.height * 0.4,
+          bubbles: true,
+          cancelable: true,
+        }),
+      )
+      const first = pin.getBoundingClientRect().left
+      const positions = new Set([first])
+      for (let i = 0; i < 14; i++) {
+        await new Promise(requestAnimationFrame)
+        const rect = node.querySelector("canvas.city")!.getBoundingClientRect()
+        gap = Math.max(
+          gap,
+          rect.left - map.left,
+          map.right - rect.right,
+          rect.top - map.top,
+          map.bottom - rect.bottom,
+        )
+        positions.add(pin.getBoundingClientRect().left)
+      }
+      steps.push({ first: first - before, count: positions.size })
+    }
+    return { gap, steps, drift: Math.abs(pin.getBoundingClientRect().left - start) }
+  })
+  expect(result.steps[0]!.first).toBeLessThan(0)
+  expect(result.steps[1]!.first).toBeGreaterThan(0)
+  for (const step of result.steps) expect(step.count).toBeGreaterThan(1)
+  expect(result.drift).toBeLessThanOrEqual(1)
+  expect(result.gap).toBeLessThanOrEqual(1)
+})

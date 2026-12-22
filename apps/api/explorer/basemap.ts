@@ -79,6 +79,28 @@ export async function drawBasemap(
   }
   const coastline = land.map((shape) => projectPath(shape))
   const outlines = new Map<string, Path2D>()
+  let warmup = 0
+  // Prepare nearby street paths between interactions so a zoom-out doesn't
+  // have to project every newly visible block in the same animation frame.
+  function prepareZoomOut() {
+    if (!overviewReady || !window.requestIdleCallback) return
+    const bounds = map.getBounds().pad(1.25)
+    const queue: string[] = []
+    for (let x = Math.floor(bounds.getWest() * 50); x <= bounds.getEast() * 50; x++)
+      for (let y = Math.floor(bounds.getSouth() * 50); y <= bounds.getNorth() * 50; y++) {
+        const key = `${x}_${y}`
+        if (overview[key] && !outlines.has(key)) queue.push(key)
+      }
+    function prepare(deadline: IdleDeadline) {
+      if (moving || zooming) return
+      const start = performance.now()
+      while (queue.length && deadline.timeRemaining() > 1 && performance.now() - start < 3)
+        streetOutline(queue.pop()!)
+      if (queue.length) warmup = requestIdleCallback(prepare)
+    }
+    if (warmup) cancelIdleCallback(warmup)
+    if (queue.length) warmup = requestIdleCallback(prepare)
+  }
   let overview: Record<string, number[]> = {}
   let overviewReady = false
   function streetOutline(key: string) {
@@ -105,9 +127,12 @@ export async function drawBasemap(
   let painted: L.Point | undefined
   let paintedZoom = 0
   let paintedMargin = 0
+  let paintedSize = L.point(0, 0)
+  let scaled = false
   let revision = 0
   let frame = 0
   let moving = false
+  let zooming = false
   let settle = 0
   let needsDetail = false
   let hitTest: (at: L.LatLng) => string | undefined = () => undefined
@@ -139,12 +164,33 @@ export async function drawBasemap(
     moving = true
     clearTimeout(settle)
     // A paused drag should also recover labels and footprints before pointer-up.
-    settle = window.setTimeout(() => {
-      moving = false
-      if (needsDetail) schedule()
-    }, 32)
+    if (!zooming)
+      settle = window.setTimeout(() => {
+        moving = false
+        if (needsDetail) schedule()
+      }, 32)
     if (!painted) return schedule()
-    if (paintedZoom !== map.getZoom()) return paintNow()
+    if (paintedZoom !== map.getZoom() || scaled) {
+      // Reuse the existing bitmap until a viewport edge reaches its buffer.
+      // All Leaflet overlays follow the same fractional map zoom.
+      const scale = map.getZoomScale(map.getZoom(), paintedZoom)
+      const delta = painted.multiplyBy(scale).subtract(map.project(map.getCenter()))
+      const half = paintedSize.multiplyBy(scale / 2)
+      const size = map.getSize()
+      if (
+        half.x >= size.x / 2 + Math.abs(delta.x) + 1 &&
+        half.y >= size.y / 2 + Math.abs(delta.y) + 1
+      ) {
+        const surface = preview.isConnected ? preview : detail
+        const position = size.divideBy(2).add(delta).subtract(half)
+        surface.style.transformOrigin = "0 0"
+        L.DomUtil.setTransform(surface, map.containerPointToLayerPoint(position), scale)
+        scaled = true
+        needsDetail = true
+        return
+      }
+      return paintNow()
+    }
     const offset = map.project(map.getCenter()).subtract(painted)
     const distance = Math.max(Math.abs(offset.x), Math.abs(offset.y))
     // Leaflet has already translated the pane. Deferring a large motion by even
@@ -197,37 +243,38 @@ export async function drawBasemap(
           if (overview[key]) missingStreets.push(key)
         }
     }
-    for (let x = Math.floor(bounds.getWest() * 50); x <= Math.floor(bounds.getEast() * 50); x++) {
-      for (
-        let y = Math.floor(bounds.getSouth() * 50);
-        y <= Math.floor(bounds.getNorth() * 50);
-        y++
-      ) {
-        const key = `${x}_${y}`
-        for (const layer of ["streets", "buildings"]) {
-          if (layer === "streets" ? !streets.has(key) : zoom < 15 || !buildings.has(key)) continue
-          const file = `${layer}-${key}`
-          const block = cache.get(file)
-          if (block) {
-            cache.delete(file)
-            cache.set(file, block)
-            if (!quick) tiles.push(block)
-            continue
+    if (!quick || !zooming)
+      for (let x = Math.floor(bounds.getWest() * 50); x <= Math.floor(bounds.getEast() * 50); x++) {
+        for (
+          let y = Math.floor(bounds.getSouth() * 50);
+          y <= Math.floor(bounds.getNorth() * 50);
+          y++
+        ) {
+          const key = `${x}_${y}`
+          for (const layer of ["streets", "buildings"]) {
+            if (layer === "streets" ? !streets.has(key) : zoom < 15 || !buildings.has(key)) continue
+            const file = `${layer}-${key}`
+            const block = cache.get(file)
+            if (block) {
+              cache.delete(file)
+              cache.set(file, block)
+              if (!quick) tiles.push(block)
+              continue
+            }
+            if (!quick && layer === "streets") missingStreets.push(key)
+            let fetchBlock = loading.get(file)
+            if (!fetchBlock) {
+              fetchBlock = geometry<Feature[]>(file)
+                .then((features) => {
+                  cache.set(file, indexFeatures(features))
+                })
+                .finally(() => loading.delete(file))
+              loading.set(file, fetchBlock)
+            }
+            pending.push(fetchBlock)
           }
-          if (!quick && layer === "streets") missingStreets.push(key)
-          let fetchBlock = loading.get(file)
-          if (!fetchBlock) {
-            fetchBlock = geometry<Feature[]>(file)
-              .then((features) => {
-                cache.set(file, indexFeatures(features))
-              })
-              .finally(() => loading.delete(file))
-            loading.set(file, fetchBlock)
-          }
-          pending.push(fetchBlock)
         }
       }
-    }
     if (pending.length && !quick) {
       const ready = Promise.all(pending)
         .then(() => {
@@ -238,6 +285,7 @@ export async function drawBasemap(
         })
       // Keep the complete previous frame while it still covers the visible area.
       if (
+        scaled ||
         (!painted && !overviewReady) ||
         (painted && paintedZoom === zoom && center.distanceTo(painted) < margin * 0.7)
       )
@@ -249,6 +297,8 @@ export async function drawBasemap(
     painted = center
     paintedZoom = zoom
     paintedMargin = margin
+    paintedSize = size.add([margin * 2, margin * 2])
+    scaled = false
     const features = new Map<number, Feature>()
     for (const tile of tiles)
       for (const { feature, west, east, south, north } of tile) {
@@ -412,6 +462,7 @@ export async function drawBasemap(
       ctx.restore()
     }
     notice.hidden = true
+    prepareZoomOut()
   }
   function drawOutlines(ctx: CanvasRenderingContext2D, keys: string[], scale: number) {
     ctx.strokeStyle = "#fff"
@@ -422,12 +473,31 @@ export async function drawBasemap(
     }
   }
   map.on("move moveend", pan)
-  map.on("buildingchange resize viewreset", schedule)
+  map.on("smoothzoomstart", () => {
+    zooming = true
+    clearTimeout(settle)
+  })
+  map.on("smoothzoomend", () => {
+    zooming = false
+    moving = false
+    if (needsDetail) schedule()
+  })
+  map.on("buildingchange resize", schedule)
+  map.on("viewreset", () => {
+    if (!scaled && painted && paintedZoom === map.getZoom()) {
+      const offset = painted.subtract(map.project(map.getCenter()))
+      L.DomUtil.setPosition(
+        preview.isConnected ? preview : detail,
+        map.containerPointToLayerPoint(offset.subtract([paintedMargin, paintedMargin])),
+      )
+    }
+  })
   // Old self-hosted maps can still run without the optional overview asset.
   void geometry<Record<string, number[]>>("street-overview")
     .then((data) => {
       overview = data
       overviewReady = !Array.isArray(data) && Object.keys(data).length > 0
+      prepareZoomOut()
       if (loading.size) schedule()
     })
     .catch(() => {})

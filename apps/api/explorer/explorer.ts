@@ -22,6 +22,7 @@ import {
 } from "./investigation-agent"
 import { rememberAddress, setupDiscovery } from "./address-discovery"
 import { setupShortlist } from "./shortlist"
+import { setupMapZoom } from "./map-zoom"
 import { normalizeListingAddress } from "../src/nyc-address"
 import { renderProperties } from "./properties"
 import { renderHousingTrends } from "./housing-trends"
@@ -48,8 +49,8 @@ el("close").onclick = () => dialog.close()
 const map = L.map("map", {
   minZoom: 13,
   maxZoom: 19,
-  zoomSnap: 0.25,
-  wheelDebounceTime: 20,
+  zoomSnap: 0,
+  scrollWheelZoom: false,
   zoomAnimation: false,
   zoomControl: false,
   maxBounds: [
@@ -73,6 +74,7 @@ el("map").addEventListener(
   true,
 )
 L.control.zoom({ position: "topright" }).addTo(map)
+setupMapZoom(map)
 L.control.scale({ imperial: false }).addTo(map)
 new ResizeObserver(() => map.invalidateSize()).observe(el("map"))
 const buildingChoices = setupDiscovery(field, ({ address, addressVersion, addressPointId }) =>
