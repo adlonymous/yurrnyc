@@ -31,7 +31,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         with:
           name: worker
-          path: apps/api/dist/worker.js
+          path: apps/api/dist/
           if-no-files-found: error
 
   preview:

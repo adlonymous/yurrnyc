@@ -13,6 +13,7 @@ export default Alchemy.Stack(
     const SNAPSHOTS = yield* Cloudflare.R2.Bucket("Snapshots")
     const api = yield* Cloudflare.Worker("Api", {
       env: { INSPECTIONS },
+      assets: "./apps/api/dist/public",
       main: "./apps/api/dist/worker.js",
       compatibility: { date: "2026-12-01" },
     })

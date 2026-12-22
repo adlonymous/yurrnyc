@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>YurrNYC · Address explorer</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/explorer.js"></script>
+  </head>
+  <body>
+    <header>
+      <strong><i data-lucide="building-2"></i>Yurr<span>NYC</span></strong>
+      <form>
+        <i data-lucide="search"></i
+        ><input
+          aria-label="Street address and borough"
+          placeholder="Street address, borough"
+          required
+          value="2860 Grand Concourse, Bronx"
+        /><button aria-label="Search address"><i data-lucide="arrow-right"></i></button>
+      </form>
+      <label
+        ><i data-lucide="calendar-days"></i
+        ><select aria-label="Date range">
+          <option value="2025-12-01">Dec 2025 – Nov 2026</option>
+          <option value="2026-06-01">Jun – Nov 2026</option>
+          <option value="2026-09-01">Sep – Nov 2026</option>
+          <option value="2026-11-01">Nov 2026</option>
+        </select></label
+      >
+    </header>
+    <main>
+      <aside>
+        <nav aria-label="Investigation">
+          <button id="overview" aria-pressed="true">Overview</button>
+          <button id="ask" aria-pressed="false">
+            <i data-lucide="messages-square"></i> Ask YurrNYC
+          </button>
+        </nav>
+        <div id="status" role="status"></div>
+        <div id="chat" hidden>
+          <div id="context"></div>
+          <div id="thread" role="log" aria-label="Conversation">
+            <h2>What would you like to check?</h2>
+            <p>
+              Ask about one topic at a time. I use the selected address and dates, including layers
+              you’ve hidden.
+            </p>
+            <div id="examples">
+              <button>Any open violations?</button>
+              <button>When was the latest noise report?</button>
+              <button>Any heat complaints?</button>
+            </div>
+          </div>
+          <div id="composer">
+            <form id="question">
+              <input
+                aria-label="Ask about this address"
+                maxlength="300"
+                placeholder="Ask about this address…"
+                required
+                autocomplete="off"
+              />
+              <button aria-label="Send question"><i data-lucide="arrow-right"></i></button>
+            </form>
+            <p>Local, rule-based answers · <button id="clear">Clear chat</button></p>
+          </div>
+        </div>
+        <div id="panel" hidden>
+          <section>
+            <small>Selected building</small>
+            <h1></h1>
+            <div id="identity"></div>
+          </section>
+          <section>
+            <h2><i data-lucide="building"></i> Building history</h2>
+            <div id="housing"></div>
+          </section>
+          <section>
+            <h2><i data-lucide="layers"></i> Neighborhood</h2>
+            <div id="radius" role="group" aria-label="Search radius">
+              <button>100 m</button><button aria-pressed="true">250 m</button><button>500 m</button>
+            </div>
+            <div id="layers"></div>
+            <p>
+              Multiple reports can describe one incident. Inspections alone don’t confirm rodents.
+            </p>
+          </section>
+        </div>
+      </aside>
+      <article aria-label="Neighborhood map">
+        <div id="map"></div>
+        <button id="center" aria-label="Recenter map"><i data-lucide="locate-fixed"></i></button>
+        <div id="notice" hidden>Street map unavailable · Run pnpm build:basemap locally</div>
+      </article>
+    </main>
+    <dialog aria-labelledby="heading">
+      <button id="close" aria-label="Close records"><i data-lucide="x"></i></button>
+      <h2 id="heading"></h2>
+      <div id="details"></div>
+    </dialog>
+  </body>
+</html>
