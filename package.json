@@ -7,6 +7,7 @@
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm test:stack",
     "test:stack": "node alchemy.run.ts",
     "dev": "pnpm build && node scripts/dev-worker.mjs",
+    "mcp": "node scripts/investigation-mcp.ts",
     "build:basemap": "node --max-old-space-size=7000 scripts/build-basemap.ts",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
@@ -33,6 +34,7 @@
     "@effect/platform-bun": "4.2.1",
     "@effect/platform-node": "4.2.1",
     "@effect/vitest": "4.2.1",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@playwright/test": "1.66.1",
     "@types/node": "^24",
     "@yurrnyc/geospatial": "workspace:*",
@@ -47,7 +49,8 @@
     "oxlint": "1.99.0",
     "turbo": "2.11.17",
     "typescript": "^6",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "zod": "4.6.6"
   },
   "engines": {
     "node": ">=24.11.1 <25"
