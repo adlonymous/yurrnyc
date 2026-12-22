@@ -36,6 +36,7 @@ test("explorer keeps address and snapshot pins across radius changes and pages",
     await route.fulfill({
       json: {
         resolution: { ...origin, bin: "2017170", zip: "10458", location },
+        queryId: `${body.capability}:${body.area.radiusMeters}:${body.period.fromInclusive}`,
         query: { ...body, area: { ...body.area, origin }, snapshotId: body.capability },
         evidence,
         total: service ? 2 : 0,
@@ -61,6 +62,24 @@ test("explorer keeps address and snapshot pins across radius changes and pages",
   await expect(page.getByRole("dialog")).toContainText("ID 2")
   await page.keyboard.press("Escape")
   await page.getByLabel("Show Noise").uncheck()
+  await page.getByRole("button", { name: "Ask YurrNYC" }).click()
+  await page.getByText("When was the latest noise report?").click()
+  await expect(page.getByRole("log")).toContainText(
+    "2 noise requests. Most recent date: 2026-11-12",
+  )
+  await page.getByLabel("Ask about this address").fill("What about November within 100 m?")
+  await page.getByLabel("Send question").click()
+  await expect(page.locator("#context")).toContainText("100 m · Nov 2026")
+  await page
+    .getByRole("button", { name: /View evidence/ })
+    .first()
+    .click()
+  await expect(page.getByRole("dialog")).toContainText("ID 1")
+  await expect(page.getByRole("dialog")).toContainText("ID 2")
+  await expect(page.locator("#context")).toContainText("250 m · Dec 2025")
+  await page.keyboard.press("Escape")
+  await page.getByRole("button", { name: "Overview" }).click()
+  await expect(page.getByLabel("Show Noise")).not.toBeChecked()
   await page.getByText("500 m", { exact: true }).first().click()
   await expect(page.getByLabel("Show Noise")).not.toBeChecked()
   await expect(page.locator("#panel")).toBeVisible()

@@ -31,7 +31,41 @@
     </header>
     <main>
       <aside>
+        <nav aria-label="Investigation">
+          <button id="overview" aria-pressed="true">Overview</button>
+          <button id="ask" aria-pressed="false">
+            <i data-lucide="messages-square"></i> Ask YurrNYC
+          </button>
+        </nav>
         <div id="status" role="status"></div>
+        <div id="chat" hidden>
+          <div id="context"></div>
+          <div id="thread" role="log" aria-label="Conversation">
+            <h2>What would you like to check?</h2>
+            <p>
+              Ask about one topic at a time. I use the selected address and dates, including layers
+              you’ve hidden.
+            </p>
+            <div id="examples">
+              <button>Any open violations?</button>
+              <button>When was the latest noise report?</button>
+              <button>Any heat complaints?</button>
+            </div>
+          </div>
+          <div id="composer">
+            <form id="question">
+              <input
+                aria-label="Ask about this address"
+                maxlength="300"
+                placeholder="Ask about this address…"
+                required
+                autocomplete="off"
+              />
+              <button aria-label="Send question"><i data-lucide="arrow-right"></i></button>
+            </form>
+            <p>Local, rule-based answers · <button id="clear">Clear chat</button></p>
+          </div>
+        </div>
         <div id="panel" hidden>
           <section>
             <small>Selected building</small>

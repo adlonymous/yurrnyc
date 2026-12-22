@@ -136,6 +136,126 @@ aside {
   overflow: auto;
   border-right: 1px solid var(--line);
 }
+nav {
+  display: flex;
+  height: 48px;
+  border-bottom: 1px solid var(--line);
+  background: white;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+nav button {
+  flex: 1;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 13px;
+  border-bottom: 3px solid transparent;
+  padding-top: 3px;
+}
+nav [aria-pressed="true"] {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+#chat:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  height: calc(100% - 48px);
+  min-height: 410px;
+}
+#context,
+.turn small {
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  font-weight: 550;
+  color: var(--muted);
+  line-height: 1.6;
+}
+#context:not(:empty) {
+  background: #f4f6f9;
+  padding: 14px 22px;
+}
+#thread {
+  flex: 1;
+  overflow: auto;
+  padding: 24px 22px;
+}
+#thread h2 {
+  margin-bottom: 8px;
+}
+#thread p,
+#composer p {
+  margin: 0;
+}
+#examples {
+  margin: 18px 0;
+}
+#thread:has(.turn) > :is(h2, p, #examples) {
+  display: none;
+}
+#examples button {
+  padding: 8px 12px;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  margin-bottom: 8px;
+  text-align: left;
+}
+.turn {
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.turn b {
+  display: block;
+  margin: 0 0 12px auto;
+  width: fit-content;
+  max-width: 94%;
+  background: var(--ink);
+  color: white;
+  font-weight: 500;
+  border-radius: 12px 12px 2px 12px;
+  padding: 10px 14px;
+}
+#thread .turn p {
+  font-size: 14px;
+  color: var(--ink);
+}
+.turn small {
+  display: block;
+  margin: 10px 0;
+  text-transform: none;
+}
+.turn button,
+#composer p button {
+  color: #245aa4;
+  display: inline;
+  font-size: 13px;
+  text-align: left;
+}
+#composer {
+  padding: 14px 18px;
+  border-top: 1px solid var(--line);
+}
+#composer p {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 12px;
+}
+#question {
+  border: 1px solid #a4afbf;
+}
+#question input {
+  font-size: 14px;
+}
+@media (max-width: 780px) {
+  #chat:not([hidden]) {
+    height: 65dvh;
+  }
+  #question input {
+    font-size: 16px;
+  }
+}
 section,
 #status:not(:empty) {
   padding: 22px 26px;

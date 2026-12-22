@@ -8,15 +8,25 @@ import {
   ArrowRight,
   Layers,
   LocateFixed,
+  MessagesSquare,
   X,
 } from "lucide"
 import { drawBasemap } from "./basemap"
 import type { NycAddressPoint } from "../src/nyc-address"
-import type { HpdEvent } from "../src/hpd-events"
-import type { ServiceRequest } from "../src/service-requests"
+import { answerQuestion, planQuestion, type InvestigationRecord } from "./investigation-agent"
 
 createIcons({
-  icons: { Building2, Building, Search, CalendarDays, ArrowRight, Layers, LocateFixed, X },
+  icons: {
+    Building2,
+    Building,
+    Search,
+    CalendarDays,
+    ArrowRight,
+    Layers,
+    LocateFixed,
+    X,
+    MessagesSquare,
+  },
 })
 const el = (id: string) => document.getElementById(id)!
 const field = document.querySelector("input")!
@@ -50,13 +60,10 @@ const topics = {
 } as const
 type Topic = keyof typeof topics
 type Origin = { address: string; addressPointId?: string; addressVersion?: string }
-type Nearby = {
-  location: NycAddressPoint["location"]
-  distanceMeters: number
-  sourceId: string
-} & (ServiceRequest | { inspectedAt: string })
-type RecordItem = Nearby | HpdEvent
+type Nearby = Extract<InvestigationRecord, { location: unknown }>
+type RecordItem = InvestigationRecord
 type Page = {
+  queryId: string
   query: { area: { origin: Origin }; snapshotId: string }
   resolution: NycAddressPoint
   evidence: RecordItem[]
@@ -140,6 +147,7 @@ async function fetchRecords(body: object, signal: AbortSignal): Promise<Result> 
     while (result.nextCursor) {
       const next = await post({ ...result.query, cursor: result.nextCursor })
       if ("error" in next) return next
+      if (next.queryId !== result.queryId) throw new Error("Investigation page changed query")
       result.evidence.push(...next.evidence)
       result.nextCursor = next.nextCursor
     }
@@ -247,11 +255,116 @@ function renderLayers(services: Result, inspections: Result) {
   update()
 }
 let snapshots: Record<string, string> = {}
+const names = ["service_requests", "rodent_inspections", "housing_conditions"] as const
+let active: Result[] = []
+let chatting = false
+const question = document.querySelector<HTMLInputElement>("#question input")!
+const thread = el("thread")
+let previous: Parameters<typeof planQuestion>[1]
+function showChat(open: boolean) {
+  chatting = open
+  el("chat").hidden = !open
+  el("panel").hidden = open || !active.length
+  el("overview").setAttribute("aria-pressed", String(!open))
+  el("ask").setAttribute("aria-pressed", String(open))
+  document.querySelector("aside")!.scrollTop = 0
+  if (open) question.focus()
+}
+el("ask").onclick = () => showChat(true)
+el("overview").onclick = () => showChat(false)
+el("clear").onclick = () => {
+  for (const turn of thread.querySelectorAll(".turn")) turn.remove()
+  previous = undefined
+  question.value = ""
+  question.focus()
+}
+function setRadius(value: number) {
+  radius = value
+  for (const b of el("radius").querySelectorAll("button"))
+    b.setAttribute("aria-pressed", String(parseInt(b.textContent!) === radius))
+}
+async function askQuestion(text: string) {
+  if (!text || question.disabled) return
+  question.value = ""
+  const turn = document.createElement("div")
+  turn.className = "turn"
+  const prompt = document.createElement("b")
+  prompt.textContent = text
+  const reply = document.createElement("p")
+  turn.append(prompt, reply)
+  thread.append(turn)
+  const plan = planQuestion(text, previous)
+  if ("message" in plan) reply.textContent = plan.message
+  else {
+    if ((plan.meters && plan.meters !== radius) || (plan.from && plan.from !== dates.value)) {
+      if (plan.meters) setRadius(plan.meters)
+      if (plan.from) dates.value = plan.from
+      if (!(await explore())) {
+        reply.textContent = "I couldn’t complete that search."
+        return
+      }
+    }
+    const index = names.indexOf(plan.source)
+    const page = active[index]
+    if (!page || "error" in page) reply.textContent = page?.error ?? "Search for an address first."
+    else {
+      previous = plan.subject
+      const answer = answerQuestion(plan, page.evidence)
+      const context = document.createElement("small")
+      context.textContent =
+        plan.source === "housing_conditions"
+          ? `${page.resolution.address} · ${dates.selectedOptions[0]!.textContent}`
+          : el("context").textContent
+      reply.textContent = answer.text
+      const saved = {
+        origin,
+        radius,
+        date: dates.value,
+        snapshots: { ...snapshots },
+        hidden: [...hidden],
+        queryId: page.queryId,
+      }
+      const cite = button(
+        `View evidence · ${count(answer.items.length)} ${answer.items.length === 1 ? "record" : "records"} →`,
+        async () => {
+          if (question.disabled) return
+          origin = saved.origin
+          field.value = origin.address
+          dates.value = saved.date
+          snapshots = { ...saved.snapshots }
+          hidden.clear()
+          for (const key of saved.hidden) hidden.add(key)
+          setRadius(saved.radius)
+          if (!(await explore())) return
+          const restored = active[index]
+          if (!restored || "error" in restored || restored.queryId !== saved.queryId) {
+            el("status").textContent = "The cited investigation is unavailable."
+            return
+          }
+          const citation = answerQuestion(plan, restored.evidence)
+          records(citation.title, restored, citation.items)
+        },
+      )
+      turn.append(context, cite)
+    }
+  }
+  if (thread.querySelectorAll(".turn").length > 20) thread.querySelector(".turn")?.remove()
+  thread.scrollTop = thread.scrollHeight
+}
+el("question").onsubmit = (e) => {
+  e.preventDefault()
+  void askQuestion(question.value.trim())
+}
+for (const example of el("examples").querySelectorAll("button"))
+  example.onclick = () => void askQuestion(example.textContent!)
 async function explore() {
   request.abort()
   request = new AbortController()
   const { signal } = request
   const status = el("status")
+  active = []
+  question.disabled = true
+  el("context").textContent = ""
   status.textContent = "Loading records…"
   el("panel").hidden = true
   overlays.clearLayers()
@@ -267,7 +380,6 @@ async function explore() {
       },
       signal,
     )
-  const names = ["service_requests", "rodent_inspections", "housing_conditions"] as const
   const results = await Promise.all(names.map(load))
   if (signal.aborted) return
   const first = results.find((r): r is Page => !("error" in r))
@@ -307,7 +419,11 @@ async function explore() {
     snapshots[names[i]!] = result.query.snapshotId
   }
   status.replaceChildren()
-  el("panel").hidden = false
+  active = results
+  question.disabled = false
+  el("panel").hidden = chatting
+  el("context").textContent =
+    `${first.resolution.address} · ${radius} m · ${dates.selectedOptions[0]!.textContent}`
   const { address, bin, zip, location } = first.resolution
   const [street, borough] = address
     .toLowerCase()
@@ -339,19 +455,20 @@ async function explore() {
     .bindTooltip(tooltip)
   renderHousing(results[2]!)
   renderLayers(results[0]!, results[1]!)
+  return true
 }
 document.querySelector("form")!.onsubmit = (e) => {
   e.preventDefault()
   origin = { address: field.value.trim() }
+  showChat(false)
+  el("clear").click()
   snapshots = {}
   void explore()
 }
 dates.onchange = () => void explore()
 for (const b of document.querySelectorAll<HTMLButtonElement>("#radius button")) {
   b.onclick = () => {
-    radius = parseInt(b.textContent!)
-    el("radius").querySelector("[aria-pressed=true]")?.setAttribute("aria-pressed", "false")
-    b.setAttribute("aria-pressed", "true")
+    setRadius(parseInt(b.textContent!))
     void explore()
   }
 }
