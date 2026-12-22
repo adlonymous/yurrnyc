@@ -22,7 +22,7 @@ Deployment is disabled by default. Before enabling:
 3. Enable repository variable `ENABLE_PREVIEWS=true` for trusted same-repository PRs. Each PR uses `pr-<number>`. Closing the PR triggers stage destruction. If cleanup fails, confirm the PR number and state before running `pnpm exec alchemy destroy --stage pr-<number>` from a trusted checkout after `pnpm build`.
 4. Set `ENABLE_DEPLOYMENTS=true` for automatic staging on `main`. To promote, run **Verify and release** manually on `main` with `promote` checked. That run tests the revision again and deploys the same build artifact to staging and production, subject to GitHub environment approvals.
 
-On a failed smoke test, stop promotion. For rollback, revert the faulty change through a reviewed PR and promote the tested revision again. A code rollback does not restore state or data. There are no application database migrations in this first Worker.
+On a failed smoke test, stop promotion. For rollback, revert the faulty change through a reviewed PR and promote the tested revision again. A code rollback does not restore state or data. Alchemy declares D1 migrations in `apps/api/migrations` and a private snapshot bucket. The [inspection importer](inspection-releases.md) currently targets local Miniflare only. Verify hosted migrations, ingestion and rollback before enabling deployments.
 
 ## Dependency notes
 

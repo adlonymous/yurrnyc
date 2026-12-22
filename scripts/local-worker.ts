@@ -7,6 +7,8 @@ export function createLocalWorker(port = 0) {
       host: "127.0.0.1",
       port,
       modules: true,
+      d1Databases: ["INSPECTIONS"],
+      r2Buckets: ["SNAPSHOTS"],
       scriptPath: "apps/api/dist/worker.js",
       compatibilityDate: "2026-12-01",
     }),
