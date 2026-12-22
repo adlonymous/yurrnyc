@@ -31,14 +31,9 @@
     </header>
     <main>
       <aside>
-        <nav aria-label="Investigation">
-          <button id="overview" aria-pressed="true">Overview</button>
-          <button id="ask" aria-pressed="false">
-            <i data-lucide="messages-square"></i> Ask YurrNYC
-          </button>
-        </nav>
         <div id="status" role="status"></div>
         <div id="chat" hidden>
+          <button id="overview"><i data-lucide="arrow-left"></i> Overview</button>
           <div id="context"></div>
           <div id="thread" role="log" aria-label="Conversation">
             <h2>What would you like to check?</h2>
@@ -68,24 +63,31 @@
         </div>
         <div id="panel" hidden>
           <section>
-            <small>Selected building</small>
+            <small class="selected"><i data-lucide="map-pin"></i> Selected building</small>
             <h1></h1>
             <div id="identity"></div>
           </section>
           <section>
-            <h2><i data-lucide="building"></i> Building history</h2>
+            <h2>
+              <i data-lucide="building"></i> Building history
+              <button id="all-hpd">All records <i data-lucide="chevron-right"></i></button>
+            </h2>
             <div id="housing"></div>
           </section>
           <section>
-            <h2><i data-lucide="layers"></i> Neighborhood</h2>
+            <h2>
+              <i data-lucide="layers"></i> Neighborhood <button id="visibility">Hide all</button>
+            </h2>
             <div id="radius" role="group" aria-label="Search radius">
               <button>100 m</button><button aria-pressed="true">250 m</button><button>500 m</button>
             </div>
+            <div class="columns"><span>Map layers</span><span>Monthly</span><span>Total</span></div>
             <div id="layers"></div>
             <p>
               Multiple reports can describe one incident. Inspections alone don’t confirm rodents.
             </p>
           </section>
+          <button id="ask"><i data-lucide="messages-square"></i> Ask YurrNYC</button>
         </div>
       </aside>
       <article aria-label="Neighborhood map">
@@ -95,8 +97,12 @@
       </article>
     </main>
     <dialog aria-labelledby="heading">
-      <button id="close" aria-label="Close records"><i data-lucide="x"></i></button>
-      <h2 id="heading"></h2>
+      <div class="record-header">
+        <button id="close" aria-label="Close records"><i data-lucide="x"></i></button>
+        <small id="record-source"></small>
+        <h2 id="heading"></h2>
+        <div id="record-context"></div>
+      </div>
       <div id="details"></div>
     </dialog>
   </body>

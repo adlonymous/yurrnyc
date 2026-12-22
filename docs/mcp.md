@@ -1,6 +1,6 @@
 # YurrNYC MCP v1
 
-The MCP server runs over stdio and calls the same local Worker as the map. It has no model dependency, API key or listening port. The existing map chat uses local rules. Built-in LLM investigation is deferred to v2.
+The MCP server runs over stdio and calls the same local Worker as the map. It has no model dependency, API key or listening port. The optional map chat uses local rules.
 
 ## Connect a client
 

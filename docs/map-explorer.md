@@ -2,7 +2,11 @@
 
 Open `http://127.0.0.1:8787/` after the development server finishes importing. The initial address is 2860 Grand Concourse, Bronx. Search by street address and borough, then select an entrance if prompted. Choose a date window ending November 30, 2026 and a 100, 250 or 500 meter radius. The radius applies to neighborhood evidence only.
 
-Check a layer to display it. Select its name to read all matching records, including those hidden on the map. Each marker groups exact coordinates, with its color taken from the first visible record and size based on volume. Click it to inspect the topics at that location. Nearby reports can describe the same incident. HPD status reflects extraction time. Use **View HPD records** for building evidence and warnings. Each record list exposes its pinned API query.
+Select a building count or a problem type to read the matching records. **All records** opens the entire HPD history for the selected period. One complaint can have several problem rows. Violation dates reflect inspections, and open status reflects extraction time.
+
+Check a layer to display it. Its chart shows monthly activity relative to that layer’s peak. Select its name to read all matching records, including those hidden on the map. Each marker groups exact coordinates, with its color taken from the most frequent visible topic and size based on volume. Click it to inspect the topics at that location. Nearby reports can describe the same incident.
+
+Select a month in the records panel to filter the list. The map keeps its original date range. Sort by date or, for nearby evidence, distance. **Show on map** centers the selected record. Expand **Source notes & pinned investigation query** to inspect the underlying API selection.
 
 ## Ask YurrNYC
 

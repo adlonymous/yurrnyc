@@ -26,10 +26,13 @@ test("explorer keeps address and snapshot pins across radius changes and pages",
             sourceId: body.cursor ? "2" : "1",
             topic: "noise",
             agency: "DEP",
-            createdAt: "2026-11-12",
+            createdAt:
+              body.cursor || body.period.fromInclusive === "2026-11-01"
+                ? "2026-11-12"
+                : "2026-10-01",
             complaintType: "Noise",
             status: "Open",
-            distanceMeters: 0,
+            distanceMeters: body.cursor ? 20 : 0,
           },
         ]
       : []
@@ -60,7 +63,22 @@ test("explorer keeps address and snapshot pins across radius changes and pages",
   ).toBeGreaterThan(300)
   await page.getByRole("button", { name: /Noise/ }).click()
   await expect(page.getByRole("dialog")).toContainText("ID 2")
-  await page.keyboard.press("Escape")
+  await expect(page.locator(".record-list>div").first()).toContainText("ID 2")
+  await page.getByRole("button", { name: "Oct 2026: 1 record" }).click()
+  await expect(page.locator(".record-list")).toContainText("ID 1")
+  await expect(page.locator(".record-list")).not.toContainText("ID 2")
+  await page.getByRole("button", { name: "Dec 2025: 0 records" }).click()
+  await expect(page.locator(".record-list")).toContainText("No matching records")
+  await page.getByRole("button", { name: "All months" }).click()
+  await page.getByLabel("Record order").selectOption("near")
+  await expect(page.locator(".record-list>div").first()).toContainText("ID 1")
+  await page.getByRole("button", { name: "Show on map" }).first().click()
+  await expect(page.locator(".leaflet-popup")).toContainText("ID 1")
+  await page.getByRole("button", { name: "Recenter map" }).click()
+  await page.getByRole("button", { name: "Hide all" }).click()
+  await expect(page.locator("#layers input:checked")).toHaveCount(0)
+  await page.getByRole("button", { name: "Show all" }).click()
+  await expect(page.locator("#layers input:checked")).toHaveCount(5)
   await page.getByLabel("Show Noise").uncheck()
   await page.getByRole("button", { name: "Ask YurrNYC" }).click()
   await page.getByText("When was the latest noise report?").click()

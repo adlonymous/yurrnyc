@@ -6,12 +6,17 @@ import {
   Search,
   CalendarDays,
   ArrowRight,
+  ArrowLeft,
+  ChevronRight,
+  MapPin,
   Layers,
   LocateFixed,
   MessagesSquare,
   X,
 } from "lucide"
 import { drawBasemap } from "./basemap"
+import { activityChart, evidenceDate, monthlyEvidence } from "./evidence-timeline"
+import { summarizeHousing } from "../src/hpd-events"
 import type { NycAddressPoint } from "../src/nyc-address"
 import { answerQuestion, planQuestion, type InvestigationRecord } from "./investigation-agent"
 
@@ -22,6 +27,9 @@ createIcons({
     Search,
     CalendarDays,
     ArrowRight,
+    ArrowLeft,
+    ChevronRight,
+    MapPin,
     Layers,
     LocateFixed,
     X,
@@ -64,7 +72,12 @@ type Nearby = Extract<InvestigationRecord, { location: unknown }>
 type RecordItem = InvestigationRecord
 type Page = {
   queryId: string
-  query: { area: { origin: Origin }; snapshotId: string }
+  query: {
+    area: { origin: Origin; radiusMeters?: number }
+    snapshotId: string
+    capability: string
+    period: { fromInclusive: string; toExclusive: string }
+  }
   resolution: NycAddressPoint
   evidence: RecordItem[]
   nextCursor: string | null
@@ -86,33 +99,111 @@ function button(label: string, action: () => void) {
   return b
 }
 function describe(item: RecordItem) {
-  if ("inspectedAt" in item) return `${item.inspectedAt.slice(0, 10)} · Rodent inspection`
-  if ("createdAt" in item)
-    return `${item.createdAt.slice(0, 10)} · ${item.agency} ${item.complaintType} · ${item.status}`
-  return `${item.date.slice(0, 10)} · ${item.kind === "problem" ? `${item.major} / ${item.minor} · ${item.code} · ${item.problemStatus}${item.duplicate ? " · Duplicate" : ""}` : `Violation class ${item.violationClass} · ${item.violationStatus} · ${item.currentStatus}`}`
+  if ("inspectedAt" in item) return "Rodent inspection"
+  if ("createdAt" in item) return `${item.complaintType} · ${item.agency} · ${item.status}`
+  if (item.kind === "violation")
+    return `Class ${item.violationClass} violation · ${item.violationStatus} · ${item.currentStatus}`
+  return `${item.minor} · ${item.code} · ${item.problemStatus}${item.duplicate ? " · Duplicate" : ""}`
 }
 function records(title: string, page: Page, items: RecordItem[]) {
-  el("heading").textContent = `${title} · ${count(items.length)}`
+  const { capability, area, period } = page.query
+  const hpd = capability === "housing_conditions"
+  const first = items[0]
+  const series =
+    first && "topic" in first
+      ? topics[first.topic][1]
+      : capability === "rodent_inspections"
+        ? topics.rodents[1]
+        : "#324f75"
+  el("record-source").textContent = hpd
+    ? "HPD · Building history"
+    : capability === "service_requests"
+      ? "NYC 311 · Neighborhood"
+      : "NYC Health · Neighborhood"
+  el("heading").textContent = title
+  el("record-context").textContent =
+    `${page.resolution.address}${area.radiusMeters ? ` · ${area.radiusMeters} m` : ""} · ${dates.selectedOptions[0]!.textContent}`
   const content = el("details")
   content.replaceChildren()
+  const note = document.createElement("p")
+  note.textContent = hpd
+    ? `Problems use receipt dates and violations use inspection dates. Open status reflects extraction time. One complaint can include several problems.`
+    : capability === "service_requests"
+      ? "Several requests can describe one incident. Nearby reports don’t establish conditions at this building."
+      : "Inspection outcomes are unavailable. These records cannot confirm an infestation."
+  const months = monthlyEvidence(items, period)
+  const total = document.createElement("b")
+  total.setAttribute("role", "status")
+  const reset = button("All months", () => filter(""))
+  const toolbar = document.createElement("div")
+  toolbar.className = "record-tools"
+  const sort = document.createElement("select")
+  sort.setAttribute("aria-label", "Record order")
+  sort.add(new Option("Newest first", "new"))
+  sort.add(new Option("Oldest first", "old"))
+  if (!hpd) sort.add(new Option("Nearest first", "near"))
+  toolbar.append(total, reset, sort)
+  let month = ""
+  const chart = activityChart(months, series, (key) => filter(key === month ? "" : key))
+  sort.onchange = () => filter(month)
+  const list = document.createElement("div")
+  list.className = "record-list"
+  const instruction = document.createElement("p")
+  instruction.className = "chart-label"
+  instruction.textContent = "Select a month to filter these records"
+  content.append(note)
+  if (months.length > 1) content.append(instruction, chart)
+  content.append(toolbar)
+  const source = document.createElement("details")
+  const label = document.createElement("summary")
+  label.textContent = "Source notes & pinned investigation query"
+  source.append(label)
   for (const text of page.warnings) {
     const p = document.createElement("p")
     p.textContent = text
-    content.append(p)
+    source.append(p)
   }
-  const source = document.createElement("details")
-  const label = document.createElement("summary")
-  label.textContent = "Pinned investigation query"
   const pre = document.createElement("pre")
   pre.textContent = JSON.stringify(page.query, null, 2)
-  source.append(label, pre)
-  content.append(source)
+  source.append(pre)
+  content.append(source, list)
   let offset = 0
+  let rows: RecordItem[] = []
+  function filter(key: string) {
+    month = key
+    const selected = months.find((m) => m.key === month)
+    for (const column of chart.querySelectorAll("button"))
+      column.setAttribute("aria-pressed", String(column.dataset.month === key))
+    reset.hidden = !month
+    rows = items.filter((item) => evidenceDate(item).startsWith(month))
+    const timestamp = (item: RecordItem) =>
+      "createdAt" in item ? item.createdAt : "inspectedAt" in item ? item.inspectedAt : item.date
+    rows.sort((a, b) =>
+      sort.value === "near" && "distanceMeters" in a && "distanceMeters" in b
+        ? a.distanceMeters - b.distanceMeters
+        : (sort.value === "old" ? 1 : -1) * timestamp(a).localeCompare(timestamp(b)),
+    )
+    total.textContent = `${count(rows.length)} ${rows.length === 1 ? "record" : "records"}${selected ? ` · ${selected.label}` : ""}`
+    offset = 0
+    list.replaceChildren()
+    if (!rows.length) list.textContent = "No matching records for this period."
+    more.click()
+  }
   const more = button("Show more records", () => {
     more.remove()
-    for (const item of items.slice(offset, offset + 50)) {
+    for (const item of rows.slice(offset, offset + 50)) {
       const row = document.createElement("div")
-      row.textContent = describe(item)
+      const date = document.createElement("time")
+      date.dateTime = evidenceDate(item)
+      date.textContent = new Date(date.dateTime).toLocaleDateString("en-US", {
+        month: "short",
+        year: "numeric",
+        day: "numeric",
+        timeZone: "UTC",
+      })
+      const description = document.createElement("b")
+      description.textContent = describe(item)
+      row.append(date, description)
       const id = document.createElement("p")
       id.textContent =
         `ID ${item.sourceId}` +
@@ -122,12 +213,25 @@ function records(title: string, page: Page, items: RecordItem[]) {
             ? ` · Complaint ${item.complaintId}`
             : "")
       row.append(id)
-      content.append(row)
+      if ("location" in item) {
+        const locate = button("Show on map", () => {
+          dialog.close()
+          const position = L.latLng(item.location.latitude, item.location.longitude)
+          map.setView(position, 18, { animate: false })
+          const info = document.createElement("div")
+          info.textContent = `${describe(item)} · ${evidenceDate(item)} · ID ${item.sourceId}`
+          L.popup().setLatLng(position).setContent(info).openOn(map)
+          el("map").scrollIntoView({ block: "nearest" })
+        })
+        locate.className = "locate"
+        row.append(locate)
+      }
+      list.append(row)
     }
     offset += 50
-    if (offset < items.length) content.append(more)
+    if (offset < rows.length) list.append(more)
   })
-  more.click()
+  filter("")
   dialog.showModal()
   dialog.scrollTop = 0
 }
@@ -159,6 +263,7 @@ async function fetchRecords(body: object, signal: AbortSignal): Promise<Result> 
 }
 function renderHousing(page: Result) {
   const target = el("housing")
+  el("all-hpd").hidden = "error" in page
   if ("error" in page) {
     target.textContent = page.error
     return
@@ -170,16 +275,51 @@ function renderHousing(page: Result) {
     violations: "Violations",
     openViolations: "Marked open",
   })) {
-    const stat = document.createElement("div")
+    const subset = page.evidence.filter(
+      (item) =>
+        "kind" in item &&
+        (key === "complaints"
+          ? item.kind === "problem"
+          : item.kind === "violation" &&
+            (key !== "openViolations" || item.violationStatus === "Open")),
+    )
+    const stat = button("", () =>
+      records(
+        key === "complaints"
+          ? "Complaint problems"
+          : key === "openViolations"
+            ? "Violations marked open"
+            : "Violations",
+        page,
+        subset,
+      ),
+    )
     const number = document.createElement("b")
     number.textContent = count(page.summary[key]!)
     stat.append(number, name)
     stats.append(stat)
   }
-  target.replaceChildren(
-    stats,
-    button("View HPD records →", () => records("Building history", page, page.evidence)),
-  )
+  el("all-hpd").onclick = () => records("All building records", page, page.evidence)
+  const conditions = document.createElement("div")
+  conditions.className = "conditions"
+  for (const [key, name] of Object.entries({
+    heat: "Heat",
+    hotWater: "Hot water",
+    mold: "Mold",
+    pests: "Pests",
+  }) as [keyof ReturnType<typeof summarizeHousing>["reportedProblems"], string][]) {
+    const reports = page.evidence.filter(
+      (item) => "kind" in item && summarizeHousing([item]).reportedProblems[key] > 0,
+    )
+    const topic = button(name, () => records(`${name} reports`, page, reports))
+    const value = document.createElement("b")
+    value.textContent = count(reports.length)
+    topic.append(value)
+    conditions.append(topic)
+  }
+  const caption = document.createElement("p")
+  caption.textContent = "Reported problems · duplicate flags excluded"
+  target.replaceChildren(stats, caption, conditions)
 }
 function renderLayers(services: Result, inspections: Result) {
   const target = el("layers")
@@ -204,6 +344,7 @@ function renderLayers(services: Result, inspections: Result) {
   const topicOf = (item: Nearby) => ("topic" in item ? item.topic : "rodents")
   function update() {
     markers.clearLayers()
+    el("visibility").textContent = target.querySelector("input:checked") ? "Hide all" : "Show all"
     for (const { location, items } of points.values()) {
       const visible = items.filter((i) => !hidden.has(topicOf(i)))
       if (!visible.length) continue
@@ -218,11 +359,15 @@ function renderLayers(services: Result, inspections: Result) {
           ),
         )
       }
+      const frequencies = new Map<Topic, number>()
+      for (const item of visible)
+        frequencies.set(topicOf(item), (frequencies.get(topicOf(item)) ?? 0) + 1)
+      const dominant = [...frequencies].sort((a, b) => b[1] - a[1])[0]![0]
       L.circleMarker([location.latitude, location.longitude], {
         radius: Math.min(12, 4 + Math.log2(visible.length)),
         weight: 1.5,
         color: "white",
-        fillColor: topics[topicOf(visible[0]!)][1],
+        fillColor: topics[dominant][1],
         fillOpacity: 0.92,
       })
         .bindPopup(popup)
@@ -248,9 +393,18 @@ function renderLayers(services: Result, inspections: Result) {
     const open = button(name, () => records(name, result, items))
     const total = document.createElement("b")
     total.textContent = `${count(items.length)}  ›`
-    open.append(total)
+    open.append(activityChart(monthlyEvidence(items, result.query.period), color), total)
     row.append(toggle, open)
     target.append(row)
+  }
+  el("visibility").hidden = !target.querySelector("input")
+  el("visibility").onclick = () => {
+    const show = !target.querySelector("input:checked")
+    for (const key of Object.keys(topics) as Topic[])
+      if (show) hidden.delete(key)
+      else hidden.add(key)
+    for (const input of target.querySelectorAll("input")) input.checked = show
+    update()
   }
   update()
 }
@@ -363,6 +517,7 @@ async function explore() {
   const { signal } = request
   const status = el("status")
   active = []
+  map.closePopup()
   question.disabled = true
   el("context").textContent = ""
   status.textContent = "Loading records…"
@@ -443,7 +598,10 @@ async function explore() {
   const recenter = () =>
     map.fitBounds(ring.getBounds(), { padding: [22, 22], maxZoom: 18, animate: false })
   el("center").hidden = false
-  el("center").onclick = recenter
+  el("center").onclick = () => {
+    map.closePopup()
+    recenter()
+  }
   recenter()
   const tooltip = document.createElement("span")
   tooltip.textContent = address
