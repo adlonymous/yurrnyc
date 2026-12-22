@@ -13,6 +13,7 @@ Use Node 24.11.1+ (24.x) and pnpm 10.34.10. No credentials or live NYC requests 
 ```sh
 pnpm install --frozen-lockfile
 pnpm check
+pnpm evaluate
 pnpm exec playwright install chromium
 pnpm test:e2e
 pnpm dev

@@ -1,4 +1,4 @@
-import { summarizeHousing, type HpdEvent } from "../src/hpd-events"
+import { summarizeHousing, type HpdEvent } from "../src/hpd-events.ts"
 import type { ServiceRequest } from "../src/service-requests"
 
 /** Uses only the evidence returned by the pinned investigation, including every page. */

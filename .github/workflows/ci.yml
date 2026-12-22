@@ -22,6 +22,12 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: pnpm check
+      - run: pnpm evaluate
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: investigation-evaluation
+          path: coverage/investigations.json
       - name: Verify spatial storage strategies against offline reference IDs
         run: pnpm bench:spatial
         env:

@@ -4,6 +4,11 @@ The harness should answer two questions independently: **Did we retrieve and int
 
 ## Test suites
 
+Run `pnpm evaluate` for the offline [Housing Connect benchmark](../catalog/evaluation/README.md).
+CI replays the same pinned Worker inputs and uploads `coverage/investigations.json`.
+Use the report to distinguish address misses, answer failures, missing citations and unsupported questions.
+Renter usefulness still needs observation with people actively looking for apartments.
+
 | Suite | Representative checks |
 | --- | --- |
 | Unit and contract | Parse agency schemas, preserve unknown statuses, validate query inputs, and distinguish missing coverage from zero results. |

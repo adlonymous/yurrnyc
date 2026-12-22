@@ -1,0 +1,1002 @@
+[
+  {
+    "lottery": "5039",
+    "borough": "Staten Island",
+    "kind": "Preservation",
+    "bin": "5112216",
+    "building": "812466",
+    "address": "201 HAMILTON AVENUE, Staten Island",
+    "rentMin": 1013.0,
+    "rentMax": 28147.0
+  },
+  {
+    "lottery": "5619",
+    "borough": "Staten Island",
+    "kind": "New Construction",
+    "bin": "5013701",
+    "building": "714243",
+    "address": "56 BEACH STREET, Staten Island",
+    "rentMin": 3025.0,
+    "rentMax": 4244.0
+  },
+  {
+    "lottery": "4997",
+    "borough": "Staten Island",
+    "kind": "New Construction",
+    "bin": "5108464",
+    "building": "812434",
+    "address": "101 DANIEL LOW TERRACE, Staten Island",
+    "rentMin": 881.03,
+    "rentMax": 4154.7
+  },
+  {
+    "lottery": "4972",
+    "borough": "Staten Island",
+    "kind": "New Construction",
+    "bin": "5166607",
+    "building": "997168",
+    "address": "80 SCARBORO AVENUE, Staten Island",
+    "rentMin": 1510.0,
+    "rentMax": 3200.0
+  },
+  {
+    "lottery": "7652",
+    "borough": "Bronx",
+    "kind": "Preservation",
+    "bin": "2005093",
+    "building": "49214",
+    "address": "664 BECK STREET, Bronx",
+    "rentMin": 1092.0,
+    "rentMax": 2779.0
+  },
+  {
+    "lottery": "7573",
+    "borough": "Bronx",
+    "kind": "Preservation",
+    "bin": "2001186",
+    "building": "113658",
+    "address": "3060 3 AVENUE, Bronx",
+    "rentMin": 2040.0,
+    "rentMax": 2583.0
+  },
+  {
+    "lottery": "7570",
+    "borough": "Bronx",
+    "kind": "Preservation",
+    "bin": "2009881",
+    "building": "50478",
+    "address": "1727 Boston Road, Bronx",
+    "rentMin": 2063.0,
+    "rentMax": 2616.0
+  },
+  {
+    "lottery": "7482",
+    "borough": "Bronx",
+    "kind": "Preservation",
+    "bin": "2130390",
+    "building": "988458",
+    "address": "720 TIFFANY STREET, Bronx",
+    "rentMin": 984.34,
+    "rentMax": 2006.63
+  },
+  {
+    "lottery": "7432",
+    "borough": "Bronx",
+    "kind": "Preservation",
+    "bin": "2101464",
+    "building": "65052",
+    "address": "50 E 168th St, Bronx",
+    "rentMin": 1417.0,
+    "rentMax": 2527.0
+  },
+  {
+    "lottery": "7399",
+    "borough": "Bronx",
+    "kind": "Preservation",
+    "bin": "2012402",
+    "building": "66439",
+    "address": "690 EAST  182 STREET, Bronx",
+    "rentMin": 778.15,
+    "rentMax": 3079.85
+  },
+  {
+    "lottery": "7148",
+    "borough": "Bronx",
+    "kind": "Preservation",
+    "bin": "2129760",
+    "building": "1016815",
+    "address": "2519 SEDGWICK AVENUE, Bronx",
+    "rentMin": 1949.0,
+    "rentMax": 2394.0
+  },
+  {
+    "lottery": "5664",
+    "borough": "Bronx",
+    "kind": "Preservation",
+    "bin": "2009629",
+    "building": "79777",
+    "address": "1409 FULTON AVENUE, Bronx",
+    "rentMin": 741.0,
+    "rentMax": 2692.0
+  },
+  {
+    "lottery": "7783",
+    "borough": "Bronx",
+    "kind": "New Construction",
+    "bin": "2055730",
+    "building": "52387",
+    "address": "3011 BRONXWOOD AVENUE, Bronx",
+    "rentMin": 1800.0,
+    "rentMax": 2502.0
+  },
+  {
+    "lottery": "7751",
+    "borough": "Bronx",
+    "kind": "New Construction",
+    "bin": "2018675",
+    "building": "120743",
+    "address": "3196 WEBSTER AVENUE, Bronx",
+    "rentMin": 2022.0,
+    "rentMax": 2117.0
+  },
+  {
+    "lottery": "7648",
+    "borough": "Bronx",
+    "kind": "New Construction",
+    "bin": "2000011",
+    "building": "62528",
+    "address": "496 EAST 134 STREET, Bronx",
+    "rentMin": 1812.0,
+    "rentMax": 2713.0
+  },
+  {
+    "lottery": "7632",
+    "borough": "Bronx",
+    "kind": "New Construction",
+    "bin": "2013091",
+    "building": "74491",
+    "address": "1968 MARMION AVENUE, Bronx",
+    "rentMin": 1369.0,
+    "rentMax": 2008.0
+  },
+  {
+    "lottery": "7630",
+    "borough": "Bronx",
+    "kind": "New Construction",
+    "bin": "2057530",
+    "building": "123348",
+    "address": "3743 WHITE PLAINS ROAD, Bronx",
+    "rentMin": 1812.0,
+    "rentMax": 2713.0
+  },
+  {
+    "lottery": "7619",
+    "borough": "Bronx",
+    "kind": "New Construction",
+    "bin": "2130751",
+    "building": "1021796",
+    "address": "2840 WEBB AVENUE, Bronx",
+    "rentMin": 2954.0,
+    "rentMax": 3187.0
+  },
+  {
+    "lottery": "7576",
+    "borough": "Bronx",
+    "kind": "New Construction",
+    "bin": "2005359",
+    "building": "88276",
+    "address": "941 INTERVALE AVENUE, Bronx",
+    "rentMin": 1782.0,
+    "rentMax": 2701.0
+  },
+  {
+    "lottery": "7574",
+    "borough": "Bronx",
+    "kind": "New Construction",
+    "bin": "2011695",
+    "building": "1020292",
+    "address": "2351 Lorillard Pl, Bronx",
+    "rentMin": 1368.0,
+    "rentMax": 2762.0
+  },
+  {
+    "lottery": "7565",
+    "borough": "Bronx",
+    "kind": "New Construction",
+    "bin": "2129016",
+    "building": "976690",
+    "address": "2406 HOFFMAN STREET, Bronx",
+    "rentMin": 2100.0,
+    "rentMax": 2100.0
+  },
+  {
+    "lottery": "7544",
+    "borough": "Bronx",
+    "kind": "New Construction",
+    "bin": "2008783",
+    "building": "99183",
+    "address": "1407 NELSON AVENUE, Bronx",
+    "rentMin": 2046.0,
+    "rentMax": 2549.0
+  },
+  {
+    "lottery": "7386",
+    "borough": "Bronx",
+    "kind": "New Construction",
+    "bin": "2057803",
+    "building": "85980",
+    "address": "3602 HOLLAND AVENUE, Bronx",
+    "rentMin": 2684.0,
+    "rentMax": 2778.0
+  },
+  {
+    "lottery": "7383",
+    "borough": "Bronx",
+    "kind": "New Construction",
+    "bin": "2129692",
+    "building": "1018532",
+    "address": "1081 ANDERSON AVENUE, Bronx",
+    "rentMin": 2092.0,
+    "rentMax": 2419.0
+  },
+  {
+    "lottery": "7300",
+    "borough": "Bronx",
+    "kind": "New Construction",
+    "bin": "2006204",
+    "building": "53581",
+    "address": "1120 BRYANT AVENUE, Bronx",
+    "rentMin": 949.0,
+    "rentMax": 2312.0
+  },
+  {
+    "lottery": "7288",
+    "borough": "Bronx",
+    "kind": "New Construction",
+    "bin": "2127517",
+    "building": "86474",
+    "address": "874 HOME STREET, Bronx",
+    "rentMin": 2027.0,
+    "rentMax": 2588.0
+  },
+  {
+    "lottery": "7243",
+    "borough": "Bronx",
+    "kind": "New Construction",
+    "bin": "2017158",
+    "building": "67067",
+    "address": "220 EAST 197 STREET, Bronx",
+    "rentMin": 1604.0,
+    "rentMax": 2189.0
+  },
+  {
+    "lottery": "7217",
+    "borough": "Bronx",
+    "kind": "New Construction",
+    "bin": "2002660",
+    "building": "82034",
+    "address": "1113 GRANT AVENUE, Bronx",
+    "rentMin": 1391.0,
+    "rentMax": 1777.0
+  },
+  {
+    "lottery": "7615",
+    "borough": "Brooklyn",
+    "kind": "Preservation",
+    "bin": "3083216",
+    "building": "1021927",
+    "address": "2759 FULTON STREET, Brooklyn",
+    "rentMin": 2092.0,
+    "rentMax": 2419.0
+  },
+  {
+    "lottery": "7562",
+    "borough": "Brooklyn",
+    "kind": "Preservation",
+    "bin": "3017170",
+    "building": "145046",
+    "address": "275 20 STREET, Brooklyn",
+    "rentMin": 940.0,
+    "rentMax": 2590.0
+  },
+  {
+    "lottery": "7424",
+    "borough": "Brooklyn",
+    "kind": "Preservation",
+    "bin": "3427446",
+    "building": "1016816",
+    "address": "827 STERLING PLACE, Brooklyn",
+    "rentMin": 2684.0,
+    "rentMax": 2960.0
+  },
+  {
+    "lottery": "7094",
+    "borough": "Brooklyn",
+    "kind": "Preservation",
+    "bin": "3426373",
+    "building": "1002406",
+    "address": "196 WILLOUGHBY STREET, Brooklyn",
+    "rentMin": 2523.0,
+    "rentMax": 3235.0
+  },
+  {
+    "lottery": "7088",
+    "borough": "Brooklyn",
+    "kind": "Preservation",
+    "bin": "3058411",
+    "building": "396614",
+    "address": "240 Willoughby Street, Brooklyn",
+    "rentMin": 2990.0,
+    "rentMax": 4376.0
+  },
+  {
+    "lottery": "6834",
+    "borough": "Brooklyn",
+    "kind": "Preservation",
+    "bin": "3428952",
+    "building": "1006279",
+    "address": "254 EUCLID AVENUE, Brooklyn",
+    "rentMin": 454.0,
+    "rentMax": 2949.0
+  },
+  {
+    "lottery": "5031",
+    "borough": "Brooklyn",
+    "kind": "Preservation",
+    "bin": "3428616",
+    "building": "991993",
+    "address": "589 CHRISTOPHER AVENUE, Brooklyn",
+    "rentMin": 454.0,
+    "rentMax": 2949.0
+  },
+  {
+    "lottery": "4654",
+    "borough": "Brooklyn",
+    "kind": "Preservation",
+    "bin": "3426788",
+    "building": "991880",
+    "address": "435 Vandalia Avenue, Brooklyn",
+    "rentMin": 465.0,
+    "rentMax": 3332.0
+  },
+  {
+    "lottery": "7696",
+    "borough": "Brooklyn",
+    "kind": "New Construction",
+    "bin": "3062112",
+    "building": "345449",
+    "address": "228 NORTH 7 STREET, Brooklyn",
+    "rentMin": 3423.0,
+    "rentMax": 4376.0
+  },
+  {
+    "lottery": "7690",
+    "borough": "Brooklyn",
+    "kind": "New Construction",
+    "bin": "3229074",
+    "building": "285082",
+    "address": "904 EAST 98 STREET, Brooklyn",
+    "rentMin": 940.0,
+    "rentMax": 2441.0
+  },
+  {
+    "lottery": "7675",
+    "borough": "Brooklyn",
+    "kind": "New Construction",
+    "bin": "3056600",
+    "building": "298498",
+    "address": "899 FULTON STREET, Brooklyn",
+    "rentMin": 1656.0,
+    "rentMax": 1894.0
+  },
+  {
+    "lottery": "7635",
+    "borough": "Brooklyn",
+    "kind": "New Construction",
+    "bin": "3150870",
+    "building": "129615",
+    "address": "7910 4 AVENUE, Brooklyn",
+    "rentMin": 2650.0,
+    "rentMax": 2650.0
+  },
+  {
+    "lottery": "7618",
+    "borough": "Brooklyn",
+    "kind": "New Construction",
+    "bin": "3116669",
+    "building": "363964",
+    "address": "729 ROGERS AVENUE, Brooklyn",
+    "rentMin": 2022.0,
+    "rentMax": 2022.0
+  },
+  {
+    "lottery": "7606",
+    "borough": "Brooklyn",
+    "kind": "New Construction",
+    "bin": "3038381",
+    "building": "340059",
+    "address": "920 MONTGOMERY STREET, Brooklyn",
+    "rentMin": 3200.0,
+    "rentMax": 3200.0
+  },
+  {
+    "lottery": "7582",
+    "borough": "Brooklyn",
+    "kind": "New Construction",
+    "bin": "3062551",
+    "building": "183004",
+    "address": "80 AINSLIE STREET, Brooklyn",
+    "rentMin": 2320.0,
+    "rentMax": 2795.0
+  },
+  {
+    "lottery": "7559",
+    "borough": "Brooklyn",
+    "kind": "New Construction",
+    "bin": "3028340",
+    "building": "292728",
+    "address": "283 FLATBUSH AVENUE, Brooklyn",
+    "rentMin": 2063.0,
+    "rentMax": 2616.0
+  },
+  {
+    "lottery": "7551",
+    "borough": "Brooklyn",
+    "kind": "New Construction",
+    "bin": "3414001",
+    "building": "1021321",
+    "address": "477 CENTRAL AVENUE, Brooklyn",
+    "rentMin": 2199.0,
+    "rentMax": 2616.0
+  },
+  {
+    "lottery": "7521",
+    "borough": "Brooklyn",
+    "kind": "New Construction",
+    "bin": "3428757",
+    "building": "1020696",
+    "address": "673 EAST 32 STREET, Brooklyn",
+    "rentMin": 2940.0,
+    "rentMax": 2940.0
+  },
+  {
+    "lottery": "7520",
+    "borough": "Brooklyn",
+    "kind": "New Construction",
+    "bin": "3379696",
+    "building": "372586",
+    "address": "100 SOUTH 9 STREET, Brooklyn",
+    "rentMin": 3900.0,
+    "rentMax": 3900.0
+  },
+  {
+    "lottery": "7517",
+    "borough": "Brooklyn",
+    "kind": "New Construction",
+    "bin": "3339353",
+    "building": "807583",
+    "address": "2683 ATLANTIC AVENUE, Brooklyn",
+    "rentMin": 1238.0,
+    "rentMax": 4518.0
+  },
+  {
+    "lottery": "7466",
+    "borough": "Brooklyn",
+    "kind": "New Construction",
+    "bin": "3430013",
+    "building": "1019578",
+    "address": "1730 BEDFORD AVENUE, Brooklyn",
+    "rentMin": 2515.0,
+    "rentMax": 2800.0
+  },
+  {
+    "lottery": "7443",
+    "borough": "Brooklyn",
+    "kind": "New Construction",
+    "bin": "3326671",
+    "building": "381044",
+    "address": "400 THATFORD AVENUE, Brooklyn",
+    "rentMin": 940.0,
+    "rentMax": 2613.0
+  },
+  {
+    "lottery": "7401",
+    "borough": "Brooklyn",
+    "kind": "New Construction",
+    "bin": "3339457",
+    "building": "920169",
+    "address": "107 SOUTH 6 STREET, Brooklyn",
+    "rentMin": 922.0,
+    "rentMax": 2706.0
+  },
+  {
+    "lottery": "7274",
+    "borough": "Brooklyn",
+    "kind": "New Construction",
+    "bin": "3332427",
+    "building": "1011443",
+    "address": "991 ST JOHNS PLACE, Brooklyn",
+    "rentMin": 3930.0,
+    "rentMax": 4530.0
+  },
+  {
+    "lottery": "7682",
+    "borough": "Manhattan",
+    "kind": "Preservation",
+    "bin": "1039972",
+    "building": "2",
+    "address": "340 EAST 56 STREET, Manhattan",
+    "rentMin": 1056.0,
+    "rentMax": 3064.0
+  },
+  {
+    "lottery": "7613",
+    "borough": "Manhattan",
+    "kind": "Preservation",
+    "bin": "1091812",
+    "building": "1018969",
+    "address": "125 CHRYSTIE STREET, Manhattan",
+    "rentMin": 1517.0,
+    "rentMax": 3159.0
+  },
+  {
+    "lottery": "7563",
+    "borough": "Manhattan",
+    "kind": "Preservation",
+    "bin": "1089374",
+    "building": "989270",
+    "address": "635 WEST   59 STREET, Manhattan",
+    "rentMin": 782.0,
+    "rentMax": 1803.0
+  },
+  {
+    "lottery": "7540",
+    "borough": "Manhattan",
+    "kind": "Preservation",
+    "bin": "1089741",
+    "building": "974109",
+    "address": "675 WEST   59 STREET, Manhattan",
+    "rentMin": 1113.0,
+    "rentMax": 1774.0
+  },
+  {
+    "lottery": "7522",
+    "borough": "Manhattan",
+    "kind": "Preservation",
+    "bin": "1085963",
+    "building": "866098",
+    "address": "223 EAST  117 STREET, Manhattan",
+    "rentMin": 1323.0,
+    "rentMax": 1671.0
+  },
+  {
+    "lottery": "5527",
+    "borough": "Manhattan",
+    "kind": "Preservation",
+    "bin": "1090966",
+    "building": "999853",
+    "address": "158 EAST  126 STREET, Manhattan",
+    "rentMin": 1056.25,
+    "rentMax": 2849.0
+  },
+  {
+    "lottery": "5050",
+    "borough": "Manhattan",
+    "kind": "Preservation",
+    "bin": "1081105",
+    "building": "805053",
+    "address": "2156 MADISON AVENUE, Manhattan",
+    "rentMin": 852.8,
+    "rentMax": 2048.0
+  },
+  {
+    "lottery": "3620",
+    "borough": "Manhattan",
+    "kind": "Preservation",
+    "bin": "1082614",
+    "building": "805054",
+    "address": "2171 Madison Ave, Manhattan",
+    "rentMin": 2050.0,
+    "rentMax": 2450.0
+  },
+  {
+    "lottery": "7762",
+    "borough": "Manhattan",
+    "kind": "New Construction",
+    "bin": "1000880",
+    "building": "1021774",
+    "address": "110 MAIDEN LANE, Manhattan",
+    "rentMin": 1020.0,
+    "rentMax": 2613.0
+  },
+  {
+    "lottery": "7569",
+    "borough": "Manhattan",
+    "kind": "New Construction",
+    "bin": "1051738",
+    "building": "1886",
+    "address": "1768 3 AVENUE, Manhattan",
+    "rentMin": 1328.0,
+    "rentMax": 1660.0
+  },
+  {
+    "lottery": "7537",
+    "borough": "Manhattan",
+    "kind": "New Construction",
+    "bin": "1012833",
+    "building": "4652",
+    "address": "400 WEST 31 STREET, Manhattan",
+    "rentMin": 1041.0,
+    "rentMax": 1545.0
+  },
+  {
+    "lottery": "7369",
+    "borough": "Manhattan",
+    "kind": "New Construction",
+    "bin": "1090922",
+    "building": "1001045",
+    "address": "5055 BROADWAY, Manhattan",
+    "rentMin": 1040.0,
+    "rentMax": 2998.0
+  },
+  {
+    "lottery": "7314",
+    "borough": "Manhattan",
+    "kind": "New Construction",
+    "bin": "1022547",
+    "building": "631",
+    "address": "650 1 AVENUE, Manhattan",
+    "rentMin": 940.0,
+    "rentMax": 3290.0
+  },
+  {
+    "lottery": "7284",
+    "borough": "Manhattan",
+    "kind": "New Construction",
+    "bin": "1020430",
+    "building": "12242",
+    "address": "313 EAST 17 STREET, Manhattan",
+    "rentMin": 963.0,
+    "rentMax": 3323.0
+  },
+  {
+    "lottery": "7276",
+    "borough": "Manhattan",
+    "kind": "New Construction",
+    "bin": "1088905",
+    "building": "967058",
+    "address": "2183 3 AVENUE, Manhattan",
+    "rentMin": 1514.0,
+    "rentMax": 1921.0
+  },
+  {
+    "lottery": "7080",
+    "borough": "Manhattan",
+    "kind": "New Construction",
+    "bin": "1000821",
+    "building": "7525",
+    "address": "55 BROAD STREET, Manhattan",
+    "rentMin": 912.0,
+    "rentMax": 3522.0
+  },
+  {
+    "lottery": "6983",
+    "borough": "Manhattan",
+    "kind": "New Construction",
+    "bin": "1059380",
+    "building": "4042",
+    "address": "2369 Frederick Douglass Boulevard, Manhattan",
+    "rentMin": 2550.0,
+    "rentMax": 2550.0
+  },
+  {
+    "lottery": "6801",
+    "borough": "Manhattan",
+    "kind": "New Construction",
+    "bin": "1000007",
+    "building": "7514",
+    "address": "25 WATER STREET, Manhattan",
+    "rentMin": 932.0,
+    "rentMax": 3286.0
+  },
+  {
+    "lottery": "5677",
+    "borough": "Manhattan",
+    "kind": "New Construction",
+    "bin": "1086106",
+    "building": "826392",
+    "address": "360 WEST 43 STREET, Manhattan",
+    "rentMin": 2500.0,
+    "rentMax": 3800.0
+  },
+  {
+    "lottery": "5421",
+    "borough": "Manhattan",
+    "kind": "New Construction",
+    "bin": "1090143",
+    "building": "927213",
+    "address": "525 WEST 52 STREET, Manhattan",
+    "rentMin": 919.42,
+    "rentMax": 1292.92
+  },
+  {
+    "lottery": "5420",
+    "borough": "Manhattan",
+    "kind": "New Construction",
+    "bin": "1064136",
+    "building": "8310",
+    "address": "4586 BROADWAY, Manhattan",
+    "rentMin": 2695.0,
+    "rentMax": 2895.0
+  },
+  {
+    "lottery": "5417",
+    "borough": "Manhattan",
+    "kind": "New Construction",
+    "bin": "1089165",
+    "building": "998732",
+    "address": "563 WEST 170 STREET, Manhattan",
+    "rentMin": 3059.0,
+    "rentMax": 3599.0
+  },
+  {
+    "lottery": "5365",
+    "borough": "Manhattan",
+    "kind": "New Construction",
+    "bin": "1091807",
+    "building": "1006861",
+    "address": "250 E 83rd St, Manhattan",
+    "rentMin": 914.0,
+    "rentMax": 4020.0
+  },
+  {
+    "lottery": "5339",
+    "borough": "Manhattan",
+    "kind": "New Construction",
+    "bin": "1091659",
+    "building": "1002898",
+    "address": "4778 Broadway, Manhattan",
+    "rentMin": 784.0,
+    "rentMax": 3939.0
+  },
+  {
+    "lottery": "7695",
+    "borough": "Queens",
+    "kind": "Preservation",
+    "bin": "4002539",
+    "building": "430638",
+    "address": "45-14 42 STREET, Queens",
+    "rentMin": 1374.0,
+    "rentMax": 1464.0
+  },
+  {
+    "lottery": "7638",
+    "borough": "Queens",
+    "kind": "Preservation",
+    "bin": "4458768",
+    "building": "815233",
+    "address": "22-37 DIX AVENUE, Queens",
+    "rentMin": 1077.0,
+    "rentMax": 2312.0
+  },
+  {
+    "lottery": "7526",
+    "borough": "Queens",
+    "kind": "Preservation",
+    "bin": "4042689",
+    "building": "684519",
+    "address": "105-18 NORTHERN BOULEVARD, Queens",
+    "rentMin": 1850.0,
+    "rentMax": 2700.0
+  },
+  {
+    "lottery": "7418",
+    "borough": "Queens",
+    "kind": "Preservation",
+    "bin": "4624033",
+    "building": "1016636",
+    "address": "23-10 42 ROAD, Queens",
+    "rentMin": 2890.0,
+    "rentMax": 3655.0
+  },
+  {
+    "lottery": "7412",
+    "borough": "Queens",
+    "kind": "Preservation",
+    "bin": "4624843",
+    "building": "1017692",
+    "address": "41-34 27 STREET, Queens",
+    "rentMin": 3299.0,
+    "rentMax": 4316.0
+  },
+  {
+    "lottery": "7292",
+    "borough": "Queens",
+    "kind": "Preservation",
+    "bin": "4623899",
+    "building": "1017082",
+    "address": "214-33 41 AVENUE, Queens",
+    "rentMin": 2800.0,
+    "rentMax": 2800.0
+  },
+  {
+    "lottery": "5603",
+    "borough": "Queens",
+    "kind": "Preservation",
+    "bin": "4618758",
+    "building": "990386",
+    "address": "37-46 72 STREET, Queens",
+    "rentMin": 1152.0,
+    "rentMax": 3881.0
+  },
+  {
+    "lottery": "7714",
+    "borough": "Queens",
+    "kind": "New Construction",
+    "bin": "4623835",
+    "building": "1021864",
+    "address": "36-45 31 STREET, Queens",
+    "rentMin": 3059.0,
+    "rentMax": 3059.0
+  },
+  {
+    "lottery": "7321",
+    "borough": "Queens",
+    "kind": "New Construction",
+    "bin": "4625412",
+    "building": "1018049",
+    "address": "96-11 37 AVENUE, Queens",
+    "rentMin": 2100.0,
+    "rentMax": 2488.0
+  },
+  {
+    "lottery": "7316",
+    "borough": "Queens",
+    "kind": "New Construction",
+    "bin": "4624081",
+    "building": "1012011",
+    "address": "30-43 31 STREET, Queens",
+    "rentMin": 2600.0,
+    "rentMax": 3600.0
+  },
+  {
+    "lottery": "7261",
+    "borough": "Queens",
+    "kind": "New Construction",
+    "bin": "4065247",
+    "building": "450769",
+    "address": "86-15 60 ROAD, Queens",
+    "rentMin": 2550.0,
+    "rentMax": 2600.0
+  },
+  {
+    "lottery": "7141",
+    "borough": "Queens",
+    "kind": "New Construction",
+    "bin": "4045371",
+    "building": "989647",
+    "address": "88-34 54 AVENUE, Queens",
+    "rentMin": 2200.0,
+    "rentMax": 2200.0
+  },
+  {
+    "lottery": "7097",
+    "borough": "Queens",
+    "kind": "New Construction",
+    "bin": "4542820",
+    "building": "998642",
+    "address": "44-14 DOUGLASTON PARKWAY, Queens",
+    "rentMin": 1478.0,
+    "rentMax": 3040.0
+  },
+  {
+    "lottery": "5686",
+    "borough": "Queens",
+    "kind": "New Construction",
+    "bin": "4010414",
+    "building": "697518",
+    "address": "32-24 STEINWAY STREET, Queens",
+    "rentMin": 2698.0,
+    "rentMax": 2698.0
+  },
+  {
+    "lottery": "5520",
+    "borough": "Queens",
+    "kind": "New Construction",
+    "bin": "4004595",
+    "building": "1017157",
+    "address": "38-03 31st Street, Queens",
+    "rentMin": 2700.0,
+    "rentMax": 2700.0
+  },
+  {
+    "lottery": "5442",
+    "borough": "Queens",
+    "kind": "New Construction",
+    "bin": "4003826",
+    "building": "702500",
+    "address": "34-34 9 STREET, Queens",
+    "rentMin": 2900.0,
+    "rentMax": 2900.0
+  },
+  {
+    "lottery": "5273",
+    "borough": "Queens",
+    "kind": "New Construction",
+    "bin": "4617267",
+    "building": "1003810",
+    "address": "30-67 31 STREET, Queens",
+    "rentMin": 2300.0,
+    "rentMax": 2800.0
+  },
+  {
+    "lottery": "5130",
+    "borough": "Queens",
+    "kind": "New Construction",
+    "bin": "4540366",
+    "building": "1001836",
+    "address": "34-46 VERNON BOULEVARD, Queens",
+    "rentMin": 1190.0,
+    "rentMax": 3235.0
+  },
+  {
+    "lottery": "5105",
+    "borough": "Queens",
+    "kind": "New Construction",
+    "bin": "4602514",
+    "building": "1011881",
+    "address": "18-15 Linden St, Queens",
+    "rentMin": 2830.0,
+    "rentMax": 3195.0
+  },
+  {
+    "lottery": "5049",
+    "borough": "Queens",
+    "kind": "New Construction",
+    "bin": "4623723",
+    "building": "992933",
+    "address": "163-05 ARCHER AVENUE, Queens",
+    "rentMin": 1596.0,
+    "rentMax": 3753.0
+  },
+  {
+    "lottery": "4926",
+    "borough": "Queens",
+    "kind": "New Construction",
+    "bin": "4620913",
+    "building": "1015330",
+    "address": "103-41 120 STREET, Queens",
+    "rentMin": 3097.0,
+    "rentMax": 3097.0
+  },
+  {
+    "lottery": "4844",
+    "borough": "Queens",
+    "kind": "New Construction",
+    "bin": "4007487",
+    "building": "1016646",
+    "address": "31-18 30 STREET, Queens",
+    "rentMin": 2995.0,
+    "rentMax": 3595.0
+  },
+  {
+    "lottery": "4762",
+    "borough": "Queens",
+    "kind": "New Construction",
+    "bin": "4623858",
+    "building": "1015211",
+    "address": "5-22 49th Ave, Queens",
+    "rentMin": 3253.0,
+    "rentMax": 3835.0
+  },
+  {
+    "lottery": "4736",
+    "borough": "Queens",
+    "kind": "New Construction",
+    "bin": "4119922",
+    "building": "1003696",
+    "address": "36-26 172nd Street, Queens",
+    "rentMin": 3250.0,
+    "rentMax": 3250.0
+  }
+]

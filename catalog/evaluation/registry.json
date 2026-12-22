@@ -1,0 +1,16 @@
+{
+  "building_identity": ["partial", "Exact street addresses with borough; ambiguous entrances require selection."],
+  "housing_conditions": ["available", "HPD reports and violation statuses at building level."],
+  "management": ["partial", "Recorded ownership and registration, without portfolio attribution."],
+  "property_transactions": ["unsupported", "No deed history in investigations."],
+  "rent_regulation": ["unsupported", "No unit-specific legal rent evidence."],
+  "rodent_inspections": ["available", "Visit outcomes within a radius."],
+  "service_requests": ["available", "Four selected 311 topics within a radius."],
+  "reported_incidents": ["partial", "Incident locations with limited date coverage."],
+  "construction": ["partial", "Permits and approximate street work locations."],
+  "parking": ["partial", "Signs and illegal parking requests."],
+  "recreation": ["partial", "Representative locations and listed facilities."],
+  "transport": ["partial", "Subway entrance points and straight-line distances."],
+  "amenities": ["partial", "Selected OpenStreetMap categories."],
+  "flood_vulnerability": ["unsupported", "No flood exposure assessment."]
+}
