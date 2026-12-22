@@ -1,0 +1,181 @@
+[
+  {
+    "bin": "2092801",
+    "radius": 100,
+    "count": 71,
+    "topics": {
+      "street_conditions": 6,
+      "sanitation": 3,
+      "noise": 54,
+      "illegal_parking": 8
+    },
+    "sha256": "588432dfe2d0cc1fc8ffd8b660ae879ca8dacc171c4a84bb9f2019d5d86b9476"
+  },
+  {
+    "bin": "2092801",
+    "radius": 250,
+    "count": 395,
+    "topics": {
+      "illegal_parking": 154,
+      "street_conditions": 34,
+      "noise": 176,
+      "sanitation": 31
+    },
+    "sha256": "fcff90ae5b5b2bc7f3e9287bcdbe7a4c69240c697aeda75f058e4c6d19375d81"
+  },
+  {
+    "bin": "2092801",
+    "radius": 500,
+    "count": 2143,
+    "topics": {
+      "illegal_parking": 944,
+      "noise": 974,
+      "street_conditions": 82,
+      "sanitation": 143
+    },
+    "sha256": "d87f8aa936f0205d466e8d936ee2e785fd71c1a1a1d9296bb3e2bc181f2af4d2"
+  },
+  {
+    "bin": "3324189",
+    "radius": 100,
+    "count": 78,
+    "topics": {
+      "illegal_parking": 27,
+      "noise": 28,
+      "sanitation": 22,
+      "street_conditions": 1
+    },
+    "sha256": "e5e8612b1a987978d4f786536a23f3825d24331886bd7670d53900f6bbfba4f4"
+  },
+  {
+    "bin": "3324189",
+    "radius": 250,
+    "count": 348,
+    "topics": {
+      "noise": 159,
+      "sanitation": 79,
+      "illegal_parking": 91,
+      "street_conditions": 19
+    },
+    "sha256": "52fef3a7d3cf99de5022fd8c3f49c467f9a2f05f6cd71e24521728353a938938"
+  },
+  {
+    "bin": "3324189",
+    "radius": 500,
+    "count": 1493,
+    "topics": {
+      "noise": 820,
+      "illegal_parking": 295,
+      "sanitation": 282,
+      "street_conditions": 96
+    },
+    "sha256": "bc75e31d41b733a8d0a99469dccd2b0bbd7d52f39e9e31f0900ac7d8e9f6762d"
+  },
+  {
+    "bin": "1084093",
+    "radius": 100,
+    "count": 56,
+    "topics": {
+      "noise": 43,
+      "illegal_parking": 11,
+      "street_conditions": 1,
+      "sanitation": 1
+    },
+    "sha256": "22795a2516e927bc0b2131a63524f58ce1db6a2c13512afad98e5251152b809a"
+  },
+  {
+    "bin": "1084093",
+    "radius": 250,
+    "count": 610,
+    "topics": {
+      "noise": 430,
+      "street_conditions": 22,
+      "illegal_parking": 133,
+      "sanitation": 25
+    },
+    "sha256": "0dd08f4b3a9afc57e4a50b8e737a0d340a8b2e4af8338bf31fd041f893e10e37"
+  },
+  {
+    "bin": "1084093",
+    "radius": 500,
+    "count": 3369,
+    "topics": {
+      "noise": 1808,
+      "illegal_parking": 1110,
+      "street_conditions": 205,
+      "sanitation": 246
+    },
+    "sha256": "1449695a312e6202497fdb23aa50d75506f4a317e26db12214a55f17192b2730"
+  },
+  {
+    "bin": "4440734",
+    "radius": 100,
+    "count": 165,
+    "topics": {
+      "noise": 134,
+      "illegal_parking": 23,
+      "street_conditions": 5,
+      "sanitation": 3
+    },
+    "sha256": "020a5e540448ac141733ae3117d645c11298fc23f0f8d6ef87f614a53c30bdcd"
+  },
+  {
+    "bin": "4440734",
+    "radius": 250,
+    "count": 3228,
+    "topics": {
+      "noise": 3041,
+      "sanitation": 38,
+      "illegal_parking": 134,
+      "street_conditions": 15
+    },
+    "sha256": "cf3b0c7c4d339dba8cd9f1151ec032ade24d47af0ad0e3787f6b56b0ccff0d5d"
+  },
+  {
+    "bin": "4440734",
+    "radius": 500,
+    "count": 4562,
+    "topics": {
+      "noise": 3809,
+      "sanitation": 267,
+      "illegal_parking": 400,
+      "street_conditions": 86
+    },
+    "sha256": "6fcebd15b2ffd00c158790c12f3a0bf24a21763c4d01945fa52b3a4cccdcfa8b"
+  },
+  {
+    "bin": "5109510",
+    "radius": 100,
+    "count": 42,
+    "topics": {
+      "noise": 19,
+      "illegal_parking": 19,
+      "sanitation": 4
+    },
+    "sha256": "d29cd1c0089fe4e4c78ff43bca40fdfd91d0b3f3338ccfee9438ff99070afb37"
+  },
+  {
+    "bin": "5109510",
+    "radius": 250,
+    "count": 456,
+    "topics": {
+      "noise": 394,
+      "street_conditions": 7,
+      "sanitation": 18,
+      "illegal_parking": 37
+    },
+    "sha256": "e44b4c1f9345cbe311d74459b507ab36de0a888d0897a8463136c9f90cd52208"
+  },
+  {
+    "bin": "5109510",
+    "radius": 500,
+    "count": 804,
+    "topics": {
+      "illegal_parking": 186,
+      "noise": 473,
+      "sanitation": 106,
+      "street_conditions": 39
+    },
+    "sha256": "357c2fa362f71cf2c88441ffcf107591709a2859ef24d9e3550c746021291955"
+  }
+]
