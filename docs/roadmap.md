@@ -25,7 +25,7 @@ For each source, capture:
 
 ### 0.3 — Benchmark Cloudflare feasibility
 
-**In progress:** [Hosted D1 and R2 results](research/cloudflare-spatial-results.md) cover the [five-borough spatial reference](research/spatial-benchmark.md). Next, test partition discovery, summary versus paginated responses, and realistic concurrent load. Include the [tied timestamp pagination case](research/sync-and-rights.md#fixed-window-pagination-test) in ingestion tests.
+**In progress:** [Hosted D1 and R2 results](research/cloudflare-spatial-results.md) and the [citywide D1 follow-up](research/citywide-serving.md) cover the [five-borough spatial reference](research/spatial-benchmark.md). Next, test sustained mixed load and versioned updates. Include the [tied timestamp pagination case](research/sync-and-rights.md#fixed-window-pagination-test) in ingestion tests.
 
 Use representative dense and sparse locations, multi-building lots, and events near radius boundaries. Test 100, 250, and 500 meters over up to five years of available history. Compare matching IDs with an independent exhaustive calculation.
 
