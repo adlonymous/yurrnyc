@@ -2,6 +2,8 @@ import type { D1Database } from "@cloudflare/workers-types"
 import { Effect, Schema } from "effect"
 import { GeographicPoint, distanceMeters } from "@yurrnyc/geospatial"
 import { AddressOrigin, resolveAddress } from "./resolve-address"
+import { HousingRequest, investigateHousing } from "./housing-history"
+import { investigationPage } from "./investigation-page"
 import {
   inInspectionBounds,
   inspectionSearchCells,
@@ -22,7 +24,7 @@ const InvestigationRequest = Schema.Struct({
 })
 const invalid = () => Response.json({ error: "Invalid investigation request" }, { status: 400 })
 const unavailable = () =>
-  Response.json({ error: "Inspection snapshot unavailable" }, { status: 503 })
+  Response.json({ error: "Investigation snapshot unavailable" }, { status: 503 })
 type Manifest = { snapshotId: string; fromInclusive: string; toExclusive: string }
 
 async function investigate(db: D1Database, input: typeof InvestigationRequest.Type) {
@@ -73,21 +75,9 @@ async function investigate(db: D1Database, input: typeof InvestigationRequest.Ty
     period: { fromInclusive: period.fromInclusive, toExclusive: period.toExclusive },
     snapshotId: snapshot.snapshotId,
   }
-  const semanticVersion = 1
-  const hash = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(JSON.stringify({ query, semanticVersion })),
-  )
-  const queryId = Array.from(new Uint8Array(hash), (n) => n.toString(16).padStart(2, "0")).join("")
-  const offset = cursor === undefined ? 0 : Number(cursor.split(":")[1])
-  if (
-    cursor !== undefined &&
-    (!Number.isSafeInteger(offset) ||
-      offset <= 0 ||
-      offset % 250 ||
-      cursor !== `${queryId}:${offset}`)
-  )
-    return invalid()
+  const page = await investigationPage(query, cursor)
+  if (!page) return invalid()
+  const { queryId, semanticVersion, offset } = page
   const { dy, dx, keys } = inspectionSearchCells(latitude, longitude, radiusMeters)
   const cells = await db
     .prepare(
@@ -154,11 +144,16 @@ export function handleInvestigation(request: Request, db: D1Database) {
         new TextDecoder("utf-8", { fatal: true }).decode(buffer.subarray(0, size)),
       ) as unknown
     })
-    const input = yield* Schema.decodeUnknownEffect(InvestigationRequest, {
-      onExcessProperty: "error",
-    })(raw)
-    return yield* Effect.tryPromise(() => investigate(db, input)).pipe(
-      Effect.catch(() => Effect.succeed(unavailable())),
-    )
+    const input = yield* Schema.decodeUnknownEffect(
+      Schema.Union([InvestigationRequest, HousingRequest]),
+      {
+        onExcessProperty: "error",
+      },
+    )(raw)
+    return yield* Effect.tryPromise(() =>
+      input.capability === "housing_conditions"
+        ? investigateHousing(db, input)
+        : investigate(db, input),
+    ).pipe(Effect.catch(() => Effect.succeed(unavailable())))
   }).pipe(Effect.catch(() => Effect.succeed(invalid())))
 }
