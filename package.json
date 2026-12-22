@@ -17,6 +17,8 @@
     "bench:spatial": "node scripts/benchmarks/run-spatial.ts",
     "replay:inspections": "pnpm build && node scripts/replay-inspections.ts",
     "download:addresses": "node scripts/download-addresses.ts",
+    "download:hpd": "node scripts/download-hpd.ts",
+    "replay:hpd": "pnpm build && node scripts/replay-hpd.ts",
     "replay:addresses": "pnpm build && node scripts/replay-addresses.ts",
     "plan": "alchemy plan",
     "deploy": "alchemy deploy",

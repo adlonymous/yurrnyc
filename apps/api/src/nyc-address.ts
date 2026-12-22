@@ -47,6 +47,7 @@ export function addressLookupKey(borough: string, number: string, street: string
 }
 
 const streetAliases = new Map([
+  ["2:GRAND CONCOURSE", "GRAND CONC"],
   ["1:FDR DR", "FRANKLIN D ROOSEVELT DR"],
   ["3:EAST NEW YORK AVE", "E NEW YORK AVE"],
   ["5:MCCLEAN AVE", "MC CLEAN AVE"],
