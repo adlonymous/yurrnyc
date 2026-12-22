@@ -2,6 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises"
 import { gzipSync } from "node:zlib"
 import { join } from "node:path"
 import { createHash } from "node:crypto"
+import { buildStreetOverview } from "./street-overview.ts"
 
 type Coord = [number, number]
 type Area = { coordinates: Coord[][][] }
@@ -81,6 +82,7 @@ async function flush(layer: string) {
   blocks.clear()
 }
 await flush("streets")
+await buildStreetOverview(root)
 if (!process.argv.includes("--streets-only")) {
   for (const borough of [2, 1, 3, 4, 5]) {
     const data = await load<{ the_geom?: Area; bin: string; doitt_id: string }>(

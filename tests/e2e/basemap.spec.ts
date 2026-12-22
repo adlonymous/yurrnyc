@@ -9,6 +9,10 @@ test("streets cover the map throughout a long drag before pointer release", asyn
       if (file === "streets.json")
         return route.fulfill({ json: ["-3695_2043", "-3696_2043", "-3697_2043"] })
       if (file === "buildings.json") return route.fulfill({ json: [] })
+      if (file === "street-overview.bin")
+        return route.fulfill({
+          body: gzipSync(JSON.stringify({ "-3696_2043": [2, 0, 17033, 20000, 17033] })),
+        })
       const road = [
         1,
         "road",
@@ -30,8 +34,28 @@ test("streets cover the map throughout a long drag before pointer release", asyn
   await page.setViewportSize({ width: 1440, height: 850 })
   await page.goto("/", { waitUntil: "networkidle" })
   await expect(page.locator("canvas.city")).toHaveAttribute("width", /\d+/)
+  const detail = await page.locator("canvas.city").elementHandle()
   const map = page.locator("#map")
   const box = (await map.boundingBox())!
+  // A single pointer update can travel farther than the overscan. Check at each
+  // pane translation, before a later animation frame can cover the gap.
+  await map.evaluate((node) => {
+    const observer = new MutationObserver(() => {
+      const rect = node.querySelector("canvas.city")!.getBoundingClientRect()
+      const view = node.getBoundingClientRect()
+      const gap = Math.max(
+        rect.left - view.left,
+        view.right - rect.right,
+        rect.top - view.top,
+        view.bottom - rect.bottom,
+      )
+      if (gap > 0) node.setAttribute("data-pan-gap", String(gap))
+    })
+    observer.observe(node.querySelector(".leaflet-map-pane")!, {
+      attributes: true,
+      attributeFilter: ["style"],
+    })
+  })
   await page.mouse.move(box.x + 120, box.y + 180)
   await page.mouse.down()
   for (const offset of [240, 480, 720]) {
@@ -60,4 +84,12 @@ test("streets cover the map throughout a long drag before pointer release", asyn
     expect(edge.roads).toBeGreaterThan(100)
   }
   await page.mouse.up()
+  await page.locator(".leaflet-control-zoom-out").click()
+  await page.mouse.move(box.x + 40, box.y + 160)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width - 40, box.y + 160)
+  await page.waitForFunction((canvas) => !canvas.isConnected, detail)
+  await page.waitForFunction((canvas) => canvas.isConnected, detail)
+  await page.mouse.up()
+  expect(await map.getAttribute("data-pan-gap")).toBeNull()
 })

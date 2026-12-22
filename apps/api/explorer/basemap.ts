@@ -42,7 +42,11 @@ export async function drawBasemap(
   notice: HTMLElement,
   selectBuilding: (bin: string, at: L.LatLng) => void,
 ) {
-  const surface = L.DomUtil.create("canvas", "city", map.getPane("tilePane"))
+  const detail = L.DomUtil.create("canvas", "city", map.getPane("tilePane"))
+  const preview = document.createElement("canvas")
+  preview.className = "city"
+  let detailCenter: L.Point | undefined
+  let detailZoom = 0
   let selected = ""
   map.on("buildingchange", (e) => {
     selected = (e as L.LeafletEvent & { bin: string }).bin
@@ -72,12 +76,37 @@ export async function drawBasemap(
     return path
   }
   const coastline = land.map((shape) => projectPath(shape))
+  const outlines = new Map<string, Path2D>()
+  let overview: Record<string, number[]> = {}
+  let overviewReady = false
+  function streetOutline(key: string) {
+    const cached = outlines.get(key)
+    if (cached) return cached
+    const coords = overview[key]
+    if (!coords) return
+    const path = new Path2D()
+    for (let i = 0; i < coords.length;) {
+      const count = coords[i++]!
+      for (let j = 0; j < count; j++) {
+        const lng = coords[i++]! / 1e5 - 74,
+          lat = coords[i++]! / 1e5 + 40.7
+        const p = map.project([lat, lng], 16).subtract(reference)
+        if (j === 0) path.moveTo(p.x, p.y)
+        else path.lineTo(p.x, p.y)
+      }
+    }
+    outlines.set(key, path)
+    return path
+  }
   const cache = new Map<string, Block>()
   const loading = new Map<string, Promise<void>>()
   let painted: L.Point | undefined
   let paintedZoom = 0
   let revision = 0
   let frame = 0
+  let moving = false
+  let settle = 0
+  let needsDetail = false
   let hitTest: (at: L.LatLng) => string | undefined = () => undefined
   map.on("click", (e) => {
     const bin = hitTest(e.latlng)
@@ -86,26 +115,53 @@ export async function drawBasemap(
   function marginPixels() {
     return Math.min(512, Math.max(320, Math.ceil(map.getSize().x * 0.45)))
   }
+  function paintNow() {
+    if (frame) cancelAnimationFrame(frame)
+    frame = 0
+    void render(moving).catch(() => {
+      notice.hidden = false
+    })
+  }
   function schedule() {
     if (frame) return
     frame = requestAnimationFrame(() => {
       frame = 0
-      void render().catch(() => {
-        notice.hidden = false
-      })
+      paintNow()
     })
   }
   function pan() {
-    if (!painted || paintedZoom !== map.getZoom()) return schedule()
+    moving = true
+    clearTimeout(settle)
+    // A paused drag should also recover labels and footprints before pointer-up.
+    settle = window.setTimeout(() => {
+      moving = false
+      if (needsDetail) schedule()
+    }, 90)
+    if (!painted) return schedule()
+    if (paintedZoom !== map.getZoom()) return paintNow()
     const offset = map.project(map.getCenter()).subtract(painted)
-    if (Math.max(Math.abs(offset.x), Math.abs(offset.y)) >= marginPixels() * 0.45) schedule()
+    const distance = Math.max(Math.abs(offset.x), Math.abs(offset.y))
+    // Leaflet has already translated the pane. Deferring a large motion by even
+    // one animation frame exposes the canvas edge to the compositor.
+    if (distance >= marginPixels() * 0.8) return paintNow()
+    if (distance >= marginPixels() * 0.4) schedule()
   }
-  async function render() {
+  async function render(inMotion = false) {
     const current = ++revision
     const zoom = map.getZoom()
     const margin = marginPixels()
     const size = map.getSize()
     const center = map.project(map.getCenter(), zoom)
+    const quick =
+      inMotion &&
+      detailCenter !== undefined &&
+      overviewReady &&
+      (zoom < 16.5 ||
+        detailZoom !== zoom ||
+        needsDetail ||
+        center.distanceTo(detailCenter) > margin)
+    if (quick) needsDetail = true
+    const surface = quick ? preview : detail
     const origin = center.subtract(size.divideBy(2))
     const padding = L.point(margin + 32, margin + 32)
     const bounds = L.latLngBounds(
@@ -113,6 +169,7 @@ export async function drawBasemap(
       map.unproject(origin.add(size).add(padding), zoom),
     )
     const pending: Promise<void>[] = []
+    const missingStreets: string[] = []
     const tiles: Block[] = []
     for (let x = Math.floor(bounds.getWest() * 50); x <= Math.floor(bounds.getEast() * 50); x++) {
       for (
@@ -121,6 +178,8 @@ export async function drawBasemap(
         y++
       ) {
         const key = `${x}_${y}`
+        if (quick && overview[key]) missingStreets.push(key)
+        if (quick && zoom < 16.5) continue
         for (const layer of ["streets", "buildings"]) {
           if (layer === "streets" ? !streets.has(key) : zoom < 15 || !buildings.has(key)) continue
           const file = `${layer}-${key}`
@@ -128,9 +187,10 @@ export async function drawBasemap(
           if (block) {
             cache.delete(file)
             cache.set(file, block)
-            tiles.push(block)
+            if (!quick) tiles.push(block)
             continue
           }
+          if (!quick && layer === "streets") missingStreets.push(key)
           let fetchBlock = loading.get(file)
           if (!fetchBlock) {
             fetchBlock = geometry<Feature[]>(file)
@@ -144,7 +204,7 @@ export async function drawBasemap(
         }
       }
     }
-    if (pending.length) {
+    if (pending.length && !quick) {
       const ready = Promise.all(pending)
         .then(() => {
           if (current === revision) schedule()
@@ -153,9 +213,13 @@ export async function drawBasemap(
           if (current === revision) notice.hidden = false
         })
       // Keep the complete previous frame while it still covers the visible area.
-      if (!painted || paintedZoom !== zoom || center.distanceTo(painted) < margin * 0.7)
+      if (
+        (!painted && !overviewReady) ||
+        (painted && paintedZoom === zoom && center.distanceTo(painted) < margin * 0.7)
+      )
         return ready
     }
+    if (quick && pending.length) void Promise.allSettled(pending)
     while (cache.size > Math.max(64, tiles.length + pending.length))
       cache.delete(cache.keys().next().value!)
     painted = center
@@ -194,6 +258,27 @@ export async function drawBasemap(
     ctx.translate(reference.x * scale - origin.x, reference.y * scale - origin.y)
     ctx.scale(scale, scale)
     for (const path of coastline) ctx.fill(path, "evenodd")
+    if (quick && detailCenter) {
+      drawOutlines(ctx, missingStreets, scale)
+      ctx.restore()
+      const ratio = map.getZoomScale(zoom, detailZoom)
+      const delta = detailCenter.multiplyBy(ratio).subtract(center)
+      const oldWidth = (detail.width / dpr) * ratio,
+        oldHeight = (detail.height / dpr) * ratio
+      ctx.drawImage(
+        detail,
+        (width - oldWidth) / 2 + delta.x,
+        (height - oldHeight) / 2 + delta.y,
+        oldWidth,
+        oldHeight,
+      )
+      if (detail.isConnected) detail.replaceWith(preview)
+      return
+    }
+    detailCenter = center
+    detailZoom = zoom
+    needsDetail = false
+    if (preview.isConnected) preview.replaceWith(detail)
     const pathTransform = ctx.getTransform()
     const labels: {
       name: string
@@ -238,6 +323,7 @@ export async function drawBasemap(
     }
     ctx.lineCap = "round"
     ctx.lineJoin = "round"
+    drawOutlines(ctx, missingStreets, scale)
     for (const edge of [true, false]) {
       ctx.strokeStyle = edge ? "#d2d2cd" : "#fff"
       for (const [, kind, name, w, shape] of features.values()) {
@@ -302,7 +388,23 @@ export async function drawBasemap(
     }
     notice.hidden = true
   }
+  function drawOutlines(ctx: CanvasRenderingContext2D, keys: string[], scale: number) {
+    ctx.strokeStyle = "#fff"
+    ctx.lineWidth = Math.max(1.5 / scale, 3)
+    for (const key of keys) {
+      const path = streetOutline(key)
+      if (path) ctx.stroke(path)
+    }
+  }
   map.on("move moveend", pan)
-  map.on("buildingchange resize zoomend viewreset", schedule)
+  map.on("buildingchange resize viewreset", schedule)
+  // Old self-hosted maps can still run without the optional overview asset.
+  void geometry<Record<string, number[]>>("street-overview")
+    .then((data) => {
+      overview = data
+      overviewReady = !Array.isArray(data) && Object.keys(data).length > 0
+      if (loading.size) schedule()
+    })
+    .catch(() => {})
   await render()
 }
