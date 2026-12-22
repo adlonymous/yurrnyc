@@ -41,4 +41,4 @@ curl http://127.0.0.1:8787/v1/distance \
 
 Given a NYC address, identify the building and show its housing history alongside events within 250 meters. A renter should be able to select a claim, see the matching records on the map, and inspect the source and date of each record. Unmapped records and gaps in coverage must remain visible.
 
-The [residential address study](docs/research/address-resolution.md), [sync and rights review](docs/research/sync-and-rights.md), and [spatial benchmark](docs/research/spatial-benchmark.md) establish initial reference cases. Next, compare successive releases and test Cloudflare query strategies.
+The [residential address study](docs/research/address-resolution.md), [sync and rights review](docs/research/sync-and-rights.md), and [spatial benchmark](docs/research/spatial-benchmark.md) establish initial reference cases. See the [hosted D1 and R2 comparison](docs/research/cloudflare-spatial-results.md) or run `pnpm bench:spatial` for the offline version.
