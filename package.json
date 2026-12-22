@@ -7,6 +7,7 @@
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm test:stack",
     "test:stack": "node alchemy.run.ts",
     "dev": "pnpm build && node scripts/dev-worker.mjs",
+    "build:basemap": "node --max-old-space-size=7000 scripts/build-basemap.ts",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
     "lint": "oxlint .",
