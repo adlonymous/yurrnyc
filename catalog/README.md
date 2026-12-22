@@ -16,6 +16,7 @@ Checked **2026-12-21**. These files describe source evidence and candidate capab
 | [Residential geocoding](research/nyc-residential-geosearch.csv) | 50 addresses checked against NYCHA building and lot references |
 | [Bounded sync probe](research/nyc-sync-window.json) | Existing rows, older events, timestamp ties and pagination replay |
 | [Spatial points](research/nyc-spatial-points.csv) and [reference results](research/nyc-spatial-reference.json) | Five origins, 15 radius cases and independently computed WGS84 distances. See the [benchmark protocol](../docs/research/spatial-benchmark.md). |
+| [Spatial benchmark observations](research/nyc-spatial-benchmark.csv) | Local and hosted interleaved timings, reads and distance checks. [Method and conclusions](../docs/research/cloudflare-spatial-results.md). |
 
 ## Reading a source profile
 

@@ -22,6 +22,10 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: pnpm check
+      - name: Verify spatial storage strategies against offline reference IDs
+        run: pnpm bench:spatial
+        env:
+          BENCH_REPEATS: "1"
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm exec playwright test
       - uses: actions/upload-artifact@v6
