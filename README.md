@@ -2,7 +2,7 @@
 
 YurrNYC helps renters investigate an apartment before traveling to a viewing. Enter an address, explore nearby conditions on a map, and ask follow-up questions about what changed, what the records establish, and what to check in person.
 
-**Status: First local investigation API.** The Effect Worker supports [versioned NYC inspection queries](docs/inspection-releases.md), health and WGS84 distance. The [research catalog](catalog/README.md) includes live source profiles and a [five-borough address join study](docs/research/geography.md). Address input and hosted application deployments are still pending.
+**Status: Local address investigations.** The Effect Worker supports [NYC street addresses](docs/address-investigations.md), [versioned inspection queries](docs/inspection-releases.md), health and WGS84 distance. The [research catalog](catalog/README.md) includes live source profiles and a [five-borough address join study](docs/research/geography.md). Hosted application deployments remain disabled.
 
 ## Run locally
 
