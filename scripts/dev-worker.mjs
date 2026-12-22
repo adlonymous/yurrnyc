@@ -1,10 +1,16 @@
 import { createLocalWorker } from "./local-worker.ts"
+import { importServiceRequests } from "./service-request-import.ts"
 import { importHpdHistory } from "./hpd-import.ts"
 import { importNycAddresses } from "./address-import.ts"
 import { initializeInspections, importCityInspections } from "./inspection-import.ts"
 
 const runtime = createLocalWorker(Number(process.env.PORT ?? 8787))
 await initializeInspections(runtime)
+if (process.env.NYC_311_DIR)
+  console.log(
+    "Published service requests",
+    await importServiceRequests(runtime, process.env.NYC_311_DIR),
+  )
 if (process.env.NYC_HPD_DIR)
   console.log("Published HPD history", await importHpdHistory(runtime, process.env.NYC_HPD_DIR))
 if (process.env.NYC_ADDRESS_DIR)

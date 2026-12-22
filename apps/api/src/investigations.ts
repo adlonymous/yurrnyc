@@ -4,6 +4,7 @@ import { GeographicPoint, distanceMeters } from "@yurrnyc/geospatial"
 import { AddressOrigin, resolveAddress } from "./resolve-address"
 import { HousingRequest, investigateHousing } from "./housing-history"
 import { investigationPage } from "./investigation-page"
+import type { ServiceRequestGroup } from "./service-requests"
 import {
   inInspectionBounds,
   inspectionSearchCells,
@@ -11,9 +12,8 @@ import {
   type InspectionGroup,
 } from "./inspection-grid"
 
-const InvestigationRequest = Schema.Struct({
+const spatialFields = {
   city: Schema.Literal("us-ny-nyc"),
-  capability: Schema.Literal("rodent_inspections"),
   area: Schema.Struct({
     origin: Schema.Union([GeographicPoint, AddressOrigin]),
     radiusMeters: Schema.Number,
@@ -21,13 +21,27 @@ const InvestigationRequest = Schema.Struct({
   period: Schema.Struct({ fromInclusive: Schema.String, toExclusive: Schema.String }),
   snapshotId: Schema.optional(Schema.String),
   cursor: Schema.optional(Schema.String),
+}
+const InvestigationRequest = Schema.Struct({
+  ...spatialFields,
+  capability: Schema.Literal("rodent_inspections"),
+})
+const ServiceRequestQuery = Schema.Struct({
+  ...spatialFields,
+  capability: Schema.Literal("service_requests"),
+  topic: Schema.optional(
+    Schema.Literals(["noise", "illegal_parking", "street_conditions", "sanitation"]),
+  ),
 })
 const invalid = () => Response.json({ error: "Invalid investigation request" }, { status: 400 })
 const unavailable = () =>
   Response.json({ error: "Investigation snapshot unavailable" }, { status: 503 })
 type Manifest = { snapshotId: string; fromInclusive: string; toExclusive: string }
 
-async function investigate(db: D1Database, input: typeof InvestigationRequest.Type) {
+async function investigate(
+  db: D1Database,
+  input: typeof InvestigationRequest.Type | typeof ServiceRequestQuery.Type,
+) {
   const {
     area: { origin: requested, radiusMeters },
     period,
@@ -56,24 +70,28 @@ async function investigate(db: D1Database, input: typeof InvestigationRequest.Ty
     (cursor !== undefined && !snapshotId)
   )
     return invalid()
+  const service = input.capability === "service_requests"
+  const topic = service ? input.topic : undefined
+  const table = service ? "service_request_releases" : "inspection_releases"
   const release = await (
     snapshotId
-      ? db.prepare("SELECT manifest FROM inspection_releases WHERE snapshot=?").bind(snapshotId)
-      : db.prepare("SELECT manifest FROM inspection_releases ORDER BY revision DESC LIMIT 1")
+      ? db.prepare(`SELECT manifest FROM ${table} WHERE snapshot=?`).bind(snapshotId)
+      : db.prepare(`SELECT manifest FROM ${table} ORDER BY revision DESC LIMIT 1`)
   ).first<string>("manifest")
   if (!release)
     return snapshotId
-      ? Response.json({ error: "Unknown inspection snapshot" }, { status: 404 })
+      ? Response.json({ error: "Unknown investigation snapshot" }, { status: 404 })
       : unavailable()
   const snapshot = JSON.parse(release) as Manifest
   if (period.fromInclusive < snapshot.fromInclusive || period.toExclusive > snapshot.toExclusive)
-    return Response.json({ error: "Outside inspection coverage", snapshot }, { status: 422 })
+    return Response.json({ error: "Outside dataset coverage", snapshot }, { status: 422 })
   const query = {
     city: input.city,
     capability: input.capability,
     area: { origin: resolved?.origin ?? { latitude, longitude }, radiusMeters },
     period: { fromInclusive: period.fromInclusive, toExclusive: period.toExclusive },
     snapshotId: snapshot.snapshotId,
+    ...(topic ? { topic } : {}),
   }
   const page = await investigationPage(query, cursor)
   if (!page) return invalid()
@@ -81,22 +99,35 @@ async function investigate(db: D1Database, input: typeof InvestigationRequest.Ty
   const { dy, dx, keys } = inspectionSearchCells(latitude, longitude, radiusMeters)
   const cells = await db
     .prepare(
-      `SELECT payload FROM inspection_cells WHERE snapshot=? AND cell IN (${keys.map(() => "?").join(",")}) ORDER BY cell`,
+      `SELECT payload FROM ${service ? "service_request_cells" : "inspection_cells"} WHERE snapshot=? AND cell IN (${keys.map(() => "?").join(",")}) ORDER BY cell${service ? ",part" : ""}`,
     )
     .bind(snapshot.snapshotId, ...keys)
     .all<{ payload: string }>()
   let total = 0
+  const summary = { noise: 0, illegal_parking: 0, street_conditions: 0, sanitation: 0 }
   const evidence = []
   for (const row of cells.results) {
-    for (const [lat, lon, events] of JSON.parse(row.payload) as InspectionGroup[]) {
+    for (const [lat, lon, events] of JSON.parse(row.payload) as (
+      | InspectionGroup
+      | ServiceRequestGroup
+    )[]) {
       if (Math.abs(lat - latitude) > dy || Math.abs(lon - longitude) > dx) continue
       const destination = { latitude: lat, longitude: lon }
       const meters = distanceMeters({ origin, destination })
       if (meters > radiusMeters) continue
-      for (const [sourceId, inspectedAt] of events) {
-        if (inspectedAt < period.fromInclusive || inspectedAt >= period.toExclusive) continue
-        if (total >= offset && evidence.length < 250)
-          evidence.push({ sourceId, inspectedAt, location: destination, distanceMeters: meters })
+      for (const event of events) {
+        const date = Array.isArray(event) ? event[1] : event.createdAt
+        if (date < period.fromInclusive || date >= period.toExclusive) continue
+        if (!Array.isArray(event)) {
+          if (topic && event.topic !== topic) continue
+          summary[event.topic]++
+        }
+        if (total >= offset && evidence.length < 250) {
+          const details = Array.isArray(event)
+            ? { sourceId: event[0], inspectedAt: event[1] }
+            : event
+          evidence.push({ ...details, location: destination, distanceMeters: meters })
+        }
         total++
       }
     }
@@ -109,15 +140,21 @@ async function investigate(db: D1Database, input: typeof InvestigationRequest.Ty
     snapshot,
     resolution: resolved?.resolution,
     total,
+    ...(service ? { summary } : {}),
     evidence,
     nextCursor: offset + evidence.length < total ? `${queryId}:${offset + evidence.length}` : null,
     warnings: [
-      ...(resolved ? ["Nearby inspections are not attributed to this building or parcel."] : []),
+      ...(resolved ? ["Nearby records are not attributed to this building or parcel."] : []),
       ...(resolved && resolved.resolution.footprints.length === 0
         ? ["Footprint and parcel link unresolved."]
         : []),
       "Only NYC study-area records with usable coordinates are included.",
-      "Inspection counts do not indicate positive findings.",
+      ...(service
+        ? [
+            "Selected 311 reports may describe the same incident. They do not confirm a condition or parking availability.",
+            "HPD agencies and matching HPD request keys in the release window are excluded.",
+          ]
+        : ["Inspection counts do not indicate positive findings."]),
     ],
   })
 }
@@ -145,7 +182,7 @@ export function handleInvestigation(request: Request, db: D1Database) {
       ) as unknown
     })
     const input = yield* Schema.decodeUnknownEffect(
-      Schema.Union([InvestigationRequest, HousingRequest]),
+      Schema.Union([InvestigationRequest, HousingRequest, ServiceRequestQuery]),
       {
         onExcessProperty: "error",
       },
