@@ -15,6 +15,7 @@
     "test:e2e": "pnpm build && playwright test",
     "test:benchmarks": "vitest run tests/research",
     "bench:spatial": "node scripts/benchmarks/run-spatial.ts",
+    "replay:inspections": "pnpm build && node scripts/replay-inspections.ts",
     "plan": "alchemy plan",
     "deploy": "alchemy deploy",
     "destroy": "alchemy destroy"
