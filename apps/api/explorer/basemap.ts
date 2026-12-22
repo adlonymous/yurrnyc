@@ -9,7 +9,23 @@ type Feature = [
   shape: Coord[][],
   footprintId?: string,
 ]
-const cache = new Map<string, Promise<Feature[]>>()
+type Block = { feature: Feature; west: number; east: number; south: number; north: number }[]
+function indexFeatures(features: Feature[]): Block {
+  return features.map((feature) => {
+    let west = Infinity,
+      east = -Infinity,
+      south = Infinity,
+      north = -Infinity
+    for (const line of feature[4])
+      for (const [lng, lat] of line) {
+        west = Math.min(west, lng)
+        east = Math.max(east, lng)
+        south = Math.min(south, lat)
+        north = Math.max(north, lat)
+      }
+    return { feature, west, east, south, north }
+  })
+}
 async function geometry<T>(name: string): Promise<T> {
   const response = await fetch(`/nyc/${name}.bin`)
   if (!response.ok || !response.body) throw new Error("NYC geometry unavailable")
@@ -20,37 +36,84 @@ async function index(name: string) {
   return new Set<string>(response.ok ? await response.json() : [])
 }
 
-/** Only fetch the self-hosted NYC geometry blocks that intersect the map viewport. */
+/** Keep streets painted beyond the viewport while Leaflet translates the map during a drag. */
 export async function drawBasemap(
   map: L.Map,
   notice: HTMLElement,
   selectBuilding: (bin: string, at: L.LatLng) => void,
 ) {
   const surface = L.DomUtil.create("canvas", "city", map.getPane("tilePane"))
+  let selected = ""
+  map.on("buildingchange", (e) => {
+    selected = (e as L.LeafletEvent & { bin: string }).bin
+  })
   const [land, streets, buildings] = await Promise.all([
     geometry<Coord[][][]>("land"),
     index("streets"),
     index("buildings"),
   ])
   if (!streets.size) throw new Error("Missing street index")
+  // Project the city coastline once. Local coordinates retain precision at high zoom.
+  const reference = map.project([40.7, -74], 16)
+  const projected = new WeakMap<Coord[][], Path2D>()
+  function projectPath(shape: Coord[][], closed = true) {
+    const cached = projected.get(shape)
+    if (cached) return cached
+    const path = new Path2D()
+    for (const line of shape) {
+      for (const [i, [lng, lat]] of line.entries()) {
+        const p = map.project([lat, lng], 16).subtract(reference)
+        if (i === 0) path.moveTo(p.x, p.y)
+        else path.lineTo(p.x, p.y)
+      }
+      if (closed) path.closePath()
+    }
+    projected.set(shape, path)
+    return path
+  }
+  const coastline = land.map((shape) => projectPath(shape))
+  const cache = new Map<string, Block>()
+  const loading = new Map<string, Promise<void>>()
+  let painted: L.Point | undefined
+  let paintedZoom = 0
   let revision = 0
-  let selected = ""
+  let frame = 0
   let hitTest: (at: L.LatLng) => string | undefined = () => undefined
   map.on("click", (e) => {
     const bin = hitTest(e.latlng)
     if (bin) selectBuilding(bin, e.latlng)
   })
-  map.on("buildingchange", (e) => {
-    selected = (e as L.LeafletEvent & { bin: string }).bin
-    void render().catch(() => {
-      notice.hidden = false
+  function marginPixels() {
+    return Math.min(512, Math.max(320, Math.ceil(map.getSize().x * 0.45)))
+  }
+  function schedule() {
+    if (frame) return
+    frame = requestAnimationFrame(() => {
+      frame = 0
+      void render().catch(() => {
+        notice.hidden = false
+      })
     })
-  })
+  }
+  function pan() {
+    if (!painted || paintedZoom !== map.getZoom()) return schedule()
+    const offset = map.project(map.getCenter()).subtract(painted)
+    if (Math.max(Math.abs(offset.x), Math.abs(offset.y)) >= marginPixels() * 0.45) schedule()
+  }
   async function render() {
     const current = ++revision
-    const bounds = map.getBounds().pad(0.15)
     const zoom = map.getZoom()
-    const pending: Promise<Feature[]>[] = []
+    const margin = marginPixels()
+    const size = map.getSize()
+    const center = map.project(map.getCenter(), zoom)
+    const origin = center.subtract(size.divideBy(2))
+    const padding = L.point(margin + 32, margin + 32)
+    const bounds = L.latLngBounds(
+      map.unproject(origin.subtract(padding), zoom),
+      map.unproject(origin.add(size).add(padding), zoom),
+    )
+    const pending: Promise<void>[] = []
+    const tiles: Block[] = []
     for (let x = Math.floor(bounds.getWest() * 50); x <= Math.floor(bounds.getEast() * 50); x++) {
       for (
         let y = Math.floor(bounds.getSouth() * 50);
@@ -61,47 +124,77 @@ export async function drawBasemap(
         for (const layer of ["streets", "buildings"]) {
           if (layer === "streets" ? !streets.has(key) : zoom < 15 || !buildings.has(key)) continue
           const file = `${layer}-${key}`
-          if (!cache.has(file)) cache.set(file, geometry<Feature[]>(file))
-          pending.push(cache.get(file)!)
+          const block = cache.get(file)
+          if (block) {
+            cache.delete(file)
+            cache.set(file, block)
+            tiles.push(block)
+            continue
+          }
+          let fetchBlock = loading.get(file)
+          if (!fetchBlock) {
+            fetchBlock = geometry<Feature[]>(file)
+              .then((features) => {
+                cache.set(file, indexFeatures(features))
+              })
+              .finally(() => loading.delete(file))
+            loading.set(file, fetchBlock)
+          }
+          pending.push(fetchBlock)
         }
       }
     }
-    const tiles = await Promise.all(pending)
-    if (current !== revision) return
-    while (cache.size > 48) cache.delete(cache.keys().next().value!)
+    if (pending.length) {
+      const ready = Promise.all(pending)
+        .then(() => {
+          if (current === revision) schedule()
+        })
+        .catch(() => {
+          if (current === revision) notice.hidden = false
+        })
+      // Keep the complete previous frame while it still covers the visible area.
+      if (!painted || paintedZoom !== zoom || center.distanceTo(painted) < margin * 0.7)
+        return ready
+    }
+    while (cache.size > Math.max(64, tiles.length + pending.length))
+      cache.delete(cache.keys().next().value!)
+    painted = center
+    paintedZoom = zoom
     const features = new Map<number, Feature>()
-    for (const tile of tiles) for (const feature of tile) features.set(feature[0], feature)
+    for (const tile of tiles)
+      for (const { feature, west, east, south, north } of tile) {
+        if (
+          east < bounds.getWest() ||
+          west > bounds.getEast() ||
+          north < bounds.getSouth() ||
+          south > bounds.getNorth()
+        )
+          continue
+        features.set(feature[0], feature)
+      }
     const width = map.getSize().x,
       height = map.getSize().y
     const dpr = Math.min(devicePixelRatio, 2)
-    const margin = 120
-    surface.width = (width + margin * 2) * dpr
-    surface.height = (height + margin * 2) * dpr
+    const w = Math.ceil((width + margin * 2) * dpr),
+      h = Math.ceil((height + margin * 2) * dpr)
+    if (surface.width !== w) surface.width = w
+    if (surface.height !== h) surface.height = h
     surface.style.width = `${width + margin * 2}px`
     surface.style.height = `${height + margin * 2}px`
     L.DomUtil.setPosition(surface, map.containerPointToLayerPoint([-margin, -margin]))
     const ctx = surface.getContext("2d")!
-    ctx.scale(dpr, dpr)
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.fillStyle = "#a5d5ee"
     ctx.fillRect(0, 0, width + margin * 2, height + margin * 2)
     ctx.translate(margin, margin)
-    const origin = map.project(map.getCenter(), zoom).subtract(map.getSize().divideBy(2))
     const project = ([lng, lat]: Coord) => map.project([lat, lng], zoom).subtract(origin)
-    function trace(shape: Coord[][]) {
-      for (const line of shape) {
-        for (const [i, p] of line.entries()) {
-          const { x, y } = project(p)
-          if (i === 0) ctx.moveTo(x, y)
-          else ctx.lineTo(x, y)
-        }
-      }
-    }
     ctx.fillStyle = "#f1f0ea"
-    for (const shape of land) {
-      ctx.beginPath()
-      trace(shape)
-      ctx.fill("evenodd")
-    }
+    const scale = Math.pow(2, zoom - 16)
+    ctx.save()
+    ctx.translate(reference.x * scale - origin.x, reference.y * scale - origin.y)
+    ctx.scale(scale, scale)
+    for (const path of coastline) ctx.fill(path, "evenodd")
+    const pathTransform = ctx.getTransform()
     const labels: {
       name: string
       x: number
@@ -113,43 +206,36 @@ export async function drawBasemap(
     const paths: { path: Path2D; bin: string }[] = []
     hitTest = (at) => {
       const p = map.project(at, zoom).subtract(origin)
-      return paths.find(({ path }) =>
+      ctx.save()
+      ctx.setTransform(pathTransform)
+      const bin = paths.find(({ path }) =>
         ctx.isPointInPath(path, (p.x + margin) * dpr, (p.y + margin) * dpr, "evenodd"),
       )?.bin
+      ctx.restore()
+      return bin
     }
     for (const [, kind, name, , shape] of features.values()) {
       if (kind === "road") continue
       if (kind === "building" && name) {
-        const path = new Path2D()
-        for (const ring of shape) {
-          for (const [i, coord] of ring.entries()) {
-            const { x, y } = project(coord)
-            if (i === 0) path.moveTo(x, y)
-            else path.lineTo(x, y)
-          }
-          path.closePath()
-        }
+        const path = projectPath(shape)
         paths.push({ path, bin: name })
         ctx.fillStyle = name === selected ? "#ffcf16" : "#dfdfda"
         ctx.fill(path, "evenodd")
         if (name === selected) {
           ctx.strokeStyle = "#111"
-          ctx.lineWidth = 2
+          ctx.lineWidth = 2 / scale
           ctx.stroke(path)
         }
         continue
       }
       ctx.fillStyle = kind === "park" ? "#bddfb4" : "#dfdfda"
-      ctx.beginPath()
-      trace(shape)
-      ctx.fill("evenodd")
+      ctx.fill(projectPath(shape), "evenodd")
       if (kind === "park" && name) {
         const box = L.bounds(shape[0]!.map(project))
         if (box.getSize().x > 80 && box.getSize().y > 40)
           labels.push({ name, ...box.getCenter(), angle: 0, priority: 200, park: true })
       }
     }
-    const scale = Math.pow(2, zoom - 16)
     ctx.lineCap = "round"
     ctx.lineJoin = "round"
     for (const edge of [true, false]) {
@@ -157,10 +243,8 @@ export async function drawBasemap(
       for (const [, kind, name, w, shape] of features.values()) {
         if (kind !== "road") continue
         const line = shape[0]!
-        ctx.lineWidth = Math.max(1.3, Math.min(w * 0.21, 18) * scale) + (edge ? 1.4 : 0)
-        ctx.beginPath()
-        trace(shape)
-        ctx.stroke()
+        ctx.lineWidth = (Math.max(1.3, Math.min(w * 0.21, 18) * scale) + (edge ? 1.4 : 0)) / scale
+        ctx.stroke(projectPath(shape, false))
         if (edge || !name || w < 18 || name === "CONNECTOR" || name.includes("RAMP")) continue
         const a = project(line[0]!),
           b = project(line.at(-1)!)
@@ -176,20 +260,35 @@ export async function drawBasemap(
         })
       }
     }
-    const used: typeof labels = []
+    ctx.restore()
+    const used = new Map<number, typeof labels>()
+    const cell = 240
     ctx.textAlign = "center"
     ctx.textBaseline = "middle"
     for (const l of labels.sort((a, b) => b.priority - a.priority)) {
-      if (l.x < 0 || l.y < 0 || l.x > width || l.y > height || !Number.isFinite(l.angle)) continue
       if (
-        used.some(
-          (p) =>
-            Math.hypot(p.x - l.x, p.y - l.y) <
-            (p.name === l.name ? 240 : Math.max(53, (l.name.length + p.name.length) * 2.8)),
-        )
+        l.x < -margin ||
+        l.y < -margin ||
+        l.x > width + margin ||
+        l.y > height + margin ||
+        !Number.isFinite(l.angle)
       )
         continue
-      used.push(l)
+      const key = Math.floor(l.y / cell) * 10000 + Math.floor(l.x / cell)
+      const neighbors = used.get(key)
+      if (
+        neighbors?.some((p) => {
+          const min = p.name === l.name ? cell : Math.max(53, (l.name.length + p.name.length) * 2.8)
+          return (p.x - l.x) ** 2 + (p.y - l.y) ** 2 < min * min
+        })
+      )
+        continue
+      for (const offset of [-10000, 0, 10000])
+        for (const dx of [-1, 0, 1]) {
+          const neighbor = key + offset + dx
+          if (!used.has(neighbor)) used.set(neighbor, [])
+          used.get(neighbor)!.push(l)
+        }
       ctx.save()
       ctx.translate(l.x, l.y)
       ctx.rotate(l.angle)
@@ -203,12 +302,7 @@ export async function drawBasemap(
     }
     notice.hidden = true
   }
-  map.on(
-    "moveend resize",
-    () =>
-      void render().catch(() => {
-        notice.hidden = false
-      }),
-  )
+  map.on("move moveend", pan)
+  map.on("buildingchange resize zoomend viewreset", schedule)
   await render()
 }
