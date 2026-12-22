@@ -50,6 +50,7 @@ const map = L.map("map", {
   minZoom: 13,
   maxZoom: 19,
   zoomSnap: 0,
+  bounceAtZoomLimits: false,
   scrollWheelZoom: false,
   zoomAnimation: false,
   zoomControl: false,

@@ -133,6 +133,7 @@ export async function drawBasemap(
   let frame = 0
   let moving = false
   let zooming = false
+  let pinching = false
   let settle = 0
   let needsDetail = false
   let hitTest: (at: L.LatLng) => string | undefined = () => undefined
@@ -160,11 +161,13 @@ export async function drawBasemap(
       paintNow()
     })
   }
-  function pan() {
+  function pan(event: L.LeafletEvent & { pinch?: boolean }) {
+    if (event.pinch) pinching = true
+    if (event.type === "moveend") pinching = false
     moving = true
     clearTimeout(settle)
     // A paused drag should also recover labels and footprints before pointer-up.
-    if (!zooming)
+    if (!zooming && !pinching)
       settle = window.setTimeout(() => {
         moving = false
         if (needsDetail) schedule()
@@ -243,7 +246,7 @@ export async function drawBasemap(
           if (overview[key]) missingStreets.push(key)
         }
     }
-    if (!quick || !zooming)
+    if (!quick || (!zooming && !pinching))
       for (let x = Math.floor(bounds.getWest() * 50); x <= Math.floor(bounds.getEast() * 50); x++) {
         for (
           let y = Math.floor(bounds.getSouth() * 50);
