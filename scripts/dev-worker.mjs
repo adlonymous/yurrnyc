@@ -1,4 +1,5 @@
 import { createLocalWorker } from "./local-worker.ts"
+import { importVectorMap } from "./import-vector-map.ts"
 import { importNeighborhood } from "./neighborhood-import.ts"
 import { importProperties } from "./property-import.ts"
 import { importServiceRequests } from "./service-request-import.ts"
@@ -7,6 +8,7 @@ import { importNycAddresses } from "./address-import.ts"
 import { initializeInspections, importCityInspections } from "./inspection-import.ts"
 
 const runtime = createLocalWorker(Number(process.env.PORT ?? 8787))
+if (process.env.NYC_VECTOR_DIR) console.log("Published vector map", await importVectorMap(runtime))
 await initializeInspections(runtime)
 if (process.env.NYC_PROPERTY_DIR)
   console.log("Published properties", await importProperties(runtime, process.env.NYC_PROPERTY_DIR))

@@ -1,0 +1,404 @@
+import {
+  Map as GLMap,
+  Marker,
+  Popup,
+  NavigationControl,
+  ScaleControl,
+  addProtocol,
+  type GeoJSONSource,
+  type StyleSpecification,
+  type ExpressionSpecification,
+} from "maplibre-gl"
+import { PMTiles, Protocol, type Source } from "pmtiles"
+import { vectorPartSize } from "../src/vector-map"
+import type { BuildingChoices, InvestigationMap, MapEvidence, Position } from "./investigation-map"
+
+// Tippecanoe produces a single logical archive. Staging stores it in immutable
+// parts to fit its upload limits. A tile may straddle a part boundary.
+function archiveSource(release: string): Source {
+  return {
+    getKey: () => release,
+    async getBytes(offset, length, signal) {
+      const bytes = new Uint8Array(length)
+      let cursor = 0
+      while (cursor < length) {
+        const part = Math.floor((offset + cursor) / vectorPartSize)
+        const start = (offset + cursor) % vectorPartSize
+        const count = Math.min(length - cursor, vectorPartSize - start, 4 * 1024 * 1024)
+        const response = await fetch(`/v1/map/${release}/${part}`, {
+          signal: signal ?? null,
+          headers: { Range: `bytes=${start}-${start + count - 1}` },
+        })
+        if (
+          response.status !== 206 ||
+          !response.headers.get("Content-Range")?.startsWith(`bytes ${start}-${start + count - 1}/`)
+        )
+          throw new Error("Invalid PMTiles range response")
+        const chunk = await response.arrayBuffer()
+        if (chunk.byteLength !== count) throw new Error("Truncated PMTiles range")
+        bytes.set(new Uint8Array(chunk), cursor)
+        cursor += count
+      }
+      return { data: bytes.buffer }
+    },
+  }
+}
+function streetWidth(edge: number): ExpressionSpecification {
+  const width: ExpressionSpecification = ["min", 18, ["*", 0.21, ["get", "width"]]]
+  return [
+    "interpolate",
+    ["exponential", 2],
+    ["zoom"],
+    12,
+    1.3 + edge,
+    15,
+    ["+", width, edge],
+    18,
+    ["+", ["*", 8, width], edge],
+  ]
+}
+function style(release: string): StyleSpecification {
+  const empty = { type: "FeatureCollection" as const, features: [] }
+  return {
+    version: 8,
+    sources: {
+      nyc: { type: "vector", url: `pmtiles://${release}`, promoteId: { building: "bin" } },
+      reports: { type: "geojson", data: empty },
+      scope: { type: "geojson", data: empty },
+    },
+    layers: [
+      { id: "water", type: "background", paint: { "background-color": "#a5d5ee" } },
+      {
+        id: "land",
+        type: "fill",
+        source: "nyc",
+        "source-layer": "land",
+        paint: { "fill-color": "#f1f0ea", "fill-antialias": false },
+      },
+      {
+        id: "parks",
+        type: "fill",
+        source: "nyc",
+        "source-layer": "park",
+        paint: { "fill-color": "#bddfb4" },
+      },
+      {
+        id: "buildings",
+        type: "fill",
+        source: "nyc",
+        "source-layer": "building",
+        paint: {
+          "fill-color": [
+            "case",
+            ["boolean", ["feature-state", "selected"], false],
+            "#ffcf16",
+            "#dfdfda",
+          ],
+        },
+      },
+      ...[true, false].map((edge) => ({
+        id: edge ? "curb" : "street",
+        type: "line" as const,
+        source: "nyc",
+        "source-layer": "road",
+        layout: { "line-cap": "round" as const, "line-join": "round" as const },
+        paint: {
+          "line-color": edge ? "#d2d2cd" : "#fff",
+          "line-width": streetWidth(edge ? 1.4 : 0),
+        },
+      })),
+      {
+        id: "selected-outline",
+        type: "line",
+        source: "nyc",
+        "source-layer": "building",
+        paint: {
+          "line-color": "#111",
+          "line-width": 2,
+          "line-opacity": ["case", ["boolean", ["feature-state", "selected"], false], 1, 0],
+        },
+      },
+      {
+        id: "street-names",
+        type: "symbol",
+        source: "nyc",
+        "source-layer": "road",
+        minzoom: 13,
+        filter: ["all", [">=", ["get", "width"], 18], ["!=", ["get", "name"], "CONNECTOR"]],
+        layout: {
+          "symbol-placement": "line",
+          "symbol-spacing": 240,
+          "text-field": ["get", "name"],
+          "text-font": ["Archivo", "Arial"],
+          "text-size": 11,
+        },
+        paint: { "text-color": "#565653", "text-halo-color": "#fff", "text-halo-width": 1.4 },
+      },
+      {
+        id: "park-names",
+        type: "symbol",
+        source: "nyc",
+        "source-layer": "park",
+        minzoom: 14,
+        layout: {
+          "text-field": ["get", "name"],
+          "text-font": ["Archivo", "Arial"],
+          "text-size": 12,
+        },
+        paint: { "text-color": "#245b37", "text-halo-color": "#dbead2", "text-halo-width": 1.5 },
+      },
+      {
+        id: "radius",
+        type: "fill",
+        source: "scope",
+        paint: { "fill-color": "#111", "fill-opacity": 0.025 },
+      },
+      {
+        id: "boundary",
+        type: "line",
+        source: "scope",
+        paint: { "line-color": "#111", "line-width": 2, "line-dasharray": [4, 2.5] },
+      },
+      {
+        id: "evidence",
+        type: "circle",
+        source: "reports",
+        paint: {
+          "circle-color": ["get", "color"],
+          "circle-radius": ["get", "radius"],
+          "circle-stroke-width": ["get", "weight"],
+          "circle-stroke-color": "#fff",
+        },
+      },
+    ],
+  }
+}
+function coords(at: Position): [number, number] {
+  return [at.longitude, at.latitude]
+}
+
+/** Avoid waiting for a second scroll event to distinguish mice from trackpads. */
+function vectorWheelZoom(map: GLMap) {
+  let target = map.getZoom()
+  let last = -Infinity
+  const canvas = map.getCanvas()
+  canvas.addEventListener(
+    "wheel",
+    (event) => {
+      if (!event.deltaY) return
+      event.preventDefault()
+      const rect = canvas.getBoundingClientRect()
+      const around = map.unproject([event.clientX - rect.left, event.clientY - rect.top])
+      const pixels =
+        event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rect.height : 1)
+      const delta = Math.max(-1, Math.min(1, -pixels / (event.ctrlKey ? 60 : 100)))
+      const zoom = map.getZoom()
+      const now = performance.now()
+      const continuing = now - last < 100 && map.isEasing() && (target - zoom) * delta > 0
+      last = now
+      target = Math.max(
+        map.getMinZoom(),
+        Math.min(map.getMaxZoom(), (continuing ? target : zoom) + delta),
+      )
+      if (target === zoom) return
+      const direct = Math.abs(pixels) < 32 || event.ctrlKey
+      map.easeTo({ around, zoom: direct ? target : zoom + (target - zoom) * 0.22, duration: 0 })
+      if (!direct)
+        map.easeTo({ around, zoom: target, duration: 85, easing: (t) => 1 - (1 - t) ** 2 })
+    },
+    { passive: false },
+  )
+}
+
+/** WebGL camera, local glyphs and tiled NYC geometry; evidence stays browser-local. */
+export async function vectorMap(
+  choices: BuildingChoices,
+  sourceButton: string,
+  osmCredit: string,
+): Promise<InvestigationMap> {
+  const manifest = await fetch("/nyc/vector.json")
+  const { sha256 } = await manifest.json()
+  if (!/^[a-f0-9]{64}$/.test(sha256)) throw new Error("Missing vector release")
+  const archive = new PMTiles(archiveSource(sha256))
+  await archive.getHeader()
+  const protocol = new Protocol()
+  protocol.add(archive)
+  addProtocol("pmtiles", protocol.tile)
+  const map = new GLMap({
+    container: "map",
+    style: style(sha256),
+    center: [-73.890127, 40.870331],
+    zoom: 15,
+    minZoom: 12,
+    maxZoom: 18,
+    maxBounds: [
+      [-74.3, 40.44],
+      [-73.66, 40.96],
+    ],
+    renderWorldCopies: false,
+    dragRotate: false,
+    scrollZoom: false,
+    pitchWithRotate: false,
+    maxPitch: 0,
+    attributionControl: false,
+    fadeDuration: 0,
+    pixelRatio: Math.min(2, devicePixelRatio),
+  })
+  map.touchZoomRotate.disableRotation()
+  vectorWheelZoom(map)
+  map.addControl(new NavigationControl({ showCompass: false }), "top-right")
+  map.addControl(new ScaleControl({ unit: "metric" }))
+  const credit = document.createElement("div")
+  credit.className = "maplibregl-ctrl vector-credit"
+  credit.innerHTML =
+    '<a href="/maplibre-license.txt" target="_blank" rel="noreferrer">MapLibre</a> · ' +
+    sourceButton
+  const osm = document.createElement("span")
+  osm.innerHTML = " · " + osmCredit
+  osm.hidden = true
+  credit.append(osm)
+  map.addControl({ onAdd: () => credit, onRemove: () => credit.remove() }, "bottom-right")
+  const notice = document.getElementById("notice")!
+  map.on("error", (e) => {
+    console.warn("Vector map error", e.error)
+    notice.hidden = false
+  })
+  const groups = new Map<string, MapEvidence[]>()
+  let displayed: MapEvidence[] = []
+  let revision = 0
+  let frame = 0
+  let loaded = false
+  let selected = ""
+  let highlighted = ""
+  let bounds: [[number, number], [number, number]] | undefined
+  let ring: number[][] = []
+  const markers: Marker[] = []
+  const popup = new Popup({ maxWidth: "min(300px,85vw)", offset: 8, focusAfterOpen: false })
+  function updatePoints() {
+    if (frame || !loaded) return
+    frame = requestAnimationFrame(() => {
+      frame = 0
+      displayed = Array.from(groups.values()).flat()
+      revision++
+      osm.hidden = !groups.get("amenities")?.length
+      map.getSource<GeoJSONSource>("reports")!.setData({
+        type: "FeatureCollection",
+        features: displayed.map(({ at, color, radius, weight }, id) => ({
+          type: "Feature",
+          geometry: { type: "Point", coordinates: coords(at) },
+          properties: { id, color, radius, weight, revision },
+        })),
+      })
+    })
+  }
+  function updateSelection() {
+    if (!loaded) return
+    if (highlighted)
+      map.removeFeatureState(
+        { source: "nyc", sourceLayer: "building", id: highlighted },
+        "selected",
+      )
+    highlighted = selected
+    if (selected)
+      map.setFeatureState(
+        { source: "nyc", sourceLayer: "building", id: selected },
+        { selected: true },
+      )
+    map.getSource<GeoJSONSource>("scope")!.setData({
+      type: "FeatureCollection",
+      features: ring.length
+        ? [
+            {
+              type: "Feature",
+              properties: {},
+              geometry: { type: "Polygon", coordinates: [ring] },
+            },
+          ]
+        : [],
+    })
+  }
+  map.once("load", () => {
+    loaded = true
+    updateSelection()
+    updatePoints()
+  })
+  map.on("click", (event) => {
+    if (!loaded) return
+    const features = map.queryRenderedFeatures(event.point, { layers: ["evidence", "buildings"] })
+    const hit = features[0]
+    if (!hit) return
+    if (hit.layer.id === "evidence") {
+      if (hit.properties.revision !== revision) return
+      const point = displayed[hit.properties.id]
+      if (point) popup.setLngLat(coords(point.at)).setDOMContent(point.popup).addTo(map)
+    } else if (hit.properties.bin) {
+      const content = document.createElement("div")
+      content.className = "building-choices"
+      popup.setLngLat(event.lngLat).setDOMContent(content).addTo(map)
+      choices(String(hit.properties.bin), content)
+    }
+  })
+  const adapter: InvestigationMap = {
+    reset() {
+      popup.remove()
+      for (const marker of markers.splice(0)) marker.remove()
+      groups.clear()
+      bounds = undefined
+      selected = ""
+      ring = []
+      updatePoints()
+      updateSelection()
+    },
+    investigate(at, radius, address, bin) {
+      selected = bin
+      const [lng, lat] = coords(at)
+      const dy = ((radius / 6371008.8) * 180) / Math.PI,
+        dx = dy / Math.cos((lat * Math.PI) / 180)
+      bounds = [
+        [lng - dx, lat - dy],
+        [lng + dx, lat + dy],
+      ]
+      ring = Array.from({ length: 129 }, (_, i) => [
+        lng + dx * Math.cos((i * Math.PI) / 64),
+        lat + dy * Math.sin((i * Math.PI) / 64),
+      ])
+      updateSelection()
+      this.recenter()
+      const label = document.createElement("div")
+      label.className = "radius-label"
+      label.textContent = `${radius} m`
+      const pin = document.createElement("div")
+      pin.className = "pin"
+      pin.title = address
+      markers.push(
+        new Marker({ element: label }).setLngLat([lng, lat + dy]).addTo(map),
+        new Marker({ element: pin, anchor: "bottom", offset: [0, -6] })
+          .setLngLat([lng, lat])
+          .addTo(map),
+      )
+    },
+    recenter() {
+      popup.remove()
+      if (bounds) map.fitBounds(bounds, { padding: 22, maxZoom: 17, animate: false })
+    },
+    locate(at, content) {
+      map.jumpTo({ center: coords(at), zoom: 17 })
+      popup.setLngLat(coords(at)).setDOMContent(content).addTo(map)
+    },
+    group(name) {
+      const points: MapEvidence[] = []
+      groups.set(name, points)
+      return {
+        clear() {
+          points.length = 0
+          updatePoints()
+        },
+        add(point) {
+          points.push(point)
+          updatePoints()
+        },
+      }
+    },
+  }
+  return adapter
+}

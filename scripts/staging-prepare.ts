@@ -8,6 +8,7 @@ import { importHpdHistory } from "./hpd-import.ts"
 import { initializeInspections, importCityInspections } from "./inspection-import.ts"
 import { importNeighborhood } from "./neighborhood-import.ts"
 import { importProperties } from "./property-import.ts"
+import { importVectorMap } from "./import-vector-map.ts"
 import { importServiceRequests } from "./service-request-import.ts"
 import {
   stagingBuildDigest,
@@ -44,6 +45,7 @@ mkdirSync(stagingRoot)
 const d1Persist = join(stagingRoot, "runtime", "d1")
 const runtime = createStagingRuntime(join(stagingRoot, "runtime"))
 async function ingest() {
+  if (process.env.NYC_VECTOR_DIR) await importVectorMap(runtime)
   await initializeInspections(runtime)
   await importCityInspections(runtime, join(input!, "inspections"))
   await importNycAddresses(runtime, join(input!, "addresses"))

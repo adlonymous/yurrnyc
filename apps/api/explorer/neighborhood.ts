@@ -1,4 +1,4 @@
-import * as L from "leaflet"
+import type { InvestigationMap } from "./investigation-map"
 import {
   neighborhoodLayers,
   type NeighborhoodLayer,
@@ -37,8 +37,7 @@ function text(tag: string, value: string) {
 /** Fetch selected layers only. A pinned but unavailable inventory must never appear as zero. */
 export function renderNeighborhood(
   target: HTMLElement,
-  map: L.Map,
-  overlays: L.LayerGroup,
+  map: InvestigationMap,
   query: NeighborhoodQuery,
   enabled: Set<NeighborhoodLayer>,
   pins: Record<string, string>,
@@ -48,24 +47,7 @@ export function renderNeighborhood(
   target.replaceChildren()
   for (const layer of neighborhoodLayers) {
     const [name, color, letter] = labels[layer]
-    const group = L.featureGroup().addTo(overlays)
-    if (layer === "amenities") {
-      const attribution =
-        '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>'
-      let credited = false
-      function removeCredit() {
-        if (credited) map.attributionControl.removeAttribution(attribution)
-        credited = false
-      }
-      signal.addEventListener("abort", removeCredit, { once: true })
-      group.on("layeradd", () => {
-        if (!credited) map.attributionControl.addAttribution(attribution)
-        credited = true
-      })
-      group.on("layerremove", () => {
-        if (!group.getLayers().length) removeCredit()
-      })
-    }
+    const group = map.group(layer)
     const section = document.createElement("details")
     const heading = document.createElement("summary")
     const bullet = text("span", letter)
@@ -80,7 +62,7 @@ export function renderNeighborhood(
     let generation = 0
     section.ontoggle = async () => {
       const current = ++generation
-      group.clearLayers()
+      group.clear()
       if (!section.open) {
         enabled.delete(layer)
         total.textContent = "+"
@@ -185,26 +167,17 @@ export function renderNeighborhood(
         if (first.total > 1) content.append(filter, feedback)
         content.append(list)
         const items: NearbyItem[] = []
-        const markers = new Map<string, { popup: HTMLElement; marker: L.CircleMarker }>()
+        const markers = new Map<string, HTMLElement>()
         function append(rows: NearbyItem[]) {
           for (const item of rows) {
             items.push(item)
             const key = `${item.latitude},${item.longitude}`
-            const at = L.latLng(item.latitude, item.longitude)
             let point = markers.get(key)
             if (!point) {
               const popup = document.createElement("div")
               popup.className = "building-choices"
-              const marker = L.circleMarker(at, {
-                radius: 7,
-                weight: 2,
-                color: "white",
-                fillColor: color,
-                fillOpacity: 1,
-              })
-                .bindPopup(popup)
-                .addTo(group)
-              point = { popup, marker }
+              group.add({ at: item, popup, color, radius: 7, weight: 2 })
+              point = popup
               markers.set(key, point)
             }
             const row = document.createElement("button")
@@ -216,13 +189,12 @@ export function renderNeighborhood(
               "span",
               `${item.date ? item.date + " · " : ""}${item.detail} · ${item.source} #${item.sourceId}`,
             )
-            point.popup.append(title.cloneNode(true), text("p", detail.textContent!))
+            point.append(title.cloneNode(true), text("p", detail.textContent!))
             row.append(title, detail)
             row.onclick = () => {
-              map.setView(at, 18, { animate: false })
-              point.marker.openPopup()
+              map.locate(item, point)
               if (matchMedia("(max-width:780px)").matches)
-                map.getContainer().scrollIntoView({ block: "center" })
+                document.getElementById("map")!.scrollIntoView({ block: "center" })
             }
             list.append(row)
           }

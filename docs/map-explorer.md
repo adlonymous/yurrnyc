@@ -14,6 +14,35 @@ Select a month in the records panel to filter the list. The map keeps its origin
 
 **Places & street activity** loads one layer per expanded row, nearest points first, in pages of 250. Its filter searches loaded rows only. Distances refer to mapped points and can differ from walking distances. See [places](places-extraction.md), [street activity](street-activity-extraction.md), [property matching](properties.md), [winter comparisons](hpd-trends.md), [inspection results](inspection-results.md) and [release conditions](mvp-rights.md). Check current posted parking signs. A permit does not confirm ongoing work. Do not attribute nearby complaints to an individual building.
 
+## Real-time vector preview
+
+Append `?map=vector` before the investigation fragment to try MapLibre GL JS. Use `?map=leaflet` or omit the parameter for the existing map. Keep the same host and port when comparing saved addresses: local storage is scoped to the origin. If the vector archive or WebGL cannot initialize, the explorer falls back to Leaflet. Check the MapLibre credit to confirm which renderer is active.
+
+After the full `pnpm build:basemap`, install Tippecanoe (tested with 2.79.0; set `TIPPECANOE` for a custom executable). Build and serve the same release:
+
+```sh
+export NYC_VECTOR_DIR="$PWD/.alchemy/vector-map"
+pnpm build:vector-map
+# Keep the dataset variables from Prepare the data below.
+pnpm dev
+```
+
+The builder deduplicates the existing NYC blocks by feature ID and produces PMTiles v3 at zooms 12–15. Buildings begin at 14 and retain BIN and footprint ID. MapLibre renders fractional camera positions and overzooms the highest resolution tiles. Street labels use local fonts. The Worker reads bounded byte ranges from immutable 32 MiB R2 parts; the browser gets the archive digest from `/nyc/vector.json`. Rebuild both outputs together. The basemap remains separate from investigation evidence.
+
+For a disposable copy of an already imported Miniflare runtime, run `pnpm build` then `VECTOR_PREVIEW_RUNTIME=/absolute/path/to/copy node scripts/vector-preview.mjs`. This writes vector parts to the copy and listens on loopback port 8793. Never point it at a running server or an approved candidate.
+
+### Replay gestures
+
+Run each renderer separately to avoid competing for the GPU. Use the same seed and dimensions for both. `VULKAN=1` requests accelerated Chromium on Linux and rejects a software renderer. Omit it for the browser default. Set `CHROMIUM_PATH` for a system browser.
+
+```sh
+VULKAN=1 SEED=721 WIDTH=1440 SMOKE_URL='http://127.0.0.1:8793/?map=leaflet' pnpm benchmark:gestures
+VULKAN=1 SEED=721 WIDTH=1440 SMOKE_URL='http://127.0.0.1:8793/?map=vector' pnpm benchmark:gestures
+CITYWIDE=1 VECTOR_MAP=1 SMOKE_URL=http://127.0.0.1:8793 pnpm exec playwright test
+```
+
+The benchmark reports animation frame intervals, long tasks and exposed canvas edges during 24 mixed gestures. It cannot measure physical display latency or identify missing content inside an intact canvas. Test on actual phones before general rollout.
+
 ## Ask YurrNYC
 
 Select **Ask YurrNYC** after an address loads. Try “Any open violations?”, “When was the latest noise report?” and then “What about November within 100 m?” The last question keeps the noise topic and changes the map. **View evidence** restores the address selection, date, radius, layer visibility and release IDs from that answer. The explorer checks the investigation ID before opening the matching source rows.

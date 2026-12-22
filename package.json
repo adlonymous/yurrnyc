@@ -9,6 +9,8 @@
     "dev": "pnpm build && node scripts/dev-worker.mjs",
     "mcp": "node scripts/investigation-mcp.ts",
     "build:basemap": "node --max-old-space-size=7000 scripts/build-basemap.ts",
+    "build:vector-map": "node scripts/build-vector-map.ts",
+    "benchmark:gestures": "node scripts/benchmark-map-gestures.mjs",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
     "lint": "oxlint .",

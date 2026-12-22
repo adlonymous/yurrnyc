@@ -1,0 +1,140 @@
+import * as L from "leaflet"
+import { drawBasemap } from "./basemap"
+import { setupMapZoom } from "./map-zoom"
+
+/** Positions from investigation APIs use named coordinates; renderers own axis ordering. */
+export type Position = { latitude: number; longitude: number }
+export type MapEvidence = {
+  at: Position
+  popup: HTMLElement
+  color: string
+  radius: number
+  weight: number
+}
+export type BuildingChoices = (bin: string, content: HTMLElement) => void
+export type InvestigationMap = {
+  reset(): void
+  investigate(at: Position, radius: number, address: string, bin: string): void
+  recenter(): void
+  locate(at: Position, popup: HTMLElement): void
+  group(name: string): { clear(): void; add(point: MapEvidence): void }
+}
+export const sourceButton = '<button id="credits">NYC Open Data · Sources & changes</button>'
+export const osmCredit =
+  '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>'
+
+/** Keep Leaflet available for browsers without WebGL and for renderer comparisons. */
+export function leafletMap(choices: BuildingChoices): InvestigationMap {
+  const map = L.map("map", {
+    minZoom: 13,
+    maxZoom: 19,
+    zoomSnap: 0,
+    bounceAtZoomLimits: false,
+    scrollWheelZoom: false,
+    zoomAnimation: false,
+    zoomControl: false,
+    maxBounds: [
+      [40.44, -74.3],
+      [40.96, -73.66],
+    ],
+  }).setView([40.870331, -73.890127], 16)
+  map.attributionControl.setPrefix(
+    '<a href="/leaflet-license.txt" target="_blank" rel="noreferrer">Leaflet</a> · ' + sourceButton,
+  )
+  L.control.zoom({ position: "topright" }).addTo(map)
+  setupMapZoom(map)
+  L.control.scale({ imperial: false }).addTo(map)
+  new ResizeObserver(() => map.invalidateSize()).observe(map.getContainer())
+  const notice = document.getElementById("notice")!
+  void drawBasemap(map, notice, (bin, at) => {
+    const content = document.createElement("div")
+    content.className = "building-choices"
+    map.openPopup(content, at, { minWidth: Math.min(245, map.getSize().x - 66) })
+    choices(bin, content)
+  }).catch(() => {
+    notice.hidden = false
+  })
+  const overlays = L.layerGroup().addTo(map)
+  let bounds: L.LatLngBounds | undefined
+  let credited = false
+  function clearCredit() {
+    if (credited) map.attributionControl.removeAttribution(osmCredit)
+    credited = false
+  }
+  return {
+    reset() {
+      map.fire("buildingchange", { bin: "" })
+      map.closePopup()
+      overlays.clearLayers()
+      clearCredit()
+      bounds = undefined
+    },
+    investigate(at, radius, address, bin) {
+      map.fire("buildingchange", { bin })
+      const center = L.latLng(at.latitude, at.longitude)
+      bounds = L.circle(center, {
+        radius,
+        color: "#111",
+        weight: 2,
+        dashArray: "8 5",
+        fillOpacity: 0.025,
+        interactive: false,
+      })
+        .addTo(overlays)
+        .getBounds()
+      this.recenter()
+      L.marker([bounds.getNorth(), center.lng], {
+        icon: L.divIcon({
+          className: "radius-label",
+          html: `${radius} m`,
+          iconSize: [56, 23],
+          iconAnchor: [28, 12],
+        }),
+        interactive: false,
+        keyboard: false,
+        zIndexOffset: -1000,
+      }).addTo(overlays)
+      const tooltip = document.createElement("span")
+      tooltip.textContent = address
+      L.marker(center, {
+        title: address,
+        icon: L.divIcon({ className: "pin", iconSize: [34, 34], iconAnchor: [17, 36] }),
+      })
+        .addTo(overlays)
+        .bindTooltip(tooltip)
+    },
+    recenter() {
+      map.closePopup()
+      if (bounds) map.fitBounds(bounds, { padding: [22, 22], maxZoom: 18, animate: false })
+    },
+    locate(at, popup) {
+      const position = L.latLng(at.latitude, at.longitude)
+      map.setView(position, 18, { animate: false })
+      L.popup().setLatLng(position).setContent(popup).openOn(map)
+    },
+    group(name) {
+      const group = L.layerGroup().addTo(overlays)
+      return {
+        clear() {
+          group.clearLayers()
+          if (name === "amenities") clearCredit()
+        },
+        add({ at, color, radius, weight, popup }) {
+          L.circleMarker([at.latitude, at.longitude], {
+            radius,
+            weight,
+            color: "white",
+            fillColor: color,
+            fillOpacity: 1,
+          })
+            .bindPopup(popup)
+            .addTo(group)
+          if (name === "amenities" && !credited) {
+            map.attributionControl.addAttribution(osmCredit)
+            credited = true
+          }
+        },
+      }
+    },
+  }
+}

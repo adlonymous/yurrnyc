@@ -4,6 +4,7 @@ import { handleInvestigation } from "./investigations"
 import { searchAddresses } from "./address-search"
 import { handleNeighborhood } from "./neighborhood"
 import { handleProperties } from "./properties"
+import { vectorRange } from "./vector-map"
 import { DistanceRequest, distanceMeters } from "@yurrnyc/geospatial"
 
 const decodeRequest = Schema.decodeUnknownEffect(DistanceRequest)
@@ -12,6 +13,11 @@ type WorkerBindings = { INSPECTIONS: D1Database; SNAPSHOTS?: R2Bucket }
 function handleRequest(request: Request, env: WorkerBindings) {
   return Effect.gen(function* () {
     const path = new URL(request.url).pathname
+    const part = path.match(/^\/v1\/(map\/[a-f0-9]{64}\/\d{1,3})$/)?.[1]
+    if (part)
+      return yield* Effect.tryPromise(() => vectorRange(request, env.SNAPSHOTS, part)).pipe(
+        Effect.catch(() => Effect.succeed(new Response(null, { status: 503 }))),
+      )
     const release = path.match(/^\/v1\/amenities\/([a-f0-9]{64})\.ndjson$/)?.[1]
     if (release) {
       if (request.method !== "GET")

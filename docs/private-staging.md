@@ -11,6 +11,8 @@
 
 ## Prepare and review a refresh
 
+The optional MapLibre preview requires Tippecanoe 2.79.0 on the runner and `ENABLE_VECTOR_MAP=true` in addition to the refresh gate. For a manual build export `NYC_VECTOR_DIR` to a private release directory, run `pnpm build:vector-map` after the full basemap build, and keep that variable set during preparation. Check the digest in `nyc/vector.json`, R2 map parts, and authenticated HTTP 206 responses. The gateway must forward the Range header. Vector requests share the asset rate limit and the private no-store policy.
+
 The `private-refresh.yml` job is gated by `ENABLE_PRIVATE_REFRESH=true`. It runs manually or Mondays at 07:21 UTC. Install `uv` on the runner. Each run downloads into a new private directory, rebuilds the full basemap, prepares a candidate and verifies local restore. `complete.json` is written only after all download steps succeed. Failed downloads and failed validations leave the previous release untouched. The workflow stores the source directory path alongside the release. Review disk usage and remove failed candidates under the retention policy.
 
 The job refreshes source corrections and inventories within the reviewed study windows. It does not advance the date picker, the NYPD split or the pinned Geofabrik version automatically. Update the dated OSM URL and digest together before expiration. Check source receipts, retrieval dates, coverage windows and licensing before approving a release. Reject stale data even if a replay succeeds.

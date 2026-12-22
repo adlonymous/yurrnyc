@@ -5,7 +5,10 @@ const seed = Number(process.env.SEED ?? 721)
 let state = seed
 const random = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296
 const width = Number(process.env.WIDTH ?? 1440)
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH,
+  args: process.env.VULKAN === "1" ? ["--enable-gpu", "--use-angle=vulkan"] : [],
+})
 try {
   const page = await browser.newPage({
     viewport: { width, height: 850 },
@@ -14,9 +17,19 @@ try {
     deviceScaleFactor: width < 600 ? 2 : 1,
   })
   const errors = []
+  const gpu = await page.evaluate(() => {
+    const gl = document.createElement("canvas").getContext("webgl2")
+    const info = gl?.getExtension("WEBGL_debug_renderer_info")
+    return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : "unknown"
+  })
+  if (process.env.VULKAN === "1" && /swiftshader|llvmpipe|unknown/i.test(gpu))
+    throw new Error("Hardware acceleration unavailable")
   page.on("pageerror", (e) => errors.push(e.message))
   await page.goto(process.env.SMOKE_URL ?? "http://127.0.0.1:8792/", { waitUntil: "networkidle" })
   await page.locator(".pin").first().waitFor()
+  const renderer = (await page.locator(".maplibregl-canvas").count()) ? "vector" : "leaflet"
+  if (new URL(page.url()).searchParams.get("map") === "vector" && renderer !== "vector")
+    throw new Error("Vector benchmark fell back to Leaflet")
   const box = await page.locator("#map").boundingBox()
   const cdp = await page.context().newCDPSession(page)
   await page.evaluate(() => {
@@ -42,7 +55,7 @@ try {
     let last = performance.now()
     function sample() {
       const now = performance.now()
-      const c = map.querySelector("canvas.city").getBoundingClientRect(),
+      const c = map.querySelector("canvas.city,canvas.maplibregl-canvas").getBoundingClientRect(),
         r = map.getBoundingClientRect()
       const gap = Math.max(
         0,
@@ -51,7 +64,14 @@ try {
         c.top - r.top,
         r.bottom - c.bottom,
       )
-      stats.frames.push([stats.phase, Math.round(now - last), Math.round(gap), Math.round(c.width)])
+      const marker = map.querySelector(".pin").getBoundingClientRect()
+      stats.frames.push([
+        stats.phase,
+        Math.round(now - last),
+        Math.round(gap),
+        Math.round(marker.left),
+        Math.round(marker.top),
+      ])
       last = now
       requestAnimationFrame(sample)
     }
@@ -121,12 +141,14 @@ try {
   await frames(24)
   const { frames: results, long, pinches, wheels } = await page.evaluate(() => window.gestureStats)
   console.log({
+    gpu,
+    renderer,
     seed,
     width,
     pinches,
     wheels,
     errors,
-    long,
+    longTasks: long.length,
     frames: results.length,
     maxGap: Math.max(...results.map((f) => f[2])),
   })
@@ -137,7 +159,7 @@ try {
         p95: samples[Math.floor(samples.length * 0.05)][1],
         worst: samples[0].slice(0, 2),
         over33: samples.filter((f) => f[1] > 33).length,
-        changed: samples.some((f) => f[3] !== samples[0][3]),
+        changed: samples.some((f) => f[3] !== samples[0][3] || f[4] !== samples[0][4]),
       })
   }
   if (errors.length || !pinches || !wheels || results.some((f) => f[2] > 1)) process.exitCode = 1

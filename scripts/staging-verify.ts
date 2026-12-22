@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto"
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs"
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs"
 import { join } from "node:path"
 import { DatabaseSync } from "node:sqlite"
 import { stagingDigest, stagingRoot } from "./staging-export.ts"
@@ -12,6 +12,20 @@ process.env.STAGING_RELEASE ??= digest
 const { manifest, importFiles, amenities } = await readStagingManifest(
   `staging-${digest.slice(0, 16)}`,
 )
+const vectorManifest = "apps/api/dist/public/nyc/vector.json"
+const parts = manifest.objects.filter((object) => object.key.startsWith("map/"))
+if (parts.length || existsSync(vectorManifest)) {
+  const { sha256 } = JSON.parse(readFileSync(vectorManifest, "utf8"))
+  const archive = createHash("sha256")
+  for (let index = 0; index < parts.length; index++) {
+    const part = parts.find((object) => object.key === `map/${sha256}/${index}`)
+    if (!part || part.chunks.length !== 1 || part.chunks[0] !== part.sha256)
+      throw new Error("Missing staging vector part")
+    archive.update(readFileSync(join(stagingRoot, "archive", part.sha256)))
+  }
+  if (!parts.length || archive.digest("hex") !== sha256)
+    throw new Error("Staging PMTiles digest mismatch")
+}
 for (const object of manifest.objects) {
   const original = createHash("sha256")
   for (const chunk of object.chunks) {

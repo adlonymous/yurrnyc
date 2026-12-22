@@ -31,7 +31,7 @@ export async function handleStagingRequest(
     if (difference !== 0) return deny(403)
     const path = new URL(request.url).pathname
     const api = path === "/health" || path.startsWith("/v1/")
-    const limit = api ? env.API_LIMIT : env.ASSET_LIMIT
+    const limit = api && !path.startsWith("/v1/map/") ? env.API_LIMIT : env.ASSET_LIMIT
     if (!(await limit.limit({ key: "private-staging" })).success) return deny(429)
     if (request.method === "POST") {
       const length = Number(request.headers.get("content-length") ?? NaN)

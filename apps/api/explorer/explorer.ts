@@ -1,4 +1,4 @@
-import * as L from "leaflet"
+import { leafletMap, osmCredit, sourceButton, type BuildingChoices } from "./investigation-map"
 import {
   createIcons,
   Search,
@@ -10,7 +10,6 @@ import {
   MessagesSquare,
   X,
 } from "lucide"
-import { drawBasemap } from "./basemap"
 import { activityChart, evidenceDate, monthlyEvidence } from "./evidence-timeline"
 import { summarizeHousing } from "../src/hpd-events"
 import type { NycAddressPoint } from "../src/nyc-address"
@@ -22,7 +21,6 @@ import {
 } from "./investigation-agent"
 import { rememberAddress, setupDiscovery } from "./address-discovery"
 import { setupShortlist } from "./shortlist"
-import { setupMapZoom } from "./map-zoom"
 import { normalizeListingAddress } from "../src/nyc-address"
 import { renderProperties } from "./properties"
 import { renderHousingTrends } from "./housing-trends"
@@ -46,22 +44,6 @@ const field = document.querySelector("input")!
 const dates = document.querySelector("select")!
 const dialog = document.querySelector("dialog")!
 el("close").onclick = () => dialog.close()
-const map = L.map("map", {
-  minZoom: 13,
-  maxZoom: 19,
-  zoomSnap: 0,
-  bounceAtZoomLimits: false,
-  scrollWheelZoom: false,
-  zoomAnimation: false,
-  zoomControl: false,
-  maxBounds: [
-    [40.44, -74.3],
-    [40.96, -73.66],
-  ],
-}).setView([40.870331, -73.890127], 16)
-map.attributionControl.setPrefix(
-  '<a href="/leaflet-license.txt" target="_blank" rel="noreferrer">Leaflet</a> · <button id="credits">NYC Open Data · Sources & changes</button>',
-)
 el("map").addEventListener(
   "click",
   (event) => {
@@ -74,22 +56,21 @@ el("map").addEventListener(
   },
   true,
 )
-L.control.zoom({ position: "topright" }).addTo(map)
-setupMapZoom(map)
-L.control.scale({ imperial: false }).addTo(map)
-new ResizeObserver(() => map.invalidateSize()).observe(el("map"))
 const buildingChoices = setupDiscovery(field, ({ address, addressVersion, addressPointId }) =>
   search({ address, addressVersion, addressPointId }),
 )
-void drawBasemap(map, el("notice"), (bin, at) => {
-  const content = document.createElement("div")
-  content.className = "building-choices"
-  map.openPopup(content, at, { minWidth: Math.min(245, map.getSize().x - 66) })
+const choices: BuildingChoices = (bin, content) =>
   void buildingChoices(bin, origin.addressVersion, content)
-}).catch(() => {
-  el("notice").hidden = false
-})
-const overlays = L.layerGroup().addTo(map)
+const map =
+  new URLSearchParams(location.search).get("map") === "vector"
+    ? await import("./vector-map.js")
+        .then((m) => m.vectorMap(choices, sourceButton, osmCredit))
+        .catch((error) => {
+          console.warn("Vector map unavailable; using Leaflet", error)
+          el("map").replaceChildren()
+          return leafletMap(choices)
+        })
+    : leafletMap(choices)
 const topics = {
   noise: ["Noise", "#8635ad", "N"],
   illegal_parking: ["Illegal parking", "#0057b8", "P"],
@@ -264,11 +245,9 @@ function records(title: string, page: Page, items: RecordItem[]) {
       if ("location" in item) {
         const locate = button("Show on map", () => {
           dialog.close()
-          const position = L.latLng(item.location.latitude, item.location.longitude)
-          map.setView(position, 18, { animate: false })
           const info = document.createElement("div")
           info.textContent = `${describe(item)} · ${evidenceDate(item)} · ID ${item.sourceId}`
-          L.popup().setLatLng(position).setContent(info).openOn(map)
+          map.locate(item.location, info)
           el("map").scrollIntoView({ block: "nearest" })
         })
         locate.className = "locate"
@@ -388,10 +367,10 @@ function renderLayers(services: Result, inspections: Result) {
       points.get(key)!.items.push(item)
     }
   }
-  const markers = L.layerGroup().addTo(overlays)
+  const markers = map.group("reports")
   const topicOf = (item: Nearby) => ("topic" in item ? item.topic : "rodents")
   function update() {
-    markers.clearLayers()
+    markers.clear()
     el("visibility").textContent = target.querySelector("input:checked") ? "Hide all" : "Show all"
     for (const { location, items } of points.values()) {
       const visible = items.filter((i) => !hidden.has(topicOf(i)))
@@ -411,15 +390,13 @@ function renderLayers(services: Result, inspections: Result) {
       for (const item of visible)
         frequencies.set(topicOf(item), (frequencies.get(topicOf(item)) ?? 0) + 1)
       const dominant = [...frequencies].sort((a, b) => b[1] - a[1])[0]![0]
-      L.circleMarker([location.latitude, location.longitude], {
+      markers.add({
+        at: location,
+        popup,
         radius: Math.min(11, 3.8 + Math.log2(visible.length)),
         weight: 1.5,
-        color: "white",
-        fillColor: topics[dominant][1],
-        fillOpacity: 1,
+        color: topics[dominant][1],
       })
-        .bindPopup(popup)
-        .addTo(markers)
     }
   }
   for (const key of Object.keys(topics) as Topic[]) {
@@ -655,13 +632,11 @@ async function explore() {
   const status = el("status")
   active = []
   shortlist.update(null)
-  map.fire("buildingchange", { bin: "" })
-  map.closePopup()
+  map.reset()
   question.disabled = true
   el("context").textContent = ""
   status.textContent = "Loading records…"
   el("panel").hidden = true
-  overlays.clearLayers()
   el("center").hidden = true
   const load = (capability: string) =>
     fetchRecords(
@@ -719,7 +694,6 @@ async function explore() {
   el("context").textContent =
     `${first.resolution.address} · ${radius} m · ${dates.selectedOptions[0]!.textContent}`
   const { address, bin, zip, location } = first.resolution
-  map.fire("buildingchange", { bin })
   rememberAddress({
     address,
     bin,
@@ -732,42 +706,9 @@ async function explore() {
     .split(",")
   document.querySelector("h1")!.textContent = street!.replace(/Grand Conc$/, "Grand Concourse")
   el("identity").textContent = `${borough?.trim() ?? ""} ${zip}  ·  BIN ${bin}`
-  const center = L.latLng(location.latitude, location.longitude)
-  const ring = L.circle(center, {
-    radius,
-    color: "#111",
-    weight: 2,
-    dashArray: "8 5",
-    fillOpacity: 0.025,
-    interactive: false,
-  }).addTo(overlays)
-  const recenter = () =>
-    map.fitBounds(ring.getBounds(), { padding: [22, 22], maxZoom: 18, animate: false })
+  map.investigate(location, radius, address, bin)
   el("center").hidden = false
-  el("center").onclick = () => {
-    map.closePopup()
-    recenter()
-  }
-  recenter()
-  L.marker([ring.getBounds().getNorth(), center.lng], {
-    icon: L.divIcon({
-      className: "radius-label",
-      html: `${radius} m`,
-      iconSize: [56, 23],
-      iconAnchor: [28, 12],
-    }),
-    interactive: false,
-    keyboard: false,
-    zIndexOffset: -1000,
-  }).addTo(overlays)
-  const tooltip = document.createElement("span")
-  tooltip.textContent = address
-  L.marker(center, {
-    title: address,
-    icon: L.divIcon({ className: "pin", iconSize: [34, 34], iconAnchor: [17, 36] }),
-  })
-    .addTo(overlays)
-    .bindTooltip(tooltip)
+  el("center").onclick = () => map.recenter()
   renderHousing(results[2]!)
   renderLayers(results[0]!, results[1]!)
   const share = el("share") as HTMLButtonElement
@@ -796,7 +737,6 @@ async function explore() {
   renderNeighborhood(
     el("nearby"),
     map,
-    overlays,
     {
       origin,
       radiusMeters: radius,

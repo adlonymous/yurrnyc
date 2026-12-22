@@ -142,6 +142,11 @@ export async function reconcileStaging(input: {
   const chunks = new Set(manifest.objects.flatMap((item) => item.chunks))
   if (chunks.size > 450) throw new Error("Staging R2 request budget exceeded")
   for (const sha of chunks) await upload(`chunks/${sha}`, join(stagingRoot, "archive", sha), sha)
+  for (const part of manifest.objects.filter((o) => /^map\/[a-f0-9]{64}\/\d{1,3}$/.test(o.key))) {
+    if (part.chunks.length !== 1 || part.chunks[0] !== part.sha256)
+      throw new Error("Invalid staging vector part")
+    await upload(part.key, join(stagingRoot, "archive", part.sha256), part.sha256)
+  }
   await upload(amenities.key, join(stagingRoot, "archive", amenities.sha256), amenities.sha256)
   await upload("manifest.json", manifestPath, release)
   return release

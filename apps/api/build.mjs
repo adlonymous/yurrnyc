@@ -6,12 +6,20 @@ await Promise.all([
   build({ ...options, entryPoints: ["src/worker.ts"], outfile: "dist/worker.js" }),
   build({
     ...options,
+    entryPoints: ["explorer/vector-map.ts"],
+    outfile: "dist/public/vector-map.js",
+    legalComments: "eof",
+  }),
+  build({
+    ...options,
     entryPoints: ["explorer/explorer.ts", "explorer/style.css"],
     outdir: "dist/public",
+    external: ["./vector-map.js"],
     loader: { ".png": "dataurl", ".woff2": "dataurl" },
   }),
 ])
 await copyFile("explorer/index.html", "dist/public/index.html")
+await copyFile("node_modules/maplibre-gl/LICENSE.txt", "dist/public/maplibre-license.txt")
 for (const dep of ["leaflet", "lucide", "@fontsource-variable/archivo"]) {
   await copyFile(`node_modules/${dep}/LICENSE`, `dist/public/${dep.split("/").pop()}-license.txt`)
 }

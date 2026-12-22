@@ -56,6 +56,20 @@ it("protects the built Worker and asset router together in workerd", async () =>
     expect(file.headers.get("Cache-Control")).toBe("private, no-store")
     expect(file.headers.get("Link")).toContain("odbl")
     expect(await file.text()).toBe(data)
+    const part = `map/${snapshot}/0`
+    await bucket.put(part, "PMTiles-archive")
+    const vectorUrl = `https://internal/v1/${part}`
+    expect((await runtime.dispatchFetch(vectorUrl)).status).toBe(403)
+    const range = await runtime.dispatchFetch(vectorUrl, {
+      headers: { "X-Yurr-Staging-Key": key, Range: "bytes=1-3" },
+    })
+    expect(range.status).toBe(206)
+    expect(range.headers.get("Content-Range")).toBe("bytes 1-3/15")
+    expect(range.headers.get("Cache-Control")).toBe("private, no-store")
+    expect(await range.text()).toBe("MTi")
+    expect(
+      (await runtime.dispatchFetch(vectorUrl, { headers: { "X-Yurr-Staging-Key": key } })).status,
+    ).toBe(416)
     for (const path of ["/", "/explorer.js", "/health"]) {
       const url = `https://internal${path}`
       expect((await runtime.dispatchFetch(url)).status).toBe(403)

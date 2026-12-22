@@ -15,6 +15,7 @@ jobs:
     timeout-minutes: 180
     env:
       STAGING_SOURCES: /var/lib/yurr-staging/sources
+      ENABLE_VECTOR_MAP: ${{ vars.ENABLE_VECTOR_MAP }}
       TURBO_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v6
@@ -34,6 +35,10 @@ jobs:
           node scripts/refresh-sources.ts "$STAGING_SOURCES"
           test -f "$STAGING_SOURCES/complete.json"
           pnpm build:basemap
+          if [[ "$ENABLE_VECTOR_MAP" == "true" ]]; then
+            export NYC_VECTOR_DIR="$STAGING_SOURCES/vector-map"
+            pnpm build:vector-map
+          fi
           node --max-old-space-size=16384 scripts/staging-prepare.ts
           node scripts/staging-verify.ts
           release=$(sha256sum .alchemy/private-candidate/manifest.json | cut -d' ' -f1)

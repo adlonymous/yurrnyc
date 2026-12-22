@@ -8,7 +8,8 @@ test("citywide renter investigation, local notes, pins and seven neighborhood la
   test.setTimeout(90000)
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
-  await page.goto("/")
+  await page.goto(process.env.VECTOR_MAP ? "/?map=vector" : "/")
+  if (process.env.VECTOR_MAP) await expect(page.locator(".maplibregl-canvas")).toBeVisible()
   await expect(page.locator("#housing")).toContainText("28", { timeout: 15000 })
   await expect(page.locator("#properties summary").first()).toBeVisible()
   await page.locator("#trends summary").first().click()
@@ -38,7 +39,7 @@ test("citywide renter investigation, local notes, pins and seven neighborhood la
       .update(await file.body())
       .digest("hex"),
   ).toBe(digest)
-  await expect(page.locator(".leaflet-control-attribution")).toContainText(
+  await expect(page.locator(".leaflet-control-attribution,.vector-credit")).toContainText(
     "OpenStreetMap contributors",
   )
   await page.locator("#credits").click()
