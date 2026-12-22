@@ -1,6 +1,7 @@
 import type { D1Database } from "@cloudflare/workers-types"
 import { Effect, Schema } from "effect"
 import { GeographicPoint, distanceMeters } from "@yurrnyc/geospatial"
+import { AddressOrigin, resolveAddress } from "./resolve-address"
 import {
   inInspectionBounds,
   inspectionSearchCells,
@@ -11,7 +12,10 @@ import {
 const InvestigationRequest = Schema.Struct({
   city: Schema.Literal("us-ny-nyc"),
   capability: Schema.Literal("rodent_inspections"),
-  area: Schema.Struct({ origin: GeographicPoint, radiusMeters: Schema.Number }),
+  area: Schema.Struct({
+    origin: Schema.Union([GeographicPoint, AddressOrigin]),
+    radiusMeters: Schema.Number,
+  }),
   period: Schema.Struct({ fromInclusive: Schema.String, toExclusive: Schema.String }),
   snapshotId: Schema.optional(Schema.String),
   cursor: Schema.optional(Schema.String),
@@ -23,11 +27,20 @@ type Manifest = { snapshotId: string; fromInclusive: string; toExclusive: string
 
 async function investigate(db: D1Database, input: typeof InvestigationRequest.Type) {
   const {
-    area: { origin, radiusMeters },
+    area: { origin: requested, radiusMeters },
     period,
     snapshotId,
     cursor,
   } = input
+  if (
+    cursor !== undefined &&
+    "address" in requested &&
+    (!requested.addressVersion || !requested.addressPointId)
+  )
+    return invalid()
+  const resolved = "address" in requested ? await resolveAddress(db, requested) : undefined
+  if (resolved instanceof Response) return resolved
+  const origin = "latitude" in requested ? requested : resolved!.resolution.location
   const { latitude, longitude } = origin
   if (
     !inInspectionBounds(latitude, longitude) ||
@@ -56,7 +69,7 @@ async function investigate(db: D1Database, input: typeof InvestigationRequest.Ty
   const query = {
     city: input.city,
     capability: input.capability,
-    area: { origin: { latitude, longitude }, radiusMeters },
+    area: { origin: resolved?.origin ?? { latitude, longitude }, radiusMeters },
     period: { fromInclusive: period.fromInclusive, toExclusive: period.toExclusive },
     snapshotId: snapshot.snapshotId,
   }
@@ -104,10 +117,15 @@ async function investigate(db: D1Database, input: typeof InvestigationRequest.Ty
     query,
     semanticVersion,
     snapshot,
+    resolution: resolved?.resolution,
     total,
     evidence,
     nextCursor: offset + evidence.length < total ? `${queryId}:${offset + evidence.length}` : null,
     warnings: [
+      ...(resolved ? ["Nearby inspections are not attributed to this building or parcel."] : []),
+      ...(resolved && resolved.resolution.footprints.length === 0
+        ? ["Footprint and parcel link unresolved."]
+        : []),
       "Only NYC study-area records with usable coordinates are included.",
       "Inspection counts do not indicate positive findings.",
     ],

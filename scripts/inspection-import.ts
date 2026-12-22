@@ -18,6 +18,7 @@ const sha256 = (data: string | Buffer) => createHash("sha256").update(data).dige
 export async function initializeInspections(runtime: ImportTarget) {
   const db = await runtime.getD1Database("INSPECTIONS")
   await db.exec(readFileSync("apps/api/migrations/0001_inspection_releases.sql", "utf8"))
+  await db.exec(readFileSync("apps/api/migrations/0002_nyc_addresses.sql", "utf8"))
 }
 
 /** Validate a complete extract, archive it, then publish with one D1 statement. */
