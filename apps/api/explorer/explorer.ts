@@ -49,6 +49,7 @@ const map = L.map("map", {
   minZoom: 13,
   maxZoom: 19,
   zoomSnap: 0.25,
+  wheelDebounceTime: 20,
   zoomAnimation: false,
   zoomControl: false,
   maxBounds: [

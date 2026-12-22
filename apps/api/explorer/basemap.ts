@@ -47,6 +47,8 @@ export async function drawBasemap(
   preview.className = "city"
   let detailCenter: L.Point | undefined
   let detailZoom = 0
+  let detailWidth = 0
+  let detailHeight = 0
   let selected = ""
   map.on("buildingchange", (e) => {
     selected = (e as L.LeafletEvent & { bin: string }).bin
@@ -102,6 +104,7 @@ export async function drawBasemap(
   const loading = new Map<string, Promise<void>>()
   let painted: L.Point | undefined
   let paintedZoom = 0
+  let paintedMargin = 0
   let revision = 0
   let frame = 0
   let moving = false
@@ -112,7 +115,10 @@ export async function drawBasemap(
     const bin = hitTest(e.latlng)
     if (bin) selectBuilding(bin, e.latlng)
   })
-  function marginPixels() {
+  function marginPixels(zoom: number, preview: boolean) {
+    // Wide views contain many thousands of features. Reserve the large drag
+    // buffer for the cheap overview and close-up building views.
+    if (!preview && overviewReady && zoom < 17) return zoom < 15 ? 96 : 160
     return Math.min(512, Math.max(320, Math.ceil(map.getSize().x * 0.45)))
   }
   function paintNow() {
@@ -136,20 +142,20 @@ export async function drawBasemap(
     settle = window.setTimeout(() => {
       moving = false
       if (needsDetail) schedule()
-    }, 90)
+    }, 32)
     if (!painted) return schedule()
     if (paintedZoom !== map.getZoom()) return paintNow()
     const offset = map.project(map.getCenter()).subtract(painted)
     const distance = Math.max(Math.abs(offset.x), Math.abs(offset.y))
     // Leaflet has already translated the pane. Deferring a large motion by even
     // one animation frame exposes the canvas edge to the compositor.
-    if (distance >= marginPixels() * 0.8) return paintNow()
-    if (distance >= marginPixels() * 0.4) schedule()
+    if (distance >= paintedMargin * 0.8) return paintNow()
+    if (distance >= paintedMargin * 0.4) schedule()
   }
   async function render(inMotion = false) {
     const current = ++revision
     const zoom = map.getZoom()
-    const margin = marginPixels()
+    const detailMargin = marginPixels(zoom, false)
     const size = map.getSize()
     const center = map.project(map.getCenter(), zoom)
     const quick =
@@ -159,11 +165,12 @@ export async function drawBasemap(
       (zoom < 16.5 ||
         detailZoom !== zoom ||
         needsDetail ||
-        center.distanceTo(detailCenter) > margin)
+        center.distanceTo(detailCenter) > detailMargin)
+    const margin = quick ? marginPixels(zoom, true) : detailMargin
     if (quick) needsDetail = true
     const surface = quick ? preview : detail
     const origin = center.subtract(size.divideBy(2))
-    const padding = L.point(margin + 32, margin + 32)
+    const padding = L.point(detailMargin + 32, detailMargin + 32)
     const bounds = L.latLngBounds(
       map.unproject(origin.subtract(padding), zoom),
       map.unproject(origin.add(size).add(padding), zoom),
@@ -171,6 +178,25 @@ export async function drawBasemap(
     const pending: Promise<void>[] = []
     const missingStreets: string[] = []
     const tiles: Block[] = []
+    const ratio = map.getZoomScale(zoom, detailZoom)
+    const delta = detailCenter?.multiplyBy(ratio).subtract(center)
+    const oldWidth = detailWidth * ratio
+    const oldHeight = detailHeight * ratio
+    const covered =
+      quick &&
+      delta &&
+      oldWidth >= size.x + 2 * (margin + Math.abs(delta.x)) &&
+      oldHeight >= size.y + 2 * (margin + Math.abs(delta.y))
+    if (quick && !covered) {
+      const buffer = L.point(margin + 32, margin + 32)
+      const nw = map.unproject(origin.subtract(buffer), zoom)
+      const se = map.unproject(origin.add(size).add(buffer), zoom)
+      for (let x = Math.floor(nw.lng * 50); x <= Math.floor(se.lng * 50); x++)
+        for (let y = Math.floor(se.lat * 50); y <= Math.floor(nw.lat * 50); y++) {
+          const key = `${x}_${y}`
+          if (overview[key]) missingStreets.push(key)
+        }
+    }
     for (let x = Math.floor(bounds.getWest() * 50); x <= Math.floor(bounds.getEast() * 50); x++) {
       for (
         let y = Math.floor(bounds.getSouth() * 50);
@@ -178,8 +204,6 @@ export async function drawBasemap(
         y++
       ) {
         const key = `${x}_${y}`
-        if (quick && overview[key]) missingStreets.push(key)
-        if (quick && zoom < 16.5) continue
         for (const layer of ["streets", "buildings"]) {
           if (layer === "streets" ? !streets.has(key) : zoom < 15 || !buildings.has(key)) continue
           const file = `${layer}-${key}`
@@ -220,10 +244,11 @@ export async function drawBasemap(
         return ready
     }
     if (quick && pending.length) void Promise.allSettled(pending)
-    while (cache.size > Math.max(64, tiles.length + pending.length))
+    while (cache.size > Math.max(96, tiles.length + pending.length))
       cache.delete(cache.keys().next().value!)
     painted = center
     paintedZoom = zoom
+    paintedMargin = margin
     const features = new Map<number, Feature>()
     for (const tile of tiles)
       for (const { feature, west, east, south, north } of tile) {
@@ -248,8 +273,10 @@ export async function drawBasemap(
     L.DomUtil.setPosition(surface, map.containerPointToLayerPoint([-margin, -margin]))
     const ctx = surface.getContext("2d")!
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    ctx.fillStyle = "#a5d5ee"
-    ctx.fillRect(0, 0, width + margin * 2, height + margin * 2)
+    if (!covered) {
+      ctx.fillStyle = "#a5d5ee"
+      ctx.fillRect(0, 0, width + margin * 2, height + margin * 2)
+    }
     ctx.translate(margin, margin)
     const project = ([lng, lat]: Coord) => map.project([lat, lng], zoom).subtract(origin)
     ctx.fillStyle = "#f1f0ea"
@@ -257,14 +284,10 @@ export async function drawBasemap(
     ctx.save()
     ctx.translate(reference.x * scale - origin.x, reference.y * scale - origin.y)
     ctx.scale(scale, scale)
-    for (const path of coastline) ctx.fill(path, "evenodd")
-    if (quick && detailCenter) {
+    if (!covered) for (const path of coastline) ctx.fill(path, "evenodd")
+    if (quick && delta) {
       drawOutlines(ctx, missingStreets, scale)
       ctx.restore()
-      const ratio = map.getZoomScale(zoom, detailZoom)
-      const delta = detailCenter.multiplyBy(ratio).subtract(center)
-      const oldWidth = (detail.width / dpr) * ratio,
-        oldHeight = (detail.height / dpr) * ratio
       ctx.drawImage(
         detail,
         (width - oldWidth) / 2 + delta.x,
@@ -276,6 +299,8 @@ export async function drawBasemap(
       return
     }
     detailCenter = center
+    detailWidth = width + margin * 2
+    detailHeight = height + margin * 2
     detailZoom = zoom
     needsDetail = false
     if (preview.isConnected) preview.replaceWith(detail)

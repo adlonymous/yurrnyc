@@ -85,11 +85,23 @@ test("streets cover the map throughout a long drag before pointer release", asyn
   }
   await page.mouse.up()
   await page.locator(".leaflet-control-zoom-out").click()
+  await page.waitForFunction((canvas) => canvas.isConnected, detail)
   await page.mouse.move(box.x + 40, box.y + 160)
   await page.mouse.down()
+  await detail.evaluate((canvas) => {
+    const observer = new MutationObserver((records) => {
+      if (records.some((record) => Array.from(record.removedNodes).includes(canvas))) {
+        canvas.setAttribute("data-preview-used", "true")
+        observer.disconnect()
+      }
+    })
+    observer.observe(document.querySelector(".leaflet-tile-pane")!, { childList: true })
+  })
   await page.mouse.move(box.x + box.width - 40, box.y + 160)
-  await page.waitForFunction((canvas) => !canvas.isConnected, detail)
-  await page.waitForFunction((canvas) => canvas.isConnected, detail)
+  await page.waitForFunction(
+    (canvas) => canvas.isConnected && canvas.hasAttribute("data-preview-used"),
+    detail,
+  )
   await page.mouse.up()
   expect(await map.getAttribute("data-pan-gap")).toBeNull()
 })
