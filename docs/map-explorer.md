@@ -18,7 +18,7 @@ Select a month in the records panel to filter the list. The map keeps its origin
 
 Append `?map=vector` before the investigation fragment to try MapLibre GL JS. Use `?map=leaflet` or omit the parameter for the existing map. Keep the same host and port when comparing saved addresses: local storage is scoped to the origin. If the vector archive or WebGL cannot initialize, the explorer falls back to Leaflet. Check the MapLibre credit to confirm which renderer is active.
 
-After the full `pnpm build:basemap`, install Tippecanoe (tested with 2.79.0; set `TIPPECANOE` for a custom executable). Build and serve the same release:
+After the full `pnpm build:basemap`, install `uv` and Tippecanoe (tested with 2.79.0; set `TIPPECANOE` for a custom executable). Build and serve the same release:
 
 ```sh
 export NYC_VECTOR_DIR="$PWD/.alchemy/vector-map"
@@ -28,6 +28,8 @@ pnpm dev
 ```
 
 The builder deduplicates the existing NYC blocks by feature ID and produces PMTiles v3 at zooms 12–15. Buildings begin at 14 and retain BIN and footprint ID. MapLibre renders fractional camera positions and overzooms the highest resolution tiles. Street labels use local fonts. The Worker reads bounded byte ranges from immutable 32 MiB R2 parts; the browser gets the archive digest from `/nyc/vector.json`. Rebuild both outputs together. The basemap remains separate from investigation evidence.
+
+The same build uses Pillow through `uv` to draw `/nyc/overview.png` from the land, street and park blocks. MapLibre keeps this image under the vector tiles so newly exposed areas show a coarse street map during rapid zoom-outs. The image covers NYC only. Rebuild older vector releases to include it.
 
 For a disposable copy of an already imported Miniflare runtime, run `pnpm build` then `VECTOR_PREVIEW_RUNTIME=/absolute/path/to/copy node scripts/vector-preview.mjs`. This writes vector parts to the copy and listens on loopback port 8793. Never point it at a running server or an approved candidate.
 

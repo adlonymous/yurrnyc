@@ -1,5 +1,65 @@
 import { test, expect } from "@playwright/test"
 
+test("fast zoom out keeps the Bronx streets visible while new tiles are pending", async ({
+  page,
+}) => {
+  test.skip(!process.env.VECTOR_MAP, "Requires the vector map release")
+  await page.setViewportSize({ width: 1440, height: 850 })
+  await page.goto("/?map=vector", { waitUntil: "networkidle" })
+  const canvas = page.locator(".maplibregl-canvas")
+  await expect(canvas).toBeVisible()
+  const box = (await canvas.boundingBox())!
+  let release!: () => void
+  const hold = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  let pending = 0
+  await page.route("**/v1/map/**", async (route) => {
+    pending++
+    await hold
+    await route.continue()
+  })
+  try {
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    for (let i = 0; i < 4; i++) await page.mouse.wheel(0, 100)
+    await expect.poll(() => pending).toBeGreaterThan(0)
+    await page.evaluate(async () => {
+      for (let i = 0; i < 10; i++) await new Promise(requestAnimationFrame)
+    })
+    // At minimum zoom this strip is inland, beyond the original viewport.
+    const image = await page.screenshot({
+      clip: {
+        x: box.x + box.width / 2 + 95,
+        y: box.y + box.height / 2 - 80,
+        width: 85,
+        height: 160,
+      },
+    })
+    const pixels = await page.evaluate(async (encoded) => {
+      const bitmap = await createImageBitmap(
+        await (await fetch(`data:image/png;base64,${encoded}`)).blob(),
+      )
+      const canvas = document.createElement("canvas")
+      canvas.width = bitmap.width
+      canvas.height = bitmap.height
+      const ctx = canvas.getContext("2d")!
+      ctx.drawImage(bitmap, 0, 0)
+      const { data } = ctx.getImageData(0, 0, bitmap.width, bitmap.height)
+      let blue = 0,
+        streets = 0
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 2]! - data[i]! > 50) blue++
+        if (data[i]! >= 249 && data[i + 1]! >= 249 && data[i + 2]! >= 249) streets++
+      }
+      return { blue, streets }
+    }, image.toString("base64"))
+    expect(pixels.blue).toBeLessThan(150)
+    expect(pixels.streets).toBeGreaterThan(50)
+  } finally {
+    release()
+  }
+})
+
 test("local vector tiles support building selection and evidence popups", async ({ page }) => {
   test.skip(!process.env.VECTOR_MAP, "Requires the vector map release")
   await page.setViewportSize({ width: 1440, height: 850 })

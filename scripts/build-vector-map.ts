@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process"
+import { execFileSync, spawn } from "node:child_process"
 import { once } from "node:events"
 import { readFile, mkdir, rename, rm, writeFile } from "node:fs/promises"
 import { createReadStream } from "node:fs"
@@ -9,6 +9,11 @@ import { gunzipSync } from "node:zlib"
 const root = process.env.NYC_BASEMAP_OUTPUT ?? "apps/api/dist/public/nyc"
 const output = process.env.NYC_VECTOR_DIR ?? ".alchemy/vector-map"
 await mkdir(output, { recursive: true })
+execFileSync(
+  "uv",
+  ["run", "--no-project", "--with", "pillow==12.1.1", "python", "scripts/vector-overview.py", root],
+  { stdio: "inherit" },
+)
 const temp = join(output, `build-${process.pid}.pmtiles`)
 const tip = spawn(
   process.env.TIPPECANOE ?? "tippecanoe",

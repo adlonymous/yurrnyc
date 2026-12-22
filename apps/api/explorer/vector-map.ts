@@ -62,12 +62,24 @@ function style(release: string): StyleSpecification {
   return {
     version: 8,
     sources: {
+      overview: {
+        type: "image",
+        url: "/nyc/overview.png",
+        // Projected bounds of the single texture in scripts/vector-overview.py.
+        coordinates: [
+          [-74.35546875, 40.97989806962013],
+          [-73.564453125, 40.97989806962013],
+          [-73.564453125, 40.380028402511826],
+          [-74.35546875, 40.380028402511826],
+        ],
+      },
       nyc: { type: "vector", url: `pmtiles://${release}`, promoteId: { building: "bin" } },
       reports: { type: "geojson", data: empty },
       scope: { type: "geojson", data: empty },
     },
     layers: [
       { id: "water", type: "background", paint: { "background-color": "#a5d5ee" } },
+      { id: "overview", type: "raster", source: "overview", paint: { "raster-fade-duration": 0 } },
       {
         id: "land",
         type: "fill",
