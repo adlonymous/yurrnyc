@@ -1,5 +1,26 @@
 import { test, expect } from "@playwright/test"
 
+test("address suggestions distinguish empty results, rate limits and failed requests", async ({
+  page,
+}) => {
+  await page.route("**/v1/addresses?*", (route) => {
+    const q = new URL(route.request().url()).searchParams.get("q")
+    if (q === "NONE") return route.fulfill({ json: { candidates: [] } })
+    return route.fulfill({ status: q === "LIMIT" ? 429 : 503 })
+  })
+  await page.goto("/")
+  const field = page.getByLabel("Street address and borough")
+  const status = page.locator("#address-status")
+  await field.fill("none")
+  await expect(status).toContainText("No matches")
+  await field.fill("limit")
+  await expect(status).toContainText("Wait a minute")
+  await field.fill("bad")
+  await expect(status).toContainText("Suggestions unavailable")
+  await field.press("Escape")
+  await expect(status).toBeEmpty()
+})
+
 test("explorer keeps address and snapshot pins across radius changes and pages", async ({
   page,
 }) => {
@@ -118,7 +139,7 @@ test("explorer keeps address and snapshot pins across radius changes and pages",
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
   await page.getByRole("combobox", { name: "Street address and borough" }).fill("missing")
   await page.getByRole("button", { name: "Search address" }).click()
-  await expect(page.getByRole("status")).toContainText("No exact NYC address match")
+  await expect(page.locator("#status")).toContainText("No exact NYC address match")
   await expect(page.locator(".pin")).toHaveCount(0)
   expect(external).toEqual([])
 })

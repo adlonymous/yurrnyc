@@ -2,6 +2,7 @@ import { normalizeListingAddress } from "../src/nyc-address"
 type Candidate = {
   address: string
   bin: string
+  zip?: string
   addressPointId: string
   addressVersion: string
   approximate?: boolean
@@ -39,10 +40,14 @@ export function rememberAddress(row: Candidate) {
 /** Use the same pinned address point selection for autocomplete and building clicks. */
 export function setupDiscovery(field: HTMLInputElement, choose: (row: Candidate) => void) {
   const list = document.getElementById("suggestions")!
+  const status = document.getElementById("address-status")!
+  let pending: AbortController | undefined
   let revision = 0,
     index = -1
   function close() {
     revision++
+    pending?.abort()
+    status.textContent = ""
     list.hidden = true
     field.setAttribute("aria-expanded", "false")
     field.removeAttribute("aria-activedescendant")
@@ -50,7 +55,11 @@ export function setupDiscovery(field: HTMLInputElement, choose: (row: Candidate)
   }
   function show(rows: Candidate[], history = false) {
     close()
-    if (!rows.length) return
+    if (!rows.length) {
+      if (!history)
+        status.textContent = "No matches. Check the spelling or try just the street name."
+      return
+    }
     list.replaceChildren()
     for (const [i, row] of rows.entries()) {
       const entry = document.createElement("button")
@@ -58,7 +67,18 @@ export function setupDiscovery(field: HTMLInputElement, choose: (row: Candidate)
       entry.id = `suggestion-${i}`
       entry.setAttribute("role", "option")
       entry.tabIndex = -1
-      entry.textContent = `${history ? "Recent · " : ""}${row.address} · BIN ${row.bin} · ${row.approximate ? "Building alias" : `Point ${row.addressPointId}`}`
+      const detail = document.createElement("span")
+      detail.textContent = [
+        row.zip,
+        row.approximate ? "Building alias" : "",
+        rows.some((other) => other !== row && other.address === row.address)
+          ? `BIN ${row.bin} · Point ${row.addressPointId}`
+          : "",
+      ]
+        .filter(Boolean)
+        .join(" · ")
+      entry.append(`${history ? "Recent · " : ""}${row.address}`)
+      if (detail.textContent) entry.append(detail)
       entry.onmousedown = (e) => e.preventDefault()
       entry.onclick = () => {
         close()
@@ -68,6 +88,7 @@ export function setupDiscovery(field: HTMLInputElement, choose: (row: Candidate)
       list.append(entry)
     }
     list.hidden = false
+    list.scrollTop = 0
     field.setAttribute("aria-expanded", "true")
   }
   field.onfocus = () => show(recent(), true)
@@ -77,23 +98,38 @@ export function setupDiscovery(field: HTMLInputElement, choose: (row: Candidate)
     const q = normalizeListingAddress(field.value),
       current = revision
     if (!q) return show(recent(), true)
-    if (q.length < 3) return
+    if (q.length < 2) return
     setTimeout(async () => {
       if (current !== revision) return
+      pending = new AbortController()
+      const loading = setTimeout(() => {
+        if (current === revision) status.textContent = "Searching addresses…"
+      }, 300)
       try {
-        const response = await fetch(`/v1/addresses?${new URLSearchParams({ q })}`)
-        if (!response.ok) return
+        const response = await fetch(`/v1/addresses?${new URLSearchParams({ q })}`, {
+          signal: AbortSignal.any([pending.signal, AbortSignal.timeout(8000)]),
+        })
+        if (current !== revision) return
+        if (response.status === 429) {
+          status.textContent = "Too many searches. Wait a minute and try again."
+          return
+        }
+        if (!response.ok) throw new Error("Address suggestions unavailable")
         const data: Results = await response.json()
         if (current === revision)
           show(data.candidates.map((row) => ({ ...row, addressVersion: data.addressVersion })))
       } catch {
-        /* Exact address submission still works without suggestions. */
+        if (current === revision)
+          status.textContent =
+            "Suggestions unavailable. Enter the full address and borough to search."
+      } finally {
+        clearTimeout(loading)
       }
     }, 180)
   }
   field.onkeydown = (e) => {
-    if (list.hidden) return
     if (e.key === "Escape") return close()
+    if (list.hidden) return
     const rows = list.querySelectorAll("button")
     if (e.key === "Enter" && index >= 0) {
       e.preventDefault()

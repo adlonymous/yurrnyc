@@ -36,6 +36,16 @@ const streetTypes = new Map(
   }),
 )
 
+/** Keep incomplete street types searchable while the user types past the abbreviation. */
+export function streetSearchPrefix(street: string) {
+  if (/^GRAND CONC(?:O|OU|OUR|OURS)$/.test(street)) return "GRAND CONC"
+  return street.replace(/ ([A-Z]+)\.?$/, (match, token: string) => {
+    for (const [name, short] of streetTypes)
+      if (token.length >= 3 && name.startsWith(token)) return ` ${short}`
+    return match
+  })
+}
+
 /** Normalize street type and ordinal spelling without removing house number punctuation. */
 export function addressLookupKey(borough: string, number: string, street: string) {
   const name = street

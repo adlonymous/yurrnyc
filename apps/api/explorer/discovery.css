@@ -1,7 +1,8 @@
 header form {
   position: relative;
 }
-#suggestions {
+#suggestions,
+#address-status:not(:empty) {
   position: absolute;
   top: 100%;
   left: 0;
@@ -14,16 +15,31 @@ header form {
   overflow: auto;
   box-shadow: 0 6px 16px #1113;
 }
+#address-status:not(:empty) {
+  padding: 12px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+#address-status:empty {
+  position: absolute;
+}
 #suggestions button {
+  display: block;
+  overflow-wrap: anywhere;
   width: 100%;
   height: auto;
   min-height: 44px;
   padding: 10px 12px;
   background: white;
   text-align: left;
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.4;
   border-bottom: 1px solid var(--line);
+}
+#suggestions button span {
+  display: block;
+  font-size: 14px;
+  font-weight: 550;
 }
 #suggestions button:hover,
 #suggestions [aria-selected="true"] {

@@ -60,6 +60,7 @@ export async function initializeInspections(runtime: ImportTarget) {
       .replaceAll("; ", ";\n"),
   )
   await db.exec(readFileSync("apps/api/migrations/0007_neighborhood.sql", "utf8"))
+  await db.exec(readFileSync("apps/api/migrations/0008_address_street.sql", "utf8"))
 }
 
 /** Validate a complete extract, archive it, then publish with one D1 statement. */

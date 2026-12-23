@@ -1,6 +1,29 @@
 import { test, expect } from "@playwright/test"
 import { createHash } from "node:crypto"
 
+test("autocomplete suggests citywide numbers, streets and typos and pins the chosen building", async ({
+  page,
+}) => {
+  test.skip(!process.env.CITYWIDE, "Requires the full local NYC releases")
+  await page.goto("/?map=vector")
+  const field = page.getByLabel("Street address and borough")
+  const options = page.locator("#suggestions button")
+  await field.fill("1295")
+  await expect(options.first()).toContainText("1295 ")
+  await field.fill("Amsterdam")
+  await expect(options.first()).toContainText("AMSTERDAM")
+  await page.setViewportSize({ width: 320, height: 720 })
+  for (const value of ["1295 Amsterdam Aven", "1295 Amsterdm"]) {
+    await field.fill(value)
+    await expect(options.first()).toContainText("1295 AMSTERDAM AVE, MANHATTAN")
+  }
+  await expect(options.first()).toBeInViewport()
+  await field.press("ArrowDown")
+  await field.press("Enter")
+  await expect(page.locator("#identity")).toContainText("1084093")
+  await expect(page).toHaveURL(/point=1050505/)
+})
+
 test("building aliases disclose approximate locations and replay without external requests", async ({
   page,
 }) => {

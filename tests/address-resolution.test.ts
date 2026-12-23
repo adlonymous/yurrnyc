@@ -86,6 +86,24 @@ it("requires selection, preserves both parcel references and replays the selecte
     candidates: [{ addressPointId: "4", bin: "4000006" }],
   })
   expect(await suggestions("q=4B+Gard")).toMatchObject({ candidates: [{ addressPointId: "2" }] })
+  for (const q of [
+    "772",
+    "77",
+    "Metcalf",
+    "772 Metcalf Aven",
+    "Metcalf Ave, Br",
+    "772 Metclaf",
+    "Metclf",
+    "772 Metcalf Av, Bronx 10473",
+  ]) {
+    expect(await suggestions(`q=${encodeURIComponent(q)}`), q).toMatchObject({
+      addressVersion,
+      candidates: expect.arrayContaining([expect.objectContaining({ addressPointId: "5" })]),
+    })
+  }
+  for (const q of ["Metcalf, Queens", "772 Metclaf, Bronx 10472", "773 Metcalf", "5-35 55th Ave"]) {
+    expect(await suggestions(`q=${encodeURIComponent(q)}`), q).toMatchObject({ candidates: [] })
+  }
   expect(await suggestions("bin=5110999")).toMatchObject({
     candidates: [{ addressPointId: "1" }, { addressPointId: "3" }],
   })

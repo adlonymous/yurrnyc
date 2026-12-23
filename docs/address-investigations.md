@@ -19,6 +19,10 @@ In the verified releases this returned BIN `1084093`, address point `1050505`, p
 
 ## Matching rules
 
+`GET /v1/addresses?q=…` suggests up to eight selectable addresses from the local NYC release. Start with two characters of a house number or street. Add a comma and borough to narrow results. Number-only queries prefer exact numbers, then try a prefix when no exact matches exist. Street-only searches use the `address_by_street` expression index from migration `0008_address_street.sql`. Apply it before serving autocomplete against an older database.
+
+On a miss, street names with at least four consecutive letters can match one letter insertion, deletion, substitution or adjacent transposition among nearby index entries. This bounded search can miss corrections. It never corrects a house number or a numbered street. Choosing an option submits its canonical address, version and point ID. Submitting the typed text without a selection still uses exact resolution.
+
 - Preserve Queens hyphens, letter suffixes and fractions. Recognize common street types, numbered ordinals and a small set of borough-specific aliases. A trailing `Apt 6`, `Unit 6` or `#6` before the borough is discarded. Matches identify buildings or entrances, never units.
 - Require a borough after a comma. Invalid format returns 400. Missing matches and ZIP conflicts return 404. A placeholder or missing BIN returns 422. Without an address release the API returns 503.
 - `4 Garden St, Staten Island` has conflicting BINs. A 409 response supplies `candidates` and `addressVersion`. Resubmit the original `area.origin.address` with `addressVersion` and the chosen `addressPointId` inside `area.origin`. A unique unsuffixed point can resolve automatically when all variants agree on the BIN. No external geocoder runs during lookup or replay.
