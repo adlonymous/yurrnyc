@@ -1,12 +1,14 @@
 import * as Cloudflare from "@alchemy.run/cloudflare"
 import * as Alchemy from "alchemy"
-import { Effect } from "effect"
+import { Effect, Redacted } from "effect"
+import { createHash } from "node:crypto"
 
 import { readStagingManifest, reconcileStaging } from "./scripts/staging-reconcile.ts"
 
 const Reconcile = Alchemy.Action(
   "ReconcileStaging",
-  (input: Parameters<typeof reconcileStaging>[0]) => Effect.promise(() => reconcileStaging(input)),
+  (input: Parameters<typeof reconcileStaging>[0]) =>
+    Effect.promise(async () => ({ release: await reconcileStaging(input) })),
 )
 
 /** Dedicated local state avoids provisioning or upgrading any account-wide state store. */
@@ -43,7 +45,7 @@ export default Alchemy.Stack(
       env: {
         INSPECTIONS,
         SNAPSHOTS,
-        STAGING_RELEASE: verified,
+        STAGING_RELEASE: verified.release,
         STAGING_KEY_SHA256: verifier,
         API_LIMIT: Cloudflare.RateLimit("API_LIMIT", {
           namespaceId: 928731501,
@@ -64,6 +66,37 @@ export default Alchemy.Stack(
       main: "./scripts/staging-worker.mjs",
       compatibility: { date: "2026-12-01" },
     })
-    return { service: api.workerName, release: verified }
+    if (process.env.STAGING_GATEWAY_HOST) {
+      const host = process.env.STAGING_GATEWAY_HOST
+      const key = process.env.STAGING_GATEWAY_KEY
+      const owner = process.env.STAGING_OWNER_SHA256
+      const audience = process.env.STAGING_ACCESS_AUD
+      if (
+        host !== "yurrnyc-staging.adlonymous.workers.dev" ||
+        !key ||
+        !/^[a-f0-9]{64}$/.test(key) ||
+        createHash("sha256").update(key).digest("hex") !== verifier ||
+        !owner ||
+        !/^[a-f0-9]{64}$/.test(owner) ||
+        !audience ||
+        !/^[a-f0-9]{64}$/.test(audience)
+      )
+        throw new Error("Staging gateway identity or service key mismatch")
+      yield* Cloudflare.Worker("Gateway", {
+        name: "yurrnyc-staging",
+        workersDev: { enabled: true, previewsEnabled: false },
+        env: {
+          ORIGIN: api,
+          HOST: host,
+          OWNER: owner,
+          AUDIENCE: audience,
+          SERVICE_KEY: Redacted.make(key),
+        },
+        main: "./scripts/staging-gateway.mjs",
+        compatibility: { date: "2026-12-01" },
+        observability: { enabled: false },
+      })
+    }
+    return { service: api.workerName, release: verified.release }
   }),
 )

@@ -59,6 +59,8 @@ export async function stagingBuildDigest() {
   const files = [
     "alchemy.run.ts",
     "scripts/staging-worker.mjs",
+    "scripts/staging-gateway.mjs",
+    "pnpm-lock.yaml",
     "scripts/staging-gate.ts",
     "scripts/staging-export.ts",
     "scripts/staging-reconcile.ts",
