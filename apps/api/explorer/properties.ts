@@ -95,11 +95,13 @@ function propertyDetails(data: PropertyResult) {
 /** Return the property release for replay alongside the selected address point. */
 export async function renderProperties(
   target: HTMLElement,
+  summary: HTMLElement,
   origin: { address: string; addressVersion?: string; addressPointId?: string },
   signal: AbortSignal,
   snapshotId?: string,
 ): Promise<string | undefined> {
   if (signal.aborted) return
+  summary.replaceChildren()
   target.replaceChildren(text("p", "Loading building facts…"))
   try {
     const response = await fetch("/v1/properties", {
@@ -112,6 +114,19 @@ export async function renderProperties(
     const data = (await response.json()) as PropertyResult
     if (signal.aborted) return
     target.replaceChildren(propertyDetails(data))
+    const lot = data.lot
+    if (lot) {
+      const units = lot.residentialUnits
+      summary.textContent = [
+        lot.yearBuilt ? `Built c. ${lot.yearBuilt}` : "",
+        units === null
+          ? ""
+          : `${units.toLocaleString("en-US")} residential ${units === 1 ? "unit" : "units"} on lot`,
+        lot.buildings && lot.buildings > 1 ? `${lot.buildings} buildings` : "",
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    }
     return data.query.snapshotId
   } catch {
     if (!signal.aborted)

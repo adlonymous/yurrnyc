@@ -8,6 +8,8 @@ import {
   MapPin,
   LocateFixed,
   MessagesSquare,
+  Maximize2,
+  Minimize2,
   X,
 } from "lucide"
 import { activityChart, evidenceDate, monthlyEvidence } from "./evidence-timeline"
@@ -23,6 +25,7 @@ import { rememberAddress, setupDiscovery } from "./address-discovery"
 import { setupShortlist } from "./shortlist"
 import { normalizeListingAddress } from "../src/nyc-address"
 import { renderProperties } from "./properties"
+import { renderRenterSummary } from "./renter-summary"
 import { renderHousingTrends } from "./housing-trends"
 import { neighborhoodLayers, type NeighborhoodLayer } from "../src/neighborhood-layers"
 import { renderNeighborhood } from "./neighborhood"
@@ -37,12 +40,25 @@ createIcons({
     LocateFixed,
     X,
     MessagesSquare,
+    Maximize2,
+    Minimize2,
   },
 })
 const el = (id: string) => document.getElementById(id)!
 const field = document.querySelector("input")!
 const dates = document.querySelector("select")!
 const dialog = document.querySelector("dialog")!
+const expand = el("expand-address")
+expand.onclick = () => {
+  const expanded = document.querySelector("main")!.classList.toggle("expanded")
+  expand.setAttribute("aria-expanded", String(expanded))
+  expand.title = expanded ? "Collapse address details" : "Expand address details"
+  expand.setAttribute("aria-label", expand.title)
+  if (matchMedia("(max-width: 780px)").matches) {
+    if (expanded) el("panel").scrollIntoView({ block: "start" })
+    else document.querySelector("main")!.scrollIntoView({ block: "start" })
+  }
+}
 el("close").onclick = () => dialog.close()
 el("map").addEventListener(
   "click",
@@ -323,30 +339,19 @@ function renderHousing(page: Result) {
     )
     const number = document.createElement("b")
     number.textContent = count(page.summary[key]!)
+    if (key === "openViolations" && page.summary[key]) number.className = "open-count"
     stat.append(number, name)
     stats.append(stat)
   }
   el("all-hpd").onclick = () => records("All building records", page, page.evidence)
-  const conditions = document.createElement("div")
-  conditions.className = "conditions"
-  for (const [key, name] of Object.entries({
-    heat: "Heat",
-    hotWater: "Hot water",
-    mold: "Mold",
-    pests: "Pests",
-  }) as [keyof ReturnType<typeof summarizeHousing>["reportedProblems"], string][]) {
-    const reports = page.evidence.filter(
-      (item) => "kind" in item && summarizeHousing([item]).reportedProblems[key] > 0,
-    )
-    const topic = button(name, () => records(`${name} reports`, page, reports))
-    const value = document.createElement("b")
-    value.textContent = count(reports.length)
-    topic.append(value)
-    conditions.append(topic)
-  }
-  const caption = document.createElement("p")
-  caption.textContent = "Reported problems · duplicate flags excluded"
-  target.replaceChildren(stats, caption, conditions)
+  const period = document.createElement("p")
+  period.className = "summary-period"
+  period.textContent = `HPD · ${dates.selectedOptions[0]!.textContent}`
+  const summary = renderRenterSummary(
+    page.evidence.filter((item) => "kind" in item),
+    (label, rows) => records(label, page, rows),
+  )
+  target.replaceChildren(period, stats, summary)
 }
 function renderLayers(services: Result, inspections: Result) {
   const target = el("layers")
@@ -731,7 +736,13 @@ async function explore() {
     coverage.append(row)
   }
   renderHousingTrends(el("trends"), origin, signal, snapshots.housing_conditions)
-  const propertyId = await renderProperties(el("properties"), origin, signal, snapshots.properties)
+  const propertyId = await renderProperties(
+    el("properties"),
+    el("lot-summary"),
+    origin,
+    signal,
+    snapshots.properties,
+  )
   if (signal.aborted) return
   if (propertyId) snapshots.properties = propertyId
   share.disabled = false

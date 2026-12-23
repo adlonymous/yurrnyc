@@ -81,8 +81,20 @@
         </div>
         <div id="panel" hidden>
           <section class="station">
-            <h1></h1>
+            <div class="address-title">
+              <h1></h1>
+              <button
+                id="expand-address"
+                aria-controls="panel"
+                aria-expanded="false"
+                aria-label="Expand address details"
+                title="Expand address details"
+              >
+                <i data-lucide="maximize-2"></i><i data-lucide="minimize-2"></i>
+              </button>
+            </div>
             <div class="selected"><i data-lucide="map-pin"></i><span id="identity"></span></div>
+            <div id="lot-summary"></div>
             <div class="station-actions">
               <div id="shortlist"></div>
               <button id="share">Copy link</button>
@@ -90,7 +102,7 @@
           </section>
           <section>
             <h2>
-              Building history
+              Building summary
               <button id="all-hpd">All records <i data-lucide="arrow-right"></i></button>
             </h2>
             <div id="housing"></div>
@@ -98,7 +110,7 @@
             <div id="trends"></div>
           </section>
           <section>
-            <h2>Neighborhood <button id="visibility">Hide all</button></h2>
+            <h2>Nearby activity <button id="visibility">Hide all</button></h2>
             <div id="radius" role="group" aria-label="Search radius">
               <button>100 m</button><button aria-pressed="true">250 m</button><button>500 m</button>
             </div>

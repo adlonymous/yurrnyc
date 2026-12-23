@@ -1,6 +1,37 @@
 import { test, expect } from "@playwright/test"
 import { createHash } from "node:crypto"
 
+test("renter summary links severity and repeat reports to the building evidence", async ({
+  page,
+}) => {
+  test.skip(!process.env.CITYWIDE, "Requires the full local NYC releases")
+  await page.goto("/?map=vector")
+  await expect(page.locator("#lot-summary")).toContainText("1929 · 25 residential units on lot")
+  const panel = page.locator("aside")
+  const width = await panel.evaluate((node) => node.clientWidth)
+  const pin = page.url()
+  await page.getByRole("button", { name: "Expand address details" }).click()
+  expect(await panel.evaluate((node) => node.clientWidth)).toBeGreaterThan(width)
+  await expect(page.locator("#map")).toBeInViewport()
+  const summary = page.locator(".renter-summary")
+  const urgent = summary.getByRole("button", { name: /Class C.*immediately hazardous/ })
+  await expect(urgent.locator("b")).toHaveText("13")
+  await urgent.click()
+  await expect(page.locator("#details .record-list > div")).toHaveCount(13)
+  await expect(page.locator("#details")).toContainText("Class C violation · Open")
+  await page.keyboard.press("Escape")
+  await summary.getByRole("button", { name: /Pests.*5 months/ }).click()
+  await expect(page.locator("#details .record-list > div")).toHaveCount(12)
+  await page.keyboard.press("Escape")
+  await expect(summary).toContainText("treated for pests")
+  await page.getByRole("button", { name: "Collapse address details" }).click()
+  expect(page.url()).toBe(pin)
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.locator("#expand-address").click()
+  await expect(summary).toBeInViewport()
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320)
+})
+
 test("autocomplete suggests citywide numbers, streets and typos and pins the chosen building", async ({
   page,
 }) => {
