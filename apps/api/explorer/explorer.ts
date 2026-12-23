@@ -893,6 +893,7 @@ async function explore() {
   return true
 }
 function search(next: Origin, pins: Record<string, string> = {}) {
+  el("map-intro").hidden = true
   locationRequest++
   if (sidebar.hidden) {
     returnView = map.view()

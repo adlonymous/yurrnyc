@@ -93,12 +93,19 @@ export function setupCityLayers(
   const controls = new Map<MapLayer, HTMLButtonElement>()
   const picker = el("layer-picker")
   const toggle = el("open-picker")
+  const intro = el("map-intro")
+  intro.hidden = !!location.hash
+  el("dismiss-intro").onclick = () => {
+    intro.hidden = true
+    toggle.focus()
+  }
   const status = el("layer-status")
   const cache = new Map<string, (LayerPoint | LayerCell)[]>()
   let index: LayerInventory | undefined
   let controller: AbortController | undefined
   let timer: number | undefined
   function show(open: boolean) {
+    if (open) intro.hidden = true
     picker.hidden = !open
     toggle.setAttribute("aria-expanded", String(open))
   }
