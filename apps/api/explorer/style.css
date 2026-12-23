@@ -408,9 +408,42 @@ h2 button:hover {
   font-weight: 600;
 }
 .renter-summary {
+  margin-top: 10px;
+}
+.housing-breakdown {
   display: grid;
   gap: 16px 26px;
-  margin-top: 17px;
+  margin-top: 10px;
+}
+.renter-summary summary {
+  padding: 12px 0 4px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.renter-summary details {
+  border: 0;
+  padding: 0;
+  color: var(--ink);
+}
+.housing-breakdown .full-row {
+  grid-column: 1 / -1;
+}
+.renter-summary button.hpd-status {
+  display: block;
+  color: var(--link);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 32px;
+}
+#panel .renter-summary > div:first-child button:not(.hpd-status) {
+  grid-template-columns: 65px 1fr auto;
+}
+.renter-summary > div:first-child button.urgent {
+  color: #bc231c;
+}
+.renter-summary > div:first-child button.urgent span {
+  color: var(--ink);
 }
 .renter-summary h3 {
   margin: 0 0 4px;
@@ -453,7 +486,7 @@ h2 button:hover {
   font-size: 12px;
   margin: 6px 0 0;
 }
-.renter-summary > div:last-child {
+.housing-breakdown > div:last-child {
   grid-column: 1 / -1;
   padding: 14px 16px;
   background: #fff6cf;
@@ -467,7 +500,7 @@ h2 button:hover {
   margin-top: 5px;
 }
 @media (min-width: 1040px) {
-  .expanded .renter-summary {
+  .expanded .housing-breakdown {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

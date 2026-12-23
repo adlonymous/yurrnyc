@@ -341,7 +341,7 @@ function renderHousing(page: Result) {
   for (const [key, name] of Object.entries({
     complaints: "Complaints",
     violations: "Violations",
-    openViolations: "Marked open",
+    openViolations: "Open violations",
   })) {
     const subset = page.evidence.filter(
       (item) =>

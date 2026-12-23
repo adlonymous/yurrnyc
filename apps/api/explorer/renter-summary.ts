@@ -54,12 +54,20 @@ export function renderRenterSummary(
   const { open, problems, tips } = renterSummary(events)
   const summary = document.createElement("div")
   summary.className = "renter-summary"
+  const highlights = document.createElement("div")
+  const details = document.createElement("details")
+  const toggle = document.createElement("summary")
+  toggle.textContent = "More housing details & viewing tips"
+  const breakdown = document.createElement("div")
+  breakdown.className = "housing-breakdown"
+  details.append(toggle, breakdown)
+  summary.append(highlights, details)
   function group(title: string) {
     const block = document.createElement("div")
     const heading = document.createElement("h3")
     heading.textContent = title
     block.append(heading)
-    summary.append(block)
+    breakdown.append(block)
     return block
   }
   function row(name: string, detail: string, records: HpdEvent[], title: string) {
@@ -80,20 +88,56 @@ export function renderRenterSummary(
     button.disabled = !records.length
     return button
   }
-  const violations = group("Violations marked open")
+  // Keep the highest known severity and most persistent topic visible above the fold.
+  const highest = open[0]
+  const hasSeverity = highest && ["A", "B", "C"].includes(highest[0])
+  const remaining = hasSeverity ? open.slice(1) : open
+  const violations = remaining.length
+    ? group(hasSeverity ? "Other violations marked open" : "Violations marked open")
+    : null
   for (const [code, records] of open) {
     const severity = violationSeverity(code)
-    const item = row(`Class ${code}`, severity, records, `Open Class ${code} violations`)
+    const prominent = hasSeverity && code === highest[0]
+    const item = row(
+      `Class ${code}`,
+      prominent ? `Open · ${severity}` : severity,
+      records,
+      `Open Class ${code} violations`,
+    )
     if (code === "C") item.className = "urgent"
-    violations.append(item)
+    const target = prominent ? highlights : violations!
+    target.append(item)
+    const falseCertifications = records.filter(
+      (event) => event.kind === "violation" && event.currentStatus === "FALSE CERTIFICATION",
+    )
+    if (falseCertifications.length) {
+      const status = document.createElement("button")
+      status.className = "hpd-status"
+      status.textContent = `HPD listed “False certification” on ${falseCertifications.length} ${falseCertifications.length === 1 ? "violation" : "violations"}`
+      status.onclick = () => show(`Class ${code} · False certification`, falseCertifications)
+      target.append(status)
+    }
+  }
+  const top = problems[0]
+  if (top && top.reports.length) {
+    highlights.append(
+      row(
+        top.name,
+        `Reported in ${top.months.size} ${top.months.size === 1 ? "month" : "months"}`,
+        top.reports,
+        `${top.name} reports`,
+      ),
+    )
   }
   const note = document.createElement("p")
   note.textContent = open.length
-    ? "Status when HPD records were collected. Repairs may have happened since."
+    ? "HPD status at collection. Repairs may have happened since."
     : "No violations from this period were marked open in the HPD records."
-  violations.append(note)
-  const reports = group("Reported problems")
+  summary.insertBefore(note, details)
+  const reports = group(top?.reports.length ? "Other tracked problems" : "Tracked problems")
+  if (!remaining.length) reports.className = "full-row"
   for (const { name, months, reports: rows } of problems) {
+    if (!rows.length || rows === top?.reports) continue
     reports.append(
       row(
         name,
@@ -104,7 +148,9 @@ export function renderRenterSummary(
     )
   }
   const caption = document.createElement("p")
+  const missing = problems.filter((p) => !p.reports.length).map((p) => p.name.toLowerCase())
   caption.textContent =
+    (missing.length ? `No reports for: ${missing.join(", ")}. ` : "") +
     "One complaint can list several problems. Counts exclude flagged duplicates."
   reports.append(caption)
   const visit = group("At the viewing")

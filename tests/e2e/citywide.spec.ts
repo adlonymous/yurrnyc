@@ -1,6 +1,27 @@
 import { test, expect } from "@playwright/test"
 import { createHash } from "node:crypto"
 
+test("Albemarle overview separates HPD findings from nearby reports", async ({ page }) => {
+  test.skip(!process.env.CITYWIDE, "Requires the full local NYC releases")
+  await page.setViewportSize({ width: 1360, height: 850 })
+  await page.goto("/")
+  const search = page.getByLabel("Street address and borough")
+  await search.fill("1911 Albemarle Rd Brooklyn")
+  await search.press("Enter")
+  const summary = page.locator(".renter-summary")
+  await expect(summary.getByRole("button", { name: /Pests.*2 months.*5 records/ })).toBeVisible()
+  await expect(page.locator("#layers button").first()).toBeInViewport()
+  await summary.getByRole("button", { name: /False certification/ }).click()
+  await expect(page.locator("#details .record-list > div")).toHaveCount(1)
+  await expect(page.locator("#details")).toContainText("18680204")
+  await page.keyboard.press("Escape")
+  await summary.locator("summary").click()
+  await expect(summary.getByRole("button", { name: /Class B.*hazardous/ })).toBeVisible()
+  await expect(summary).toContainText("No reports for: hot water")
+  await page.setViewportSize({ width: 320, height: 720 })
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320)
+})
+
 test("renter summary links severity and repeat reports to the building evidence", async ({
   page,
 }) => {
