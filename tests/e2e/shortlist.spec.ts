@@ -25,6 +25,7 @@ test.beforeEach(async ({ page }) => {
       `,
     },
     bundle: true,
+    external: ["/nyc/overview.png"],
     outdir: "out",
     loader: { ".woff2": "dataurl", ".png": "dataurl" },
     write: false,

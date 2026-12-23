@@ -4,15 +4,20 @@ import { setupMapZoom } from "./map-zoom"
 
 /** Positions from investigation APIs use named coordinates; renderers own axis ordering. */
 export type Position = { latitude: number; longitude: number }
+export type MapView = Position & { zoom: number }
+export const homeView: MapView = { latitude: 40.734, longitude: -73.977, zoom: 13 }
 export type MapEvidence = {
   at: Position
-  popup: HTMLElement
+  popup: HTMLElement | (() => HTMLElement)
   color: string
   radius: number
   weight: number
 }
 export type BuildingChoices = (bin: string, content: HTMLElement) => void
 export type InvestigationMap = {
+  view(): MapView & { north: number; south: number; east: number; west: number }
+  move(view: MapView): void
+  onMove(listener: () => void): void
   reset(): void
   investigate(at: Position, radius: number, address: string, bin: string): void
   recenter(): void
@@ -37,7 +42,7 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
       [40.44, -74.3],
       [40.96, -73.66],
     ],
-  }).setView([40.870331, -73.890127], 16)
+  }).setView([homeView.latitude, homeView.longitude], homeView.zoom)
   map.attributionControl.setPrefix(
     '<a href="/leaflet-license.txt" target="_blank" rel="noreferrer">Leaflet</a> · ' + sourceButton,
   )
@@ -62,6 +67,26 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
     credited = false
   }
   return {
+    view() {
+      const { lat, lng } = map.getCenter(),
+        b = map.getBounds()
+      return {
+        latitude: lat,
+        longitude: lng,
+        zoom: map.getZoom(),
+        north: b.getNorth(),
+        south: b.getSouth(),
+        west: b.getWest(),
+        east: b.getEast(),
+      }
+    },
+    move({ latitude, longitude, zoom }) {
+      map.invalidateSize({ pan: false })
+      map.setView([latitude, longitude], zoom, { animate: false })
+    },
+    onMove(listener) {
+      map.on("moveend resize", listener)
+    },
     reset() {
       map.fire("buildingchange", { bin: "" })
       map.closePopup()
@@ -70,6 +95,7 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
       bounds = undefined
     },
     investigate(at, radius, address, bin) {
+      map.invalidateSize({ pan: false })
       map.fire("buildingchange", { bin })
       const center = L.latLng(at.latitude, at.longitude)
       bounds = L.circle(center, {
@@ -113,7 +139,9 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
       L.popup().setLatLng(position).setContent(popup).openOn(map)
     },
     group(name) {
-      const group = L.layerGroup().addTo(overlays)
+      const group = L.layerGroup()
+      const parent = name === "city" ? map : overlays
+      group.addTo(parent)
       return {
         clear() {
           group.clearLayers()
@@ -127,7 +155,7 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
             fillColor: color,
             fillOpacity: 1,
           })
-            .bindPopup(popup)
+            .bindPopup(popup, { autoPan: name !== "city" })
             .addTo(group)
           if (name === "amenities" && !credited) {
             map.attributionControl.addAttribution(osmCredit)

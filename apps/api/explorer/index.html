@@ -3,23 +3,30 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>YurrNYC · Address explorer</title>
+    <title>YurrNYC · Explore New York</title>
     <link rel="stylesheet" href="/style.css" />
     <script type="module" src="/explorer.js"></script>
   </head>
   <body>
     <header>
-      <strong>
-        <svg viewBox="0 0 40 40" aria-hidden="true">
-          <circle cx="20" cy="20" r="20" fill="var(--accent)" />
-          <path d="M10 10 20 21 30 10M20 21V33" stroke="var(--ink)" stroke-width="5" fill="none" />
-          <g fill="white" stroke="var(--ink)" stroke-width="2.5">
-            <circle cx="11" cy="11" r="3.5" />
-            <circle cx="29" cy="11" r="3.5" />
-            <circle cx="20" cy="31" r="3.5" />
-          </g></svg
-        >YurrNYC
-      </strong>
+      <a id="home" href="/" aria-label="YurrNYC home" title="Return to the NYC map"
+        ><strong>
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <circle cx="20" cy="20" r="20" fill="var(--accent)" />
+            <path
+              d="M10 10 20 21 30 10M20 21V33"
+              stroke="var(--ink)"
+              stroke-width="5"
+              fill="none"
+            />
+            <g fill="white" stroke="var(--ink)" stroke-width="2.5">
+              <circle cx="11" cy="11" r="3.5" />
+              <circle cx="29" cy="11" r="3.5" />
+              <circle cx="20" cy="31" r="3.5" />
+            </g></svg
+          >YurrNYC
+        </strong></a
+      >
       <form>
         <i data-lucide="search"></i
         ><input
@@ -30,13 +37,16 @@
           aria-expanded="false"
           autocomplete="off"
           maxlength="200"
-          placeholder="House number or street"
+          placeholder="Search a NYC address"
+          disabled
           required
-          value="2860 Grand Concourse, Bronx"
         /><button aria-label="Search address"><i data-lucide="arrow-right"></i></button>
         <div id="suggestions" role="listbox" aria-label="Address matches" hidden></div>
         <div id="address-status" role="status"></div>
       </form>
+      <button id="saved" title="Open shortlist" aria-label="Open saved addresses">
+        <i data-lucide="bookmark"></i><span>Saved</span>
+      </button>
       <label
         ><i data-lucide="calendar-days"></i
         ><select aria-label="Date range">
@@ -47,8 +57,11 @@
         </select></label
       >
     </header>
-    <main>
-      <aside>
+    <main class="home">
+      <aside hidden>
+        <button id="close-address" aria-label="Close investigation" title="Back to map">
+          <i data-lucide="x"></i>
+        </button>
         <div id="status" role="status"></div>
         <div id="chat" hidden>
           <button id="overview"><i data-lucide="arrow-left"></i> Overview</button>
@@ -172,7 +185,38 @@
       </aside>
       <article aria-label="Neighborhood map">
         <div id="map"></div>
-        <button id="center" aria-label="Recenter map"><i data-lucide="locate-fixed"></i></button>
+        <button id="center" hidden aria-label="Recenter map">
+          <i data-lucide="locate-fixed"></i>
+        </button>
+        <button id="locate" title="Show my location" aria-label="Show my location">
+          <i data-lucide="locate-fixed"></i>
+        </button>
+        <div id="map-tools">
+          <div id="layer-picker" hidden>
+            <h2>
+              Map layers<button id="close-picker" aria-label="Close map layers">
+                <i data-lucide="x"></i>
+              </button>
+            </h2>
+            <div id="city-options"></div>
+            <div class="picker-actions">
+              <button id="clear-layers">Clear all</button
+              ><button id="copy-map">Copy map link</button>
+            </div>
+          </div>
+          <div class="map-controls">
+            <button id="open-picker" aria-expanded="false" aria-controls="layer-picker">
+              <i data-lucide="layers"></i>Layers<span id="layer-count"></span>
+            </button>
+            <span id="layer-status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div id="layer-credit" hidden>
+          ©
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer"
+            >OpenStreetMap contributors</a
+          >
+        </div>
         <div id="notice" hidden>Street map unavailable · Run pnpm build:basemap locally</div>
       </article>
     </main>
@@ -184,6 +228,10 @@
         <div id="record-context"></div>
       </div>
       <div id="details"></div>
+    </dialog>
+    <dialog id="map-sources" aria-label="Map sources">
+      <form method="dialog"><button>Close</button></form>
+      <div></div>
     </dialog>
   </body>
 </html>

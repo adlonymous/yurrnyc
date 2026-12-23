@@ -32,7 +32,7 @@ test("streets cover the map throughout a long drag before pointer release", asyn
     )
   }
   await page.setViewportSize({ width: 1440, height: 850 })
-  await page.goto("/", { waitUntil: "networkidle" })
+  await page.goto("/#view=40.870331,-73.890127,16", { waitUntil: "networkidle" })
   await expect(page.locator("canvas.city")).toHaveAttribute("width", /\d+/)
   const detail = await page.locator("canvas.city").elementHandle()
   const map = page.locator("#map")
@@ -85,6 +85,10 @@ test("streets cover the map throughout a long drag before pointer release", asyn
   }
   await page.mouse.up()
   await page.locator(".leaflet-control-zoom-out").click()
+  // A connected canvas can still be the scaled bitmap from the zoom animation.
+  await expect
+    .poll(() => new URLSearchParams(new URL(page.url()).hash.slice(1)).get("view")?.split(",")[2])
+    .toBe("15.00")
   await page.waitForFunction((canvas) => canvas.isConnected, detail)
   await page.mouse.move(box.x + 40, box.y + 160)
   await page.mouse.down()
@@ -111,6 +115,9 @@ test("wheel zoom starts immediately and keeps the map covered in both directions
 }) => {
   test.skip(!process.env.CITYWIDE, "Requires citywide geometry and address pin")
   await page.goto("/", { waitUntil: "networkidle" })
+  await page.getByLabel("Street address and borough").fill("2860 Grand Concourse, Bronx")
+  await page.getByLabel("Search address").click()
+  await expect(page.locator(".pin")).toBeVisible()
   const result = await page.locator("#map").evaluate(async (node) => {
     const map = node.getBoundingClientRect()
     const pin = node.querySelector(".pin")!

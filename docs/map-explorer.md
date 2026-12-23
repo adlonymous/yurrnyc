@@ -1,6 +1,10 @@
 # Local map explorer
 
-Open `http://127.0.0.1:8787/` after the development server finishes importing. The initial address is 2860 Grand Concourse, Bronx. Search by street address and borough, then select an entrance if prompted. Choose a date window ending November 30, 2026 and a 100, 250 or 500 meter radius. The radius applies to neighborhood evidence only.
+Open `http://127.0.0.1:8787/` after import. The map starts without a selected address. **Layers** lets you combine citywide datasets. Larger dots represent more records; color indicates the most common selected layer in that cell. Select a dot and zoom in for source records. **Copy map link** shares the visible area, layers and dates, including your map center if you used location. Map overlays use the current release.
+
+Search by street address and borough (try 2860 Grand Concourse, Bronx), then select an entrance if prompted. Close the investigation to return to the previous map area. The YurrNYC logo resets the view, dates and layers. Choose a date window ending November 30, 2026 and a 100, 250 or 500 meter radius. The radius applies only to nearby investigation records. Inventory layers ignore dates.
+
+To generate citywide overlays, stop the fully imported local runtime and run `NYC_LAYER_RUNTIME=/path/to/runtime pnpm build:map-layers` from the repository root. The runtime must contain `d1/` with a single release per dataset. This builds December 2025 through November 2026 tiles under `apps/api/dist/public/nyc/layers`. Regenerate alongside the matching releases before packaging. Set `CITY_LAYERS=1` for browser tests against that build.
 
 Type a house number and street for suggestions. Use the arrow keys and Enter, or select a footprint at zoom 15 or higher. Yellow highlights the selected BIN. Several entrances can belong to one building. A building without a registered address point cannot be investigated from its footprint. Focusing the search field shows up to five recent address points from this browser.
 

@@ -1,4 +1,5 @@
 import type { InvestigationMap } from "./investigation-map"
+import { mapLayers as labels } from "../src/map-layers"
 import {
   neighborhoodLayers,
   type NeighborhoodLayer,
@@ -6,15 +7,6 @@ import {
   type NeighborhoodRecord,
 } from "../src/neighborhood-layers"
 
-const labels = {
-  construction: ["Construction permits", "#b34100", "C"],
-  roadwork: ["Street work", "#6946ab", "W"],
-  parking: ["Parking signs", "#004689", "K"],
-  transit: ["Subway entrances", "#145c6e", "M"],
-  recreation: ["Parks & recreation", "#316613", "B"],
-  amenities: ["Everyday essentials", "#a81b67", "A"],
-  incidents: ["Reported incidents", "#5a4850", "I"],
-} as const
 type NeighborhoodQuery = {
   origin: { address: string }
   radiusMeters: number

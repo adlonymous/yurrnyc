@@ -1,4 +1,13 @@
-import { leafletMap, osmCredit, sourceButton, type BuildingChoices } from "./investigation-map"
+import {
+  leafletMap,
+  osmCredit,
+  sourceButton,
+  homeView,
+  type BuildingChoices,
+  type MapView,
+} from "./investigation-map"
+import { setupCityLayers, parseMapView, mapCoordinates } from "./city-layers"
+import { mapLayers } from "../src/map-layers"
 import {
   createIcons,
   Search,
@@ -10,6 +19,8 @@ import {
   MessagesSquare,
   Maximize2,
   Minimize2,
+  Bookmark,
+  Layers,
   X,
 } from "lucide"
 import { activityChart, evidenceDate, monthlyEvidence } from "./evidence-timeline"
@@ -42,9 +53,13 @@ createIcons({
     MessagesSquare,
     Maximize2,
     Minimize2,
+    Bookmark,
+    Layers,
   },
 })
 const el = (id: string) => document.getElementById(id)!
+const main = document.querySelector("main")!
+const sidebar = document.querySelector("aside")!
 const field = document.querySelector("input")!
 const dates = document.querySelector("select")!
 const dialog = document.querySelector("dialog")!
@@ -64,6 +79,16 @@ el("map").addEventListener(
   "click",
   (event) => {
     if (!(event.target instanceof Element) || event.target.id !== "credits") return
+    if (sidebar.hidden) {
+      const sources = el("map-sources") as HTMLDialogElement
+      const content = sources.querySelector("div")!
+      content.replaceChildren(
+        ...Array.from(el("sources").querySelectorAll(":scope > p"), (p) => p.cloneNode(true)),
+      )
+      sources.showModal()
+      void city.sources(content).catch(() => content.append("Layer sources unavailable."))
+      return
+    }
     showChat(false)
     const details = el("sources") as HTMLDetailsElement
     details.open = true
@@ -88,11 +113,11 @@ const map =
         })
     : leafletMap(choices)
 const topics = {
-  noise: ["Noise", "#8635ad", "N"],
-  illegal_parking: ["Illegal parking", "#0057b8", "P"],
-  sanitation: ["Sanitation", "#007847", "S"],
-  street_conditions: ["Street & sidewalk", "#d52822", "T"],
-  rodents: ["Rodent inspections", "#965122", "R"],
+  noise: mapLayers.noise,
+  illegal_parking: mapLayers.illegal_parking,
+  sanitation: mapLayers.sanitation,
+  street_conditions: mapLayers.street_conditions,
+  rodents: mapLayers.rodents,
 } as const
 type Topic = keyof typeof topics
 function layerBullet(topic: Topic) {
@@ -447,6 +472,94 @@ const names = ["service_requests", "rodent_inspections", "housing_conditions"] a
 let active: Result[] = []
 const enabled = new Set<NeighborhoodLayer>()
 const shortlist = setupShortlist(el("shortlist"), restore)
+el("saved").onclick = shortlist.open
+let returnView: MapView = homeView
+let restoring = false
+const city = setupCityLayers(map, dates, () => {
+  if (restoring) return
+  el("copy-map").textContent = "Copy map link"
+  if (sidebar.hidden) syncMap()
+  else if (active.length) syncView()
+})
+function syncMap() {
+  const current = map.view()
+  const view = mapCoordinates(current)
+  const params = new URLSearchParams({
+    view,
+    overlays: [...city.selected].join(","),
+    date: dates.value,
+  })
+  const clean =
+    !city.selected.size &&
+    dates.selectedIndex === 0 &&
+    current.zoom === homeView.zoom &&
+    Math.abs(current.latitude - homeView.latitude) < 0.0001 &&
+    Math.abs(current.longitude - homeView.longitude) < 0.0001
+  history.replaceState(null, "", location.pathname + location.search + (clean ? "" : "#" + params))
+}
+function showMap(view: MapView) {
+  locationRequest++
+  request.abort()
+  active = []
+  snapshots = {}
+  shortlist.update(null)
+  origin = { address: "" }
+  field.value = ""
+  showChat(false)
+  sidebar.hidden = true
+  main.classList.add("home")
+  main.classList.remove("expanded")
+  expand.setAttribute("aria-expanded", "false")
+  expand.title = "Expand address details"
+  expand.setAttribute("aria-label", expand.title)
+  el("center").hidden = true
+  el("status").replaceChildren()
+  hidden.clear()
+  enabled.clear()
+  map.reset()
+  map.move(view)
+  window.scrollTo(0, 0)
+  city.refresh()
+}
+el("close-address").onclick = () => showMap(returnView)
+const home = el("home") as HTMLAnchorElement
+home.href = location.pathname + location.search
+home.onclick = (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+  e.preventDefault()
+  dates.selectedIndex = 0
+  city.selected.clear()
+  el("layer-picker").hidden = true
+  el("open-picker").setAttribute("aria-expanded", "false")
+  showMap(homeView)
+}
+let locationRequest = 0
+el("locate").onclick = () => {
+  const id = ++locationRequest
+  const status = el("layer-status")
+  if (!navigator.geolocation) {
+    status.textContent = "Location unavailable."
+    return
+  }
+  status.textContent = "Locating…"
+  navigator.geolocation.getCurrentPosition(
+    ({ coords }) => {
+      if (id !== locationRequest) return
+      const view = parseMapView(`${coords.latitude},${coords.longitude},16`)
+      if (!view) {
+        status.textContent = "Location outside the NYC map."
+        return
+      }
+      status.textContent = ""
+      map.move(view)
+    },
+    () => {
+      if (id !== locationRequest) return
+      status.textContent = "Location unavailable. Search an address instead."
+    },
+    { timeout: 8000 },
+  )
+}
 function syncView() {
   const first = active.find((r): r is Page => !("error" in r))
   if (!first || !origin.addressVersion || !origin.addressPointId) return
@@ -460,6 +573,7 @@ function syncView() {
       radius: String(radius),
       hidden: [...hidden].sort().join(","),
       layers: [...enabled].sort().join(","),
+      ...(city.selected.size ? { overlays: [...city.selected].join(",") } : {}),
       ...Object.fromEntries(Object.entries(snapshots).sort()),
     })
   history.replaceState(null, "", hash)
@@ -489,6 +603,17 @@ el("share").onclick = async () => {
 }
 function restore(hash: string) {
   const params = new URLSearchParams(hash.slice(1))
+  if (!hash || (!params.has("address") && params.has("view"))) {
+    restoring = true
+    dates.value = [...dates.options].some((o) => o.value === params.get("date"))
+      ? params.get("date")!
+      : dates.options[0]!.value
+    city.restore(params.get("overlays"))
+    showMap(parseMapView(params.get("view")) ?? homeView)
+    restoring = false
+    syncMap()
+    return
+  }
   const address = params.get("address"),
     addressVersion = params.get("version"),
     addressPointId = params.get("point"),
@@ -513,11 +638,16 @@ function restore(hash: string) {
     !Object.values(pins).every(valid) ||
     !names.some((k) => pins[k])
   ) {
+    sidebar.hidden = false
+    main.classList.remove("home")
     el("status").textContent =
       "This investigation link is incomplete. Search for an address to start again."
     return
   }
   dates.value = date
+  restoring = true
+  city.restore(params.get("overlays"))
+  restoring = false
   setRadius(meters)
   hidden.clear()
   enabled.clear()
@@ -763,6 +893,15 @@ async function explore() {
   return true
 }
 function search(next: Origin, pins: Record<string, string> = {}) {
+  locationRequest++
+  if (sidebar.hidden) {
+    returnView = map.view()
+    if (!Object.keys(pins).length && city.selected.size) {
+      for (const key of Object.keys(topics) as Topic[]) hidden.add(key)
+    }
+  }
+  main.classList.remove("home")
+  sidebar.hidden = false
   origin = next
   field.value = next.address
   showChat(false)
@@ -774,7 +913,10 @@ document.querySelector("form")!.onsubmit = (e) => {
   e.preventDefault()
   search({ address: normalizeListingAddress(field.value) })
 }
-dates.onchange = () => void explore()
+dates.onchange = () => {
+  city.refresh()
+  if (!sidebar.hidden) void explore()
+}
 for (const b of document.querySelectorAll<HTMLButtonElement>("#radius button")) {
   b.onclick = () => {
     setRadius(parseInt(b.textContent!))
@@ -782,5 +924,5 @@ for (const b of document.querySelectorAll<HTMLButtonElement>("#radius button")) 
   }
 }
 window.addEventListener("hashchange", () => restore(window.location.hash))
-if (window.location.hash) restore(window.location.hash)
-else void explore()
+restore(window.location.hash)
+field.disabled = false

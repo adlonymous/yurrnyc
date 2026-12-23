@@ -75,6 +75,8 @@ test("explorer keeps address and snapshot pins across radius changes and pages",
       external.push(r.url())
   })
   await page.goto("/")
+  await page.getByLabel("Street address and borough").fill("2860 Grand Concourse, Bronx")
+  await page.getByLabel("Search address").click()
   await expect(page.locator("h1")).toHaveText("2860 Grand Concourse")
   await expect(page.locator("#layers .bullet")).toHaveText(["N", "P", "S", "T", "R"])
   await expect(page.locator(".radius-label")).toHaveText("250 m")

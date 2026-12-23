@@ -4,6 +4,7 @@
 @import "./discovery.css";
 @import "./housing-trends.css";
 @import "./properties.css";
+@import "./city-layers.css";
 @font-face {
   font-family: Archivo;
   font-weight: 100 900;

@@ -14,7 +14,7 @@ await Promise.all([
     ...options,
     entryPoints: ["explorer/explorer.ts", "explorer/style.css"],
     outdir: "dist/public",
-    external: ["./vector-map.js"],
+    external: ["./vector-map.js", "/nyc/overview.png"],
     loader: { ".png": "dataurl", ".woff2": "dataurl" },
   }),
 ])

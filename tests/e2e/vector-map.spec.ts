@@ -5,7 +5,7 @@ test("fast zoom out keeps the Bronx streets visible while new tiles are pending"
 }) => {
   test.skip(!process.env.VECTOR_MAP, "Requires the vector map release")
   await page.setViewportSize({ width: 1440, height: 850 })
-  await page.goto("/?map=vector", { waitUntil: "networkidle" })
+  await page.goto("/?map=vector#view=40.870331,-73.890127,15", { waitUntil: "networkidle" })
   const canvas = page.locator(".maplibregl-canvas")
   await expect(canvas).toBeVisible()
   const box = (await canvas.boundingBox())!
@@ -79,6 +79,8 @@ test("local vector tiles support building selection and evidence popups", async 
     if (r.url().includes("/v1/map/")) ranges.push(r.status())
   })
   await page.goto("/?map=vector", { waitUntil: "networkidle" })
+  await page.getByLabel("Street address and borough").fill("2860 Grand Concourse, Bronx")
+  await page.getByLabel("Search address").click()
   await expect(page.locator(".maplibregl-canvas")).toBeVisible()
   await expect(page.locator(".pin")).toBeVisible()
   await expect(async () => {

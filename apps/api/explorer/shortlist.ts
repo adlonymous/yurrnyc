@@ -374,5 +374,5 @@ export function setupShortlist(target: HTMLElement, restore: (hash: string) => v
     warning.textContent = "Couldn’t read the shortlist. Check browser storage before saving."
   }
   update(null)
-  return { update }
+  return { update, open: () => open.click() }
 }

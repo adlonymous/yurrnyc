@@ -6,6 +6,8 @@ test("renter summary links severity and repeat reports to the building evidence"
 }) => {
   test.skip(!process.env.CITYWIDE, "Requires the full local NYC releases")
   await page.goto("/?map=vector")
+  await page.getByLabel("Street address and borough").fill("2860 Grand Concourse, Bronx")
+  await page.getByLabel("Search address").click()
   await expect(page.locator("#lot-summary")).toContainText("1929 · 25 residential units on lot")
   const panel = page.locator("aside")
   const width = await panel.evaluate((node) => node.clientWidth)
@@ -70,6 +72,8 @@ test("building aliases disclose approximate locations and replay without externa
       outside.push(url.host)
   })
   await page.goto("/?map=vector")
+  await page.getByLabel("Street address and borough").fill("2860 Grand Concourse, Bronx")
+  await page.getByLabel("Search address").click()
   await expect(page.locator("#identity")).toContainText("2017170")
   const search = page.getByLabel("Street address and borough")
   for (const [address, bin] of [
@@ -95,6 +99,8 @@ test("citywide renter investigation, local notes, pins and seven neighborhood la
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
   await page.goto(process.env.VECTOR_MAP ? "/?map=vector" : "/")
+  await page.getByLabel("Street address and borough").fill("2860 Grand Concourse, Bronx")
+  await page.getByLabel("Search address").click()
   if (process.env.VECTOR_MAP) await expect(page.locator(".maplibregl-canvas")).toBeVisible()
   await expect(page.locator("#housing")).toContainText("28", { timeout: 15000 })
   await expect(page.locator("#properties summary").first()).toBeVisible()

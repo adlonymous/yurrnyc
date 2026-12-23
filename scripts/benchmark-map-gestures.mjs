@@ -26,6 +26,8 @@ try {
     throw new Error("Hardware acceleration unavailable")
   page.on("pageerror", (e) => errors.push(e.message))
   await page.goto(process.env.SMOKE_URL ?? "http://127.0.0.1:8792/", { waitUntil: "networkidle" })
+  await page.getByLabel("Street address and borough").fill("2860 Grand Concourse, Bronx")
+  await page.getByLabel("Search address").click()
   await page.locator(".pin").first().waitFor()
   const renderer = (await page.locator(".maplibregl-canvas").count()) ? "vector" : "leaflet"
   if (new URL(page.url()).searchParams.get("map") === "vector" && renderer !== "vector")

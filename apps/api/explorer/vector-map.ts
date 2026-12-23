@@ -12,6 +12,7 @@ import {
 import { PMTiles, Protocol, type Source } from "pmtiles"
 import { vectorPartSize } from "../src/vector-map"
 import type { BuildingChoices, InvestigationMap, MapEvidence, Position } from "./investigation-map"
+import { homeView } from "./investigation-map"
 
 // Tippecanoe produces a single logical archive. Staging stores it in immutable
 // parts to fit its upload limits. A tile may straddle a part boundary.
@@ -239,8 +240,8 @@ export async function vectorMap(
   const map = new GLMap({
     container: "map",
     style: style(sha256),
-    center: [-73.890127, 40.870331],
-    zoom: 15,
+    center: coords(homeView),
+    zoom: homeView.zoom,
     minZoom: 12,
     maxZoom: 18,
     maxBounds: [
@@ -342,7 +343,11 @@ export async function vectorMap(
     if (hit.layer.id === "evidence") {
       if (hit.properties.revision !== revision) return
       const point = displayed[hit.properties.id]
-      if (point) popup.setLngLat(coords(point.at)).setDOMContent(point.popup).addTo(map)
+      if (point)
+        popup
+          .setLngLat(coords(point.at))
+          .setDOMContent(typeof point.popup === "function" ? point.popup() : point.popup)
+          .addTo(map)
     } else if (hit.properties.bin) {
       const content = document.createElement("div")
       content.className = "building-choices"
@@ -351,10 +356,31 @@ export async function vectorMap(
     }
   })
   const adapter: InvestigationMap = {
+    view() {
+      const { lat, lng } = map.getCenter(),
+        b = map.getBounds()
+      return {
+        latitude: lat,
+        longitude: lng,
+        zoom: map.getZoom(),
+        north: b.getNorth(),
+        south: b.getSouth(),
+        west: b.getWest(),
+        east: b.getEast(),
+      }
+    },
+    move({ latitude, longitude, zoom }) {
+      map.resize()
+      map.jumpTo({ center: [longitude, latitude], zoom })
+    },
+    onMove(listener) {
+      map.on("moveend", listener)
+      map.on("resize", listener)
+    },
     reset() {
       popup.remove()
       for (const marker of markers.splice(0)) marker.remove()
-      groups.clear()
+      for (const key of groups.keys()) if (key !== "city") groups.delete(key)
       bounds = undefined
       selected = ""
       ring = []
@@ -362,6 +388,7 @@ export async function vectorMap(
       updateSelection()
     },
     investigate(at, radius, address, bin) {
+      map.resize()
       selected = bin
       const [lng, lat] = coords(at)
       const dy = ((radius / 6371008.8) * 180) / Math.PI,
