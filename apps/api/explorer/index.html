@@ -219,7 +219,7 @@
             </button>
             <h2>Open intelligence for NYC</h2>
             <p>
-              Darker ZIP areas have higher asking rents. Tap an area for prices or open
+              Darker areas have higher asking rents. Tap for neighborhood medians or open
               <b>Layers</b>
               to explore housing violations, noise and more.
             </p>
@@ -242,9 +242,10 @@
             </button>
             <span id="layer-status" aria-live="polite"></span>
             <div id="market-legend" hidden>
+              <select id="rent-bedrooms" aria-label="Apartment size" hidden></select>
               <b></b>
               <div class="hpd-scale" id="market-scale"></div>
-              <span id="market-date"></span><br />Approx. Census areas · Tap for values
+              <span id="market-date"></span><br /><span id="market-note"></span>
             </div>
             <div id="hpd-legend" hidden>
               <select id="hpd-measure" aria-label="Building shading"></select>

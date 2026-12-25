@@ -104,9 +104,12 @@ export async function showAddressMarket(
 export function marketPicker(refresh: () => void) {
   const control = document.createElement("select")
   control.id = "market-measure"
-  control.setAttribute("aria-label", "Housing market by ZIP")
+  control.setAttribute("aria-label", "Housing market")
   control.add(new Option("Off · Show selected heatmaps", ""))
-  for (const [key, label] of Object.entries(labels)) control.add(new Option(label, key))
+  const zillow = document.createElement("optgroup")
+  zillow.label = "Zillow · ZIP"
+  for (const [key, label] of Object.entries(labels)) zillow.append(new Option(label, key))
+  control.append(zillow)
   control.onchange = refresh
   return control
 }

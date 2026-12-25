@@ -501,7 +501,7 @@ const enabled = new Set<NeighborhoodLayer>()
 const shortlist = setupShortlist(el("shortlist"), restore)
 el("saved").onclick = shortlist.open
 let returnView: MapView = homeView
-const homeMarket = "rent"
+const homeMarket = "neighborhood"
 let restoring = false
 const city = setupCityLayers(map, dates, () => {
   if (restoring) return

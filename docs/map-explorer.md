@@ -2,7 +2,15 @@
 
 This page describes the current renderer. The [map layer specification](map-layer-policy.md) defines which datasets should retain density shading and which require building, street, site or destination geometry.
 
-Open `http://127.0.0.1:8787/` after import and `pnpm build:zillow`. The homepage shows monthly asking rent by approximate ZIP area with no selected address. The legend marks the lowest, median and highest published NYC ZIP rents on a percentile scale. **Layers → Clear all** saves a blank map in the URL. The logo restores rent shading. **Copy map link** shares the visible area, layers and dates, including your map center if you used location. Map overlays use the current release.
+Open `http://127.0.0.1:8787/` after import, `pnpm build:streeteasy` and `pnpm build:zillow`. The homepage shows StreetEasy neighborhood asking rents with no selected address. **Layers → Clear all** saves a blank map in the URL. The logo restores all-size rent shading. **Copy map link** shares the visible area, layers, apartment size and dates, including your map center if you used location. Map overlays use the current release.
+
+## StreetEasy neighborhood rents
+
+Run `pnpm build:streeteasy` after building the basemap. The [builder](../scripts/build-streeteasy.ts) checks the November 2026 [master report](https://cdn-charts.streeteasy.com/Master%20Report.zip), [dashboard boundaries](https://cdn-charts.streeteasy.com/chart/v2/data/neighbs.json) and local land mask against pinned hashes. For offline replay set `STREETEASY_INPUTS` to the directory containing `streeteasy.zip` and `se-areas.json`. Confirm redistribution permission before deployment. Set `STREETEASY=1` for browser checks.
+
+The map joins on borough and StreetEasy neighborhood. Published medians cover 163 neighborhoods overall, 115 studios, 144 one-bedroom, 144 two-bedroom and 139 three-or-more-bedroom areas. Unpublished cells stay blank. The colors use a fixed $1,500–$7,500 scale across sizes, with extremes clamped. On a roughly 19 m grid, 48 smoothing passes each transfer one fifth of the difference with each connected cardinal neighbor. Water, missing observations and areas without shared topology block transfer. The transition is strongest within about 160 m of a border. Taps use the unblended neighborhood ID at grid resolution and return the original monthly median. StreetEasy's neighborhood can differ from the official statistical area in address details. The report date filter does not change this snapshot.
+
+## City layers
 
 The last two heatmap selections form a continuous blend. Purple increases to the right on the legend, green increases upward, and navy indicates high ranks on both axes. Each layer keeps its own 1–100 rank. Areas without both ranks stay unshaded. Click to see individual ranks and contributing records. With additional selections, change either axis in the legend. The link preserves the pair and its order.
 
@@ -88,6 +96,6 @@ Wait for the listening message after all imports. Miniflare binds its port befor
 
 Run `pnpm build:zillow` from the repository root before previewing. To replay the December 25, 2026 download, set `ZILLOW_INPUTS` to a directory containing `zillow-rent-full.csv`, `zillow-home-full.csv` and `zillow-zcta.geojson`. The [builder](../scripts/build-zillow-market.ts) checks all three SHA-256 pins and writes two compressed assets under `apps/api/dist/public/nyc`. Archive inputs locally: Zillow revises the original URLs. Review usage rights before public redistribution. Test with `ZILLOW_MARKET=1` alongside citywide data, city layers and both renderers.
 
-**Layers → Housing market by ZIP** shows November 2026 [Zillow Research](https://www.zillow.com/research/data/) smoothed all-home ZORI (typical monthly market asking rent) or seasonally adjusted smoothed mid-tier ZHVI (typical home value), plus annual changes from November 2025. The report date filter is independent. These ZIP estimates cannot establish apartment prices, signed leases, sale prices or dollars per square foot.
+**Layers → Housing market → Zillow · ZIP** shows November 2026 [Zillow Research](https://www.zillow.com/research/data/) smoothed all-home ZORI (typical monthly market asking rent) or seasonally adjusted smoothed mid-tier ZHVI (typical home value), plus annual changes from November 2025. The report date filter is independent. These ZIP estimates cannot establish apartment prices, signed leases, sale prices or dollars per square foot.
 
 ZIP shading temporarily replaces heatmaps; HPD footprints remain independent. Each published NYC ZIP has equal weight in its measure's 1–100 midpoint rank. Rent covers 152 ZIPs, home values 177, annual changes 128 and 174 respectively. Blank areas have no mapped observation. Census 2020 ZIP Code Tabulation Areas approximate postal ZIPs; 10118 has no matching polygon. Address details use the resolved postal ZIP directly. Shared links select a measure against the installed market release.

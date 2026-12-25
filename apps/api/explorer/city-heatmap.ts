@@ -3,7 +3,7 @@ import type { Position } from "./investigation-map"
 import type { MarketSurface } from "./zillow-market-layer"
 
 /** An area fill can be a continuous texture or discrete ZIP polygons. */
-export type CitySurface = CityHeatmap | MarketSurface
+export type CitySurface = Pick<CityHeatmap, "canvas" | "bounds"> | MarketSurface
 
 /** Shared heatmap road styling keeps white reserved for low record density. */
 export const heatmapRoads = {

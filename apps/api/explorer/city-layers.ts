@@ -11,6 +11,8 @@ import type { InvestigationMap, MapView, Position } from "./investigation-map"
 import { blendHeatmaps, cityHeatmap, heatmapLand, type CityHeatmap } from "./city-heatmap"
 import { isFootprintLayer, setupFootprintLayer } from "./hpd-footprint-layer"
 import { marketPicker, zipMarketLayer } from "./zillow-market-layer"
+import { streetEasyRentLayer } from "./streeteasy-rent-layer"
+import { rentBedrooms } from "../src/streeteasy-rent"
 
 const inventories = new Set<MapLayer>(["transit", "recreation", "amenities", "parking"])
 const root = "/nyc/layers"
@@ -58,6 +60,18 @@ export function setupCityLayers(
   const pair = el("heat-pair")
   const selected = new Set<MapLayer>()
   const market = marketPicker(refresh)
+  const bedrooms = el("rent-bedrooms") as HTMLSelectElement
+  const rents = document.createElement("optgroup")
+  rents.label = "StreetEasy · Neighborhood"
+  for (const [key, label] of Object.entries(rentBedrooms)) {
+    bedrooms.add(new Option(label, key))
+    rents.append(new Option(`Rent · ${label}`, key))
+  }
+  market.insertBefore(rents, market.querySelector("optgroup"))
+  bedrooms.onchange = () => {
+    market.value = bedrooms.value
+    refresh()
+  }
   const marketLegend = el("market-legend")
   const heatIds = () => [...selected].filter((id) => !isFootprintLayer(id))
   const updateHousing = setupFootprintLayer(map, dates, selected, refresh)
@@ -142,12 +156,9 @@ export function setupCityLayers(
     el("city-options").append(text("h3", name), options)
   }
   el("city-options").append(
-    text("h3", "Housing market by ZIP"),
+    text("h3", "Housing market"),
     market,
-    text(
-      "p",
-      "Zillow Research · November 2026. ZIP shading pauses heatmaps. Turn it off to restore them.",
-    ),
+    text("p", "November 2026 · Market shading pauses other heatmaps. Turn it off to restore them."),
   )
   async function read<T extends LayerCell | LayerPoint>(path: string, signal: AbortSignal) {
     const previous = cache.get(path)
@@ -163,12 +174,20 @@ export function setupCityLayers(
   }
   async function draw(signal: AbortSignal) {
     if (market.value) {
-      const layer = await zipMarketLayer(market.value)
+      const neighborhood = Object.hasOwn(rentBedrooms, market.value)
+      const layer = neighborhood
+        ? await streetEasyRentLayer(market.value, signal)
+        : await zipMarketLayer(market.value)
       signal.throwIfAborted()
       map.heatmap(layer.surface, layer.inspect)
       marketLegend.querySelector("b")!.textContent = layer.label
       el("market-scale").replaceChildren(...layer.scale.map((label) => text("span", label)))
-      el("market-date").textContent = `Zillow · ${layer.month}`
+      bedrooms.hidden = !neighborhood
+      if (neighborhood) bedrooms.value = market.value
+      el("market-date").textContent = `${neighborhood ? "StreetEasy" : "Zillow"} · ${layer.month}`
+      el("market-note").textContent = neighborhood
+        ? "Estimated blend at borders. Blank: no data."
+        : "Approx. Census areas · Tap for values"
       marketLegend.hidden = false
       status.textContent = ""
       return
