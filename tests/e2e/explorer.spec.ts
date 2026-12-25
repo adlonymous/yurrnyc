@@ -1,5 +1,24 @@
 import { test, expect } from "@playwright/test"
 
+test("investigation failures distinguish access, limits and empty upstream errors", async ({
+  page,
+}) => {
+  let code = 403
+  await page.route("**/v1/investigations", (route) => route.fulfill({ status: code, body: "" }))
+  await page.goto("/")
+  const field = page.getByLabel("Street address and borough")
+  await field.fill("383 E 17th STREET, BROOKLYN")
+  for (const [status, message] of [
+    [403, "sign in"],
+    [429, "Wait a minute"],
+    [503, "503"],
+  ] as const) {
+    code = status
+    await field.press("Enter")
+    await expect(page.locator("#status")).toContainText(message, { timeout: 2500 })
+  }
+})
+
 test("address suggestions distinguish empty results, rate limits and failed requests", async ({
   page,
 }) => {

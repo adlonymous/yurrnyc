@@ -336,14 +336,23 @@ function records(title: string, page: Page, items: RecordItem[]) {
   dialog.scrollTop = 0
 }
 async function fetchRecords(body: object, signal: AbortSignal): Promise<Result> {
-  async function post(payload: object) {
+  async function post(payload: object): Promise<Result> {
     const response = await fetch("/v1/investigations", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
+      redirect: "manual",
       signal,
     })
-    return (await response.json()) as Result
+    if (response.type === "opaqueredirect" || [401, 403].includes(response.status))
+      return { error: "Access required. Reload the page and sign in again." }
+    if (response.status === 429)
+      return { error: "Too many record requests. Wait a minute and try again." }
+    const data = await response.json().catch(() => null)
+    if (data && typeof data.error === "string") return data as Failure
+    if (!response.ok || !Array.isArray(data?.evidence))
+      return { error: `Records unavailable (HTTP ${response.status}). Try again.` }
+    return data as Page
   }
   try {
     const result = await post(body)

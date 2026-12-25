@@ -96,6 +96,22 @@ test("renter summary links severity and repeat reports to the building evidence"
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320)
 })
 
+test("383 E 17th Street opens its Brooklyn records and replays all pages", async ({ page }) => {
+  test.skip(!process.env.CITYWIDE, "Requires the full local NYC releases")
+  await page.goto("/")
+  const field = page.getByLabel("Street address and borough")
+  await field.fill("383 E 17th STREET, BROOKLYN")
+  await page.locator("#suggestions button").filter({ hasText: "11226" }).click()
+  for (const replay of [false, true]) {
+    if (replay) await page.reload()
+    await expect(page.locator("#identity")).toContainText("3118784")
+    await expect(page).toHaveURL(/point=3157974/)
+    await expect(page.locator("#housing .summary-period")).toBeVisible()
+    await expect(page.locator("#layers")).not.toContainText(/311:|Inspections:/)
+    await expect(page.locator("#status")).toBeEmpty()
+  }
+})
+
 test("autocomplete suggests citywide numbers, streets and typos and pins the chosen building", async ({
   page,
 }) => {
