@@ -2,7 +2,7 @@
 
 **Target specification v1 · NYC.** A record can color only the geography its source supports. If a complaint is linked to one building, it contributes nothing to the color of the building next door. This rule also applies when zooming out, blending layers and inspecting an address.
 
-The [layer policy](../apps/api/src/map-layer-policy.ts) assigns every selectable [map layer](../apps/api/src/map-layers.ts) a geometry and measure. The current [explorer](map-explorer.md) still uses density tiles for all layers. This specification defines the migration; it does not introduce a composite score.
+The [layer policy](../apps/api/src/map-layer-policy.ts) assigns every selectable [map layer](../apps/api/src/map-layers.ts) a geometry and measure. The [explorer](map-explorer.md) implements the HPD footprint measures. Other city layers still use density tiles pending migration. This specification does not introduce a composite score.
 
 ## What to draw
 
@@ -33,7 +33,7 @@ Sources and extraction rules: [311](service-requests.md), [HPD](hpd-history.md),
 4. A future **per 100 residential units** view requires `100 × distinct IDs / verified residential units` for the same building and period. [PLUTO](properties.md) counts describe a lot. Require a verified one-building lot or a separate building-level count. Exclude missing, zero or ambiguous denominators from the rate and its comparison group. Keep raw counts available. Never mix counts and rates in one scale.
 5. Heat, hot water, pests and maintenance are filters on HPD problems. Count distinct complaint IDs within each filter. A filing can appear in several filters. Preserve the dated problems and agency outcomes underneath. Building age belongs to property context; identify approximate lot years and never spread them across neighboring lots.
 
-The [tile builder](../scripts/build-map-layers.ts) currently reduces HPD history to an approximate address point and display text. Rebuild from pinned HPD links with structured BIN, IDs, dates and coverage, plus a matching footprint release. Do not recover building values from the smoothed grid. Keep the selected building outline visible over its fill.
+The [footprint builder](../scripts/build-hpd-footprints.ts) reads pinned HPD links with structured BIN, IDs, dates and coverage, plus a matching footprint release. The explorer bypasses legacy approximate HPD points. Keep the selected building outline visible over its fill.
 
 ## Area measurement and blending
 

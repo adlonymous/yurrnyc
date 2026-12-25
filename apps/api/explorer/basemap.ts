@@ -1,5 +1,6 @@
 import * as L from "leaflet"
 import { heatmapRoads, type CityHeatmap } from "./city-heatmap"
+import type { FootprintLayer } from "./hpd-footprint-layer"
 
 type Coord = [number, number]
 type Feature = [
@@ -42,6 +43,7 @@ export async function drawBasemap(
   map: L.Map,
   notice: HTMLElement,
   heatmap: () => CityHeatmap | undefined,
+  footprints: () => FootprintLayer | undefined,
   selectBuilding: (bin: string | undefined, at: L.LatLng) => void,
 ) {
   const detail = L.DomUtil.create("canvas", "city", map.getPane("tilePane"))
@@ -388,11 +390,13 @@ export async function drawBasemap(
       ctx.restore()
       return bin
     }
+    const housing = footprints()
     for (const [, kind, name, , shape] of features.values()) {
       if (kind === "road") continue
       if (kind === "building" && name) {
         const path = projectPath(shape)
         paths.push({ path, bin: name })
+        if (housing) continue
         ctx.fillStyle = name === selected ? "#ffcf16" : "#dfdfda"
         ctx.fill(path, "evenodd")
         if (name === selected) {
@@ -411,6 +415,14 @@ export async function drawBasemap(
       }
     }
     drawHeatmap()
+    if (housing)
+      for (const { path, bin } of paths) {
+        ctx.fillStyle = housing.color(bin)
+        ctx.fill(path, "evenodd")
+        ctx.lineWidth = (bin === selected ? 2.5 : 0.65) / scale
+        ctx.strokeStyle = bin === selected ? "#111" : "#36313380"
+        ctx.stroke(path)
+      }
     ctx.lineCap = "round"
     ctx.lineJoin = "round"
     drawOutlines(ctx, missingStreets, scale)
@@ -512,7 +524,7 @@ export async function drawBasemap(
     moving = false
     if (needsDetail) schedule()
   })
-  map.on("buildingchange heatmapchange resize", schedule)
+  map.on("buildingchange heatmapchange footprintchange resize", schedule)
   map.on("viewreset", () => {
     if (!scaled && painted && paintedZoom === map.getZoom()) {
       const offset = painted.subtract(map.project(map.getCenter()))

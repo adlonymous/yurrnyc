@@ -133,6 +133,7 @@ main:not(.home) #locate {
   gap: 10px;
   align-items: end;
 }
+#hpd-legend,
 #heat-legend {
   pointer-events: auto;
   width: 224px;
@@ -146,6 +147,7 @@ main:not(.home) #locate {
   font-size: 12px;
   color: var(--muted);
 }
+#hpd-measure,
 #heat-layer,
 #heat-second {
   display: block;
@@ -161,6 +163,7 @@ main:not(.home) #locate {
   border: 0;
   cursor: pointer;
 }
+#hpd-measure:disabled,
 #heat-layer:disabled,
 #heat-second:disabled {
   appearance: none;
@@ -236,8 +239,79 @@ main:not(.home) #locate {
     color-mix(in srgb, var(--heat) 80%, black)
   );
 }
+#layer-picker:not([hidden]) ~ .map-controls #hpd-legend,
 #layer-picker:not([hidden]) ~ .map-controls #heat-legend {
   display: none;
+}
+#hpd-ramp {
+  height: 10px;
+  margin: 5px 0 3px;
+}
+#hpd-ramp[hidden] + .hpd-scale {
+  display: none;
+}
+.hpd-scale {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+#hpd-zoom {
+  color: var(--link);
+  padding: 8px 0 0;
+  font-weight: 700;
+}
+.hpd-map-summary {
+  font:
+    14px/1.4 Archivo,
+    Arial,
+    sans-serif;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+#map .hpd-map-summary p {
+  margin: 4px 0;
+}
+#map div:has(> .hpd-map-summary) {
+  max-height: min(34dvh, 280px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#map .hpd-map-summary ~ :is(.city-popup, .building-choices) {
+  max-height: none;
+  overflow: visible;
+}
+#map .maplibregl-popup:has(.hpd-map-summary) {
+  z-index: 600;
+}
+@media (max-width: 780px) {
+  article:has(.hpd-map-summary) :is(#map-tools, #locate, #center) {
+    visibility: hidden;
+  }
+  #map:has(.hpd-map-summary) :is(.leaflet-control-zoom, .maplibregl-ctrl-top-right) {
+    visibility: hidden;
+  }
+}
+@media (max-width: 700px) {
+  .map-controls:has(#hpd-legend:not([hidden])) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px;
+  }
+  .map-controls:has(#hpd-legend:not([hidden])) #open-picker {
+    grid-row: 1/4;
+    align-self: end;
+  }
+  #hpd-legend,
+  #heat-legend,
+  #layer-status {
+    grid-column: 2;
+  }
+  #hpd-legend {
+    width: min(205px, calc(100vw - 141px));
+    padding: 7px 9px;
+  }
 }
 .city-popup {
   line-height: 1.4;

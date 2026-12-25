@@ -9,6 +9,7 @@ import {
 } from "../src/map-layers"
 import type { InvestigationMap, MapView, Position } from "./investigation-map"
 import { blendHeatmaps, cityHeatmap, heatmapLand, type CityHeatmap } from "./city-heatmap"
+import { isFootprintLayer, setupFootprintLayer } from "./hpd-footprint-layer"
 
 const inventories = new Set<MapLayer>(["transit", "recreation", "amenities", "parking"])
 const root = "/nyc/layers"
@@ -44,7 +45,7 @@ export function parseMapView(value: string | null): MapView | undefined {
 export function mapCoordinates(view: MapView) {
   return `${view.latitude.toFixed(5)},${view.longitude.toFixed(5)},${view.zoom.toFixed(2)}`
 }
-/** One active color scale. Other selections stay in the switcher and shared map link. */
+/** Preserve selection order separately for the heatmap axes and the HPD footprint fill. */
 export function setupCityLayers(
   map: InvestigationMap,
   dates: HTMLSelectElement,
@@ -55,6 +56,8 @@ export function setupCityLayers(
   const second = el("heat-second") as HTMLSelectElement
   const pair = el("heat-pair")
   const selected = new Set<MapLayer>()
+  const heatIds = () => [...selected].filter((id) => !isFootprintLayer(id))
+  const updateHousing = setupFootprintLayer(map, dates, selected, refresh)
   const controls = new Map<MapLayer, HTMLButtonElement>()
   const picker = el("layer-picker")
   const toggle = el("open-picker")
@@ -72,7 +75,7 @@ export function setupCityLayers(
   function switchAxis(control: HTMLSelectElement, offset: number) {
     const ids = [...selected]
     const from = ids.indexOf(control.value as MapLayer),
-      to = ids.length - offset
+      to = ids.indexOf(heatIds().at(-offset)!)
     if (from < 0 || from === to) return
     ;[ids[from], ids[to]] = [ids[to]!, ids[from]!]
     selected.clear()
@@ -152,7 +155,7 @@ export function setupCityLayers(
       index = (await response.json()) as LayerInventory
     }
     signal.throwIfAborted()
-    const ids = [...selected].slice(-2)
+    const ids = heatIds().slice(-2)
     const start = dates.value
     if (ids.includes("incidents") && start > "2026-09-30") {
       status.textContent = "No NYPD coverage for these dates. Latest data: Sep 2026."
@@ -280,7 +283,7 @@ export function setupCityLayers(
   function schedule() {
     clearTimeout(timer)
     controller?.abort()
-    if (!selected.size) return
+    if (!heatIds().length) return
     const { signal } = (controller = new AbortController())
     timer = window.setTimeout(() => {
       status.textContent = "Loading layers…"
@@ -293,23 +296,27 @@ export function setupCityLayers(
     }, 120)
   }
   function refresh() {
-    map.heatmap()
-    legend.hidden = true
-    pair.hidden = selected.size < 2
+    updateHousing()
+    const ids = heatIds()
+    pair.hidden = ids.length < 2
     for (const control of [switcher, second]) {
       const arrow = pair.hidden ? "" : control === second ? "↑ " : "→ "
-      control.replaceChildren(
-        ...[...selected].map((id) => new Option(arrow + mapLayers[id][0], id)),
-      )
-      control.selectedIndex = selected.size - (control === second || pair.hidden ? 1 : 2)
-      control.disabled = selected.size <= 2
+      control.replaceChildren(...ids.map((id) => new Option(arrow + mapLayers[id][0], id)))
+      control.selectedIndex = ids.length - (control === second || pair.hidden ? 1 : 2)
+      control.disabled = ids.length <= 2
     }
     for (const [id, option] of controls)
       option.setAttribute("aria-pressed", String(selected.has(id)))
     el("layer-credit").hidden = !selected.has("amenities")
     el("layer-count").textContent = selected.size ? String(selected.size) : ""
-    status.textContent = ""
-    schedule()
+    const heatKey = `${dates.value}:${ids.join(",")}`
+    if (legend.dataset.selection !== heatKey) {
+      legend.dataset.selection = heatKey
+      map.heatmap()
+      legend.hidden = true
+      status.textContent = ""
+      schedule()
+    }
     changed()
   }
   map.onMove(changed)
@@ -326,6 +333,7 @@ export function setupCityLayers(
     async sources(target: HTMLElement) {
       const data: LayerInventory = index ?? (await (await fetch(`${root}/index.json`)).json())
       for (const id of controls.keys()) {
+        if (isFootprintLayer(id)) continue
         target.append(
           text("h3", mapLayers[id][0]),
           text("p", data[id].note),
@@ -338,6 +346,27 @@ export function setupCityLayers(
           target.append(link)
         }
       }
+      target.append(text("h3", "HPD complaints and violations"))
+      const response = await fetch("/nyc/hpd-footprints/manifest.json")
+      if (!response.ok) {
+        target.append(text("p", "Building counts unavailable."))
+        return
+      }
+      const release = (await response.json()) as {
+        snapshot: string
+        geometry: string
+        covered: number
+        ambiguous: number
+        unmapped: number
+      }
+      target.append(
+        text(
+          "p",
+          `Distinct filings on ${release.covered.toLocaleString("en-US")} matched buildings. Excluded register entries: ${release.ambiguous} ambiguous, ${release.unmapped} without a usable footprint. Counts are not adjusted for building size. Complaints are reports. Open status reflects extraction time.`,
+        ),
+        text("p", `HPD snapshot ${release.snapshot}`),
+        text("p", `Footprints ${release.geometry}`),
+      )
     },
   }
 }

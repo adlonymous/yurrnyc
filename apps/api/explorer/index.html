@@ -239,6 +239,13 @@
               <i data-lucide="layers"></i>Layers<span id="layer-count"></span>
             </button>
             <span id="layer-status" aria-live="polite"></span>
+            <div id="hpd-legend" hidden>
+              <select id="hpd-measure" aria-label="Building shading"></select>
+              <div id="hpd-ramp" hidden></div>
+              <div class="hpd-scale"><span>1</span> NYC count rank <span>100</span></div>
+              <div id="hpd-map-note" aria-live="polite"></div>
+              <button id="hpd-zoom" hidden>Zoom to buildings →</button>
+            </div>
             <div id="heat-legend" hidden>
               <section id="heat-pair" hidden>
                 <select id="heat-second" aria-label="Vertical heatmap"></select>

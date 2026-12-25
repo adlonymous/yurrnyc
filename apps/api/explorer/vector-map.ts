@@ -14,6 +14,7 @@ import { vectorPartSize } from "../src/vector-map"
 import type { BuildingChoices, InvestigationMap, MapEvidence, Position } from "./investigation-map"
 import { homeView } from "./investigation-map"
 import { heatmapRoads, type CityHeatmap } from "./city-heatmap"
+import type { FootprintLayer } from "./hpd-footprint-layer"
 
 // Tippecanoe produces a single logical archive. Staging stores it in immutable
 // parts to fit its upload limits. A tile may straddle a part boundary.
@@ -108,6 +109,17 @@ function style(release: string): StyleSpecification {
             "#ffcf16",
             "#dfdfda",
           ],
+        },
+      },
+      {
+        id: "hpd-footprints",
+        type: "fill",
+        source: "nyc",
+        "source-layer": "building",
+        layout: { visibility: "none" },
+        paint: {
+          "fill-color": ["coalesce", ["feature-state", "hpdColor"], "#c6c9ca"],
+          "fill-outline-color": "#36313380",
         },
       },
       ...[true, false].map((edge) => ({
@@ -358,6 +370,29 @@ export async function vectorMap(
     })
   }
   let heat: CityHeatmap | undefined
+  let housing: FootprintLayer | undefined
+  const paintedBins = new Set<string>()
+  // Apply colors only to loaded footprints after camera movement and tile loading settle.
+  function paintFootprints() {
+    if (!loaded || !housing || map.getZoom() < 14) return
+    const visible = new Set<string>()
+    for (const feature of map.queryRenderedFeatures({ layers: ["buildings"] })) {
+      const bin = String(feature.properties.bin)
+      visible.add(bin)
+      if (paintedBins.has(bin)) continue
+      map.setFeatureState(
+        { source: "nyc", sourceLayer: "building", id: bin },
+        { hpdColor: housing.color(bin) },
+      )
+      paintedBins.add(bin)
+    }
+    for (const bin of paintedBins)
+      if (!visible.has(bin)) {
+        map.removeFeatureState({ source: "nyc", sourceLayer: "building", id: bin }, "hpdColor")
+        paintedBins.delete(bin)
+      }
+  }
+  map.on("idle", paintFootprints)
   let inspect: ((at: Position) => HTMLElement | undefined) | undefined
   function paintHeat() {
     if (!loaded) return
@@ -410,11 +445,12 @@ export async function vectorMap(
         source: "city-heatmap",
         paint: { "raster-fade-duration": 0 },
       },
-      "curb",
+      "hpd-footprints",
     )
   }
   map.once("load", () => {
     loaded = true
+    if (housing) map.setLayoutProperty("hpd-footprints", "visibility", "visible")
     paintHeat()
     updateSelection()
     updatePoints()
@@ -435,6 +471,7 @@ export async function vectorMap(
       const info = inspect?.({ latitude: event.lngLat.lat, longitude: event.lngLat.lng })
       if (!info && !hit?.properties.bin) return
       const body = document.createElement("div")
+      if (housing && hit?.properties.bin) body.append(housing.inspect(String(hit.properties.bin)))
       if (info) body.append(info)
       if (hit?.properties.bin) {
         const content = document.createElement("div")
@@ -446,6 +483,16 @@ export async function vectorMap(
     }
   })
   const adapter: InvestigationMap = {
+    footprints(layer) {
+      if (housing) popup.remove()
+      housing = layer
+      if (!loaded) return
+      for (const bin of paintedBins)
+        map.removeFeatureState({ source: "nyc", sourceLayer: "building", id: bin }, "hpdColor")
+      paintedBins.clear()
+      map.setLayoutProperty("hpd-footprints", "visibility", housing ? "visible" : "none")
+      paintFootprints()
+    },
     heatmap(surface, listener) {
       if (heat) popup.remove()
       heat = surface
