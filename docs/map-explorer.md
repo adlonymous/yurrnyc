@@ -6,7 +6,9 @@ Open `http://127.0.0.1:8787/` after import, `pnpm build:streeteasy` and `pnpm bu
 
 ## StreetEasy neighborhood rents
 
-Run `pnpm build:streeteasy` after building the basemap. The [builder](../scripts/build-streeteasy.ts) checks the November 2026 [master report](https://cdn-charts.streeteasy.com/Master%20Report.zip), [dashboard boundaries](https://cdn-charts.streeteasy.com/chart/v2/data/neighbs.json) and local land mask against pinned hashes. For offline replay set `STREETEASY_INPUTS` to the directory containing `streeteasy.zip` and `se-areas.json`. Confirm redistribution permission before deployment. Set `STREETEASY=1` for browser checks.
+The project owner confirmed permission to reuse StreetEasy data in YurrNYC on December 25, 2026. Keep StreetEasy attribution on the rent map. Check the grant separately before redistributing source files or exposing data through an API or MCP.
+
+Run `pnpm build:streeteasy` after building the basemap. The [builder](../scripts/build-streeteasy.ts) checks the November 2026 [master report](https://cdn-charts.streeteasy.com/Master%20Report.zip), [dashboard boundaries](https://cdn-charts.streeteasy.com/chart/v2/data/neighbs.json) and local land mask against pinned hashes. For offline replay set `STREETEASY_INPUTS` to the directory containing `streeteasy.zip` and `se-areas.json`. Set `STREETEASY=1` for browser checks.
 
 The map joins on borough and StreetEasy neighborhood. Published medians cover 163 neighborhoods overall, 115 studios, 144 one-bedroom, 144 two-bedroom and 139 three-or-more-bedroom areas. Unpublished cells stay blank. The colors use a fixed $1,500–$7,500 scale across sizes, with extremes clamped. On a roughly 19 m grid, 48 smoothing passes each transfer one fifth of the difference with each connected cardinal neighbor. Water, missing observations and areas without shared topology block transfer. The transition is strongest within about 160 m of a border. Taps use the unblended neighborhood ID at grid resolution and return the original monthly median. StreetEasy's neighborhood can differ from the official statistical area in address details. The report date filter does not change this snapshot.
 
