@@ -13,6 +13,7 @@ import { PMTiles, Protocol, type Source } from "pmtiles"
 import { vectorPartSize } from "../src/vector-map"
 import type { BuildingChoices, InvestigationMap, MapEvidence, Position } from "./investigation-map"
 import { homeView } from "./investigation-map"
+import type { CityHeatmap } from "./city-heatmap"
 
 // Tippecanoe produces a single logical archive. Staging stores it in immutable
 // parts to fit its upload limits. A tile may straddle a part boundary.
@@ -351,8 +352,38 @@ export async function vectorMap(
         : [],
     })
   }
+  let heat: CityHeatmap | undefined
+  let inspect: ((at: Position) => HTMLElement | undefined) | undefined
+  function paintHeat() {
+    if (!loaded) return
+    if (map.getLayer("city-heatmap")) map.removeLayer("city-heatmap")
+    if (map.getSource("city-heatmap")) map.removeSource("city-heatmap")
+    if (!heat) return
+    const [w, s, e, n] = heat.bounds
+    map.addSource("city-heatmap", {
+      type: "canvas",
+      canvas: heat.canvas,
+      animate: false,
+      coordinates: [
+        [w, n],
+        [e, n],
+        [e, s],
+        [w, s],
+      ],
+    })
+    map.addLayer(
+      {
+        id: "city-heatmap",
+        type: "raster",
+        source: "city-heatmap",
+        paint: { "raster-fade-duration": 0 },
+      },
+      "selected-outline",
+    )
+  }
   map.once("load", () => {
     loaded = true
+    paintHeat()
     updateSelection()
     updatePoints()
   })
@@ -360,8 +391,7 @@ export async function vectorMap(
     if (!loaded) return
     const features = map.queryRenderedFeatures(event.point, { layers: ["evidence", "buildings"] })
     const hit = features[0]
-    if (!hit) return
-    if (hit.layer.id === "evidence") {
+    if (hit?.layer.id === "evidence") {
       if (hit.properties.revision !== revision) return
       const point = displayed[hit.properties.id]
       if (point)
@@ -369,14 +399,27 @@ export async function vectorMap(
           .setLngLat(coords(point.at))
           .setDOMContent(typeof point.popup === "function" ? point.popup() : point.popup)
           .addTo(map)
-    } else if (hit.properties.bin) {
-      const content = document.createElement("div")
-      content.className = "building-choices"
-      popup.setLngLat(event.lngLat).setDOMContent(content).addTo(map)
-      choices(String(hit.properties.bin), content)
+    } else {
+      const info = inspect?.({ latitude: event.lngLat.lat, longitude: event.lngLat.lng })
+      if (!info && !hit?.properties.bin) return
+      const body = document.createElement("div")
+      if (info) body.append(info)
+      if (hit?.properties.bin) {
+        const content = document.createElement("div")
+        content.className = "building-choices"
+        body.append(content)
+        choices(String(hit.properties.bin), content)
+      }
+      popup.setLngLat(event.lngLat).setDOMContent(body).addTo(map)
     }
   })
   const adapter: InvestigationMap = {
+    heatmap(surface, listener) {
+      if (heat) popup.remove()
+      heat = surface
+      inspect = listener
+      paintHeat()
+    },
     view() {
       const { lat, lng } = map.getCenter(),
         b = map.getBounds()

@@ -1,6 +1,8 @@
 # Local map explorer
 
-Open `http://127.0.0.1:8787/` after import. The map starts without a selected address. **Layers** lets you combine citywide datasets. Larger dots represent more records; color indicates the most common selected layer in that cell. Select a dot and zoom in for source records. **Copy map link** shares the visible area, layers and dates, including your map center if you used location. Map overlays use the current release.
+Open `http://127.0.0.1:8787/` after import. The map starts without a selected address. Select citywide datasets in **Layers** and switch between them in the legend. The last selected layer supplies the shading. Click a shaded area for its rank and contributing records. **Copy map link** shares the visible area, layers and dates, including your map center if you used location. Map overlays use the current release.
+
+Each layer ranks its own record density. The overview sums counts for the selected months in 1/400° grid cells. Counts contribute from cell centers up to approximately 500 m away with weight `(1 − (distance / 500 m)²)⁴`. Distances use Web Mercator at 40.7° latitude. The 1–100 scale compares positive density samples on NYC land, independent of the viewport and zoom. Blank areas have no contributing data. A rank describes record concentration; it does not measure risk, service quality, or rates per person or housing unit. The evidence list includes every record in the contributing cells, before weighting.
 
 Search by street address and borough (try 2860 Grand Concourse, Bronx), then select an entrance if prompted. Close the investigation to return to the previous map area. The YurrNYC logo resets the view, dates and layers. Choose a date window ending November 30, 2026 and a 100, 250 or 500 meter radius. The radius applies only to nearby investigation records. Inventory layers ignore dates.
 

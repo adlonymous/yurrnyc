@@ -41,14 +41,13 @@ test("city layers follow the viewport and survive investigation, close and reloa
   for (const name of ["Sanitation", "Street & sidewalk", "Noise"]) {
     await page.getByRole("button", { name, exact: true }).click()
   }
-  await expect(page.locator("#layer-status")).toContainText("Larger dots")
   await page.keyboard.press("Escape")
-  await page.locator("#map .leaflet-interactive").first().dispatchEvent("click")
-  await page.getByText("Zoom in to see individual records").click()
-  await expect(page.locator("#layer-status")).toContainText("Select a dot")
-  await page.locator("#map .leaflet-interactive").first().dispatchEvent("click")
-  await expect(page.locator(".city-popup")).toHaveCount(1)
-  await expect(page.locator(".city-popup")).toContainText("311")
+  const layer = page.getByLabel("Displayed heatmap")
+  await expect(layer).toBeVisible()
+  await expect(layer).toHaveValue("noise")
+  await layer.selectOption("sanitation")
+  await expect(page).toHaveURL(/overlays=street_conditions%2Cnoise%2Csanitation/)
+  await expect(page.locator(".city-heatmap")).toBeVisible()
   const field = page.getByLabel("Street address and borough")
   await field.fill("2860 Grand Concourse, Bronx")
   await field.press("Enter")
@@ -58,8 +57,51 @@ test("city layers follow the viewport and survive investigation, close and reloa
   await expect(page.locator("aside")).toBeHidden()
   await page.reload()
   await expect(page.locator("#layer-count")).toHaveText("3")
-  await expect(page.locator("#layer-status")).toContainText("Select a dot")
+  await expect(layer).toBeVisible()
+  await expect(layer).toHaveValue("sanitation")
   await page.getByLabel("YurrNYC home").click()
-  await expect(page.locator("#map .leaflet-interactive")).toHaveCount(0)
+  await expect(page.locator(".city-heatmap")).toHaveCount(0)
   expect(errors).toEqual([])
 })
+
+for (const vector of [false, true]) {
+  test(`Noise heatmap shows its NYC rank and matching records on ${vector ? "MapLibre" : "Leaflet"}`, async ({
+    page,
+  }) => {
+    test.skip(!process.env.CITY_LAYERS || (vector && !process.env.VECTOR_MAP))
+    await page.goto(
+      `/${vector ? "?map=vector" : ""}#view=40.734,-73.977,${vector ? 13 : 14}&overlays=noise`,
+      { waitUntil: "networkidle" },
+    )
+    await expect(page.locator("#heat-legend")).toBeVisible()
+    const map = page.locator("#map")
+    const bounds = (await map.boundingBox())!
+    const x = bounds.x + bounds.width / 2,
+      y = bounds.y + bounds.height / 2
+    await expect
+      .poll(async () => {
+        const sample = await page.screenshot({
+          clip: { x: x - 40, y: y - 40, width: 80, height: 80 },
+        })
+        return page.evaluate(async (data) => {
+          const image = new Image()
+          image.src = `data:image/png;base64,${data}`
+          await image.decode()
+          const ctx = document.createElement("canvas").getContext("2d")!
+          ctx.drawImage(image, 0, 0)
+          const pixels = ctx.getImageData(0, 0, 80, 80).data
+          let purple = 0
+          for (let i = 0; i < pixels.length; i += 4)
+            if (pixels[i]! > pixels[i + 1]! + 15 && pixels[i + 2]! > pixels[i]!) purple++
+          return purple
+        }, sample.toString("base64"))
+      })
+      .toBeGreaterThan(2000)
+    await page.mouse.click(x, y)
+    const popup = page.locator(".city-popup")
+    await expect(popup).toContainText("Noise · 92 / 100")
+    await popup.getByText("View 1,111 contributing records").click()
+    await expect(popup).toContainText("1,111 records in grid cells")
+    await expect(popup.locator("div")).toHaveCount(5)
+  })
+}

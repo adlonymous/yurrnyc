@@ -40,7 +40,7 @@ async function index(name: string) {
 export async function drawBasemap(
   map: L.Map,
   notice: HTMLElement,
-  selectBuilding: (bin: string, at: L.LatLng) => void,
+  selectBuilding: (bin: string | undefined, at: L.LatLng) => void,
 ) {
   const detail = L.DomUtil.create("canvas", "city", map.getPane("tilePane"))
   const preview = document.createElement("canvas")
@@ -139,7 +139,7 @@ export async function drawBasemap(
   let hitTest: (at: L.LatLng) => string | undefined = () => undefined
   map.on("click", (e) => {
     const bin = hitTest(e.latlng)
-    if (bin) selectBuilding(bin, e.latlng)
+    selectBuilding(bin, e.latlng)
   })
   function marginPixels(zoom: number, preview: boolean) {
     // Wide views contain many thousands of features. Reserve the large drag

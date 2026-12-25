@@ -7,7 +7,8 @@ import {
   type MapLayer,
   type LayerInventory,
 } from "../src/map-layers"
-import type { InvestigationMap, MapView, Position } from "./investigation-map"
+import type { InvestigationMap, MapView } from "./investigation-map"
+import { cityHeatmap, heatmapLand } from "./city-heatmap"
 
 const inventories = new Set<MapLayer>(["transit", "recreation", "amenities", "parking"])
 const root = "/nyc/layers"
@@ -21,7 +22,6 @@ const sections: [string, MapLayer[]][] = [
   ["Daily life", ["recreation", "amenities", "construction"]],
   ["Housing", ["complaints", "violations"]],
 ]
-type Group = { at: Position; counts: Map<MapLayer, number>; records: Map<MapLayer, LayerPoint[]> }
 function text(tag: string, value: string) {
   const node = document.createElement(tag)
   node.textContent = value
@@ -44,51 +44,14 @@ export function parseMapView(value: string | null): MapView | undefined {
 export function mapCoordinates(view: MapView) {
   return `${view.latitude.toFixed(5)},${view.longitude.toFixed(5)},${view.zoom.toFixed(2)}`
 }
-function popup(group: Group, index: LayerInventory, map: InvestigationMap, detail: boolean) {
-  const box = document.createElement("div")
-  box.className = "city-popup"
-  for (const [id, count] of group.counts) {
-    const [title, color] = mapLayers[id]
-    const heading = text("b", `${title} · ${count.toLocaleString("en-US")}`)
-    heading.style.color = color
-    box.append(heading)
-    const rows = group.records.get(id)
-    if (rows) {
-      rows.sort((a, b) => b[2].localeCompare(a[2]))
-      const more = document.createElement("button")
-      more.textContent = "Show more"
-      let start = 0
-      const next = () => {
-        more.remove()
-        for (const [, , date, title, source] of rows.slice(start, start + 5)) {
-          const entry = text("div", title)
-          entry.append(text("p", [date.slice(0, 10), source].filter(Boolean).join(" · ")))
-          box.append(entry)
-        }
-        start += 5
-        if (start < rows.length) box.append(more)
-      }
-      more.onclick = next
-      next()
-    }
-    box.append(text("p", index[id].note))
-  }
-  if (!detail) {
-    const zoom = document.createElement("button")
-    zoom.textContent = "Zoom in to see individual records"
-    zoom.onclick = () => map.move({ ...group.at, zoom: 17 })
-    box.append(zoom)
-  }
-  return box
-}
-
-/** Load only selected layers. Coarse monthly cells give way to source records at street zoom. */
+/** One active color scale. Other selections stay in the switcher and shared map link. */
 export function setupCityLayers(
   map: InvestigationMap,
   dates: HTMLSelectElement,
   changed: () => void,
 ) {
-  const markers = map.group("city")
+  const legend = el("heat-legend")
+  const switcher = el("heat-layer") as HTMLSelectElement
   const selected = new Set<MapLayer>()
   const controls = new Map<MapLayer, HTMLButtonElement>()
   const picker = el("layer-picker")
@@ -104,6 +67,11 @@ export function setupCityLayers(
   let index: LayerInventory | undefined
   let controller: AbortController | undefined
   let timer: number | undefined
+  switcher.onchange = () => {
+    const id = switcher.value as MapLayer
+    if (selected.delete(id)) selected.add(id)
+    refresh()
+  }
   function show(open: boolean) {
     if (open) intro.hidden = true
     picker.hidden = !open
@@ -174,103 +142,102 @@ export function setupCityLayers(
       if (!response.ok) throw new Error("Map layer inventory unavailable")
       index = (await response.json()) as LayerInventory
     }
-    const inventory = index
-    const view = map.view()
-    // Leaflet zoom is based on 256px tiles; MapLibre uses 512px.
-    const zoom = view.zoom + (document.querySelector(".maplibregl-canvas") ? 1 : 0)
-    const detail = zoom >= 16
-    const step = zoom < 13 ? 4 : zoom < 14 ? 2 : 1
-    const month = Number(dates.value.slice(5, 7)) % 12
-    const groups = new Map<string, Group>()
-    function add(id: MapLayer, latitude: number, longitude: number, n: number, row?: LayerPoint) {
-      if (
-        !n ||
-        latitude < view.south ||
-        latitude > view.north ||
-        longitude < view.west ||
-        longitude > view.east
+    signal.throwIfAborted()
+    const id = [...selected].at(-1)!
+    const [label, color] = mapLayers[id]
+    const inventory = index[id]
+    const start = dates.value
+    const fixed = inventories.has(id)
+    if (id === "incidents" && start > "2026-09-30") {
+      status.textContent = "No NYPD coverage for these dates. Latest data: Sep 2026."
+      return
+    }
+    const [rows, land] = await Promise.all([
+      read<LayerCell>(`${id}/overview`, signal),
+      heatmapLand(signal),
+    ])
+    signal.throwIfAborted()
+    const surface = cityHeatmap(rows, fixed ? 0 : Number(start.slice(5, 7)) % 12, color, land)
+    map.heatmap(surface, (at) => {
+      const result = surface.inspect(at)
+      if (!result) return
+      const { score, cells } = result
+      const box = document.createElement("div")
+      box.className = "city-popup"
+      const heading = text("b", `${label} · ${score ? `${score} / 100` : "Unranked"}`)
+      heading.style.color = color
+      box.append(heading)
+      if (!score) {
+        box.append(text("p", "No nearby records in this layer for the selected period."))
+        return box
+      }
+      const count = cells.reduce((n, c) => n + c.count, 0)
+      box.append(
+        text(
+          "p",
+          "NYC percentile by record density. Nearby records carry more weight. Only areas with data are ranked.",
+        ),
+        text("p", inventory.note),
       )
-        return
-      const key = `${latitude}:${longitude}`
-      let group = groups.get(key)
-      if (!group) {
-        group = { at: { latitude, longitude }, counts: new Map(), records: new Map() }
-        groups.set(key, group)
-      }
-      group.counts.set(id, (group.counts.get(id) ?? 0) + n)
-      if (row) {
-        if (!group.records.has(id)) group.records.set(id, [])
-        group.records.get(id)!.push(row)
-      }
-    }
-    const tasks: (() => Promise<void>)[] = []
-    for (const id of selected) {
-      if (!detail) {
-        tasks.push(async () => {
-          const cells = await read<LayerCell>(`${id}/overview`, signal)
-          for (const cell of cells) {
-            let n = 0
-            for (let i = 2 + (inventories.has(id) ? 0 : month); i < cell.length; i++) n += cell[i]!
-            add(
-              id,
-              ((Math.floor(cell[0] / step) + 0.5) * step) / cellsPerDegree,
-              ((Math.floor(cell[1] / step) + 0.5) * step) / cellsPerDegree,
-              n,
-            )
-          }
-        })
-      } else {
-        for (const tile of inventory[id].tiles) {
-          const [y, x] = tile.split("_").map(Number)
-          if (
-            y! < Math.floor(view.south * tilesPerDegree) ||
-            y! > Math.floor(view.north * tilesPerDegree) ||
-            x! < Math.floor(view.west * tilesPerDegree) ||
-            x! > Math.floor(view.east * tilesPerDegree)
+      const more = document.createElement("button")
+      more.textContent = `View ${count.toLocaleString("en-US")} contributing ${count === 1 ? "record" : "records"} →`
+      box.append(more)
+      more.onclick = async () => {
+        more.disabled = true
+        more.textContent = "Loading records…"
+        try {
+          const keys = new Set(cells.map((c) => `${c.row}_${c.col}`))
+          const step = cellsPerDegree / tilesPerDegree
+          const tiles = new Set(
+            cells.map((c) => `${Math.floor(c.row / step)}_${Math.floor(c.col / step)}`),
           )
-            continue
-          tasks.push(async () => {
-            for (const row of await read<LayerPoint>(`${id}/${tile}`, signal))
-              if (!row[2] || row[2] >= dates.value) add(id, row[0], row[1], 1, row)
-          })
+          const pages = await Promise.all(
+            [...tiles].map((tile) => read<LayerPoint>(`${id}/${tile}`, signal)),
+          )
+          const records = pages
+            .flat()
+            .filter(
+              ([lat, lon, date]) =>
+                (fixed || date >= start) &&
+                keys.has(`${Math.floor(lat * cellsPerDegree)}_${Math.floor(lon * cellsPerDegree)}`),
+            )
+          if (records.length !== count) throw new Error("Heatmap detail count mismatch")
+          records.sort((a, b) => b[2].localeCompare(a[2]))
+          more.before(
+            text(
+              "p",
+              `${count.toLocaleString("en-US")} records in grid cells centered within about 500 m.`,
+            ),
+          )
+          more.disabled = false
+          more.textContent = "Show more"
+          let offset = 0
+          const append = () => {
+            for (const [, , date, title, source] of records.slice(offset, offset + 5)) {
+              const entry = text("div", title)
+              entry.append(text("p", [date.slice(0, 10), source].filter(Boolean).join(" · ")))
+              more.before(entry)
+            }
+            offset += 5
+            if (offset >= count) more.remove()
+          }
+          more.onclick = append
+          append()
+        } catch {
+          more.disabled = false
+          more.textContent = "Records unavailable. Retry"
         }
       }
-    }
-    const queue = tasks.values()
-    await Promise.all(
-      Array.from({ length: 4 }, async () => {
-        for (const task of queue) {
-          signal.throwIfAborted()
-          await task()
-        }
-      }),
-    )
-    if (signal.aborted) return
-    markers.clear()
-    for (const group of groups.values()) {
-      const ranked = [...group.counts].sort(([a, n], [b, m]) => m - n || a.localeCompare(b))
-      const total = ranked.reduce((s, [, n]) => s + n, 0)
-      markers.add({
-        at: group.at,
-        color: mapLayers[ranked[0]![0]][1],
-        weight: 1.2,
-        radius: detail
-          ? Math.min(12, 4 + Math.log2(total))
-          : Math.min(11, 2 + Math.log2(total) * 0.9),
-        popup: () => popup(group, inventory, map, detail),
-      })
-    }
-    status.textContent = groups.size
-      ? detail
-        ? "Select a dot for records"
-        : "Larger dots show more records"
-      : "No records in view"
-    if (groups.size && selected.size > 1)
-      status.textContent += " · Color shows the most common layer"
-    if (selected.has("incidents") && dates.value >= "2026-09-01")
-      status.textContent += " · NYPD through Sep 2026"
-    if ([...selected].some((id) => inventories.has(id)))
-      status.textContent += " · Inventories ignore dates"
+      return box
+    })
+    status.textContent = ""
+    el("heat-note").textContent = fixed
+      ? "Inventory · Dates don’t apply"
+      : id === "incidents"
+        ? "NYPD through Sep 2026"
+        : "NYC record density"
+    legend.style.setProperty("--heat", color)
+    legend.hidden = false
   }
   function schedule() {
     clearTimeout(timer)
@@ -281,14 +248,18 @@ export function setupCityLayers(
       status.textContent = "Loading layers…"
       void draw(signal).catch(() => {
         if (!signal.aborted) {
-          markers.clear()
+          map.heatmap()
           status.textContent = "Layers unavailable. Try again."
         }
       })
     }, 120)
   }
   function refresh() {
-    markers.clear()
+    map.heatmap()
+    legend.hidden = true
+    switcher.replaceChildren(...[...selected].map((id) => new Option(mapLayers[id][0], id)))
+    switcher.selectedIndex = selected.size - 1
+    switcher.disabled = selected.size <= 1
     for (const [id, option] of controls)
       option.setAttribute("aria-pressed", String(selected.has(id)))
     el("layer-credit").hidden = !selected.has("amenities")
@@ -297,10 +268,7 @@ export function setupCityLayers(
     schedule()
     changed()
   }
-  map.onMove(() => {
-    schedule()
-    changed()
-  })
+  map.onMove(changed)
   return {
     selected,
     refresh,
