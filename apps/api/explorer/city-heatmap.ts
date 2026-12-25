@@ -1,6 +1,16 @@
 import { cellsPerDegree, type LayerCell } from "../src/map-layers"
 import type { Position } from "./investigation-map"
 
+/** Shared heatmap road styling keeps white reserved for low record density. */
+export const heatmapRoads = {
+  color: "#243d4b",
+  avenueWidth: 55,
+  avenueOpacity: 0.63,
+  sideStreetOpacity: 0.18,
+  closeOpacity: 0.48,
+  curbOpacity: 0.35,
+}
+
 // A fixed Web Mercator texture keeps the same comparison population at every zoom.
 const west = -74.3,
   east = -73.66,

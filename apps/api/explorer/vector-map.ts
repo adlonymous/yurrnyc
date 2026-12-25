@@ -13,7 +13,7 @@ import { PMTiles, Protocol, type Source } from "pmtiles"
 import { vectorPartSize } from "../src/vector-map"
 import type { BuildingChoices, InvestigationMap, MapEvidence, Position } from "./investigation-map"
 import { homeView } from "./investigation-map"
-import type { CityHeatmap } from "./city-heatmap"
+import { heatmapRoads, type CityHeatmap } from "./city-heatmap"
 
 // Tippecanoe produces a single logical archive. Staging stores it in immutable
 // parts to fit its upload limits. A tile may straddle a part boundary.
@@ -361,10 +361,12 @@ export async function vectorMap(
   let inspect: ((at: Position) => HTMLElement | undefined) | undefined
   function paintHeat() {
     if (!loaded) return
+    map.setPaintProperty("curb", "line-color", heat ? heatmapRoads.color : "#d2d2cd")
+    map.setPaintProperty("street", "line-color", heat ? heatmapRoads.color : "#fff")
     map.setPaintProperty(
       "curb",
       "line-opacity",
-      heat ? ["interpolate", ["linear"], ["zoom"], 12, 0.15, 14, 1] : 1,
+      heat ? ["interpolate", ["linear"], ["zoom"], 12, 0, 14, heatmapRoads.curbOpacity] : 1,
     )
     map.setPaintProperty(
       "street",
@@ -375,9 +377,14 @@ export async function vectorMap(
             ["linear"],
             ["zoom"],
             12,
-            ["case", [">=", ["get", "width"], 55], 0.88, 0.46],
+            [
+              "case",
+              [">=", ["get", "width"], heatmapRoads.avenueWidth],
+              heatmapRoads.avenueOpacity,
+              heatmapRoads.sideStreetOpacity,
+            ],
             13,
-            1,
+            heatmapRoads.closeOpacity,
           ]
         : 1,
     )

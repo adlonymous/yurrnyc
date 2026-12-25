@@ -1,5 +1,5 @@
 import * as L from "leaflet"
-import type { CityHeatmap } from "./city-heatmap"
+import { heatmapRoads, type CityHeatmap } from "./city-heatmap"
 
 type Coord = [number, number]
 type Feature = [
@@ -414,15 +414,23 @@ export async function drawBasemap(
     ctx.lineCap = "round"
     ctx.lineJoin = "round"
     drawOutlines(ctx, missingStreets, scale)
+    // Leaflet zoom 13 matches MapLibre zoom 12 at the same ground scale.
+    const zoomProgress = Math.min(1, Math.max(0, zoom - 13))
+    const curbOpacity = Math.min(1, Math.max(0, (zoom - 13) / 2)) * heatmapRoads.curbOpacity
     for (const edge of [true, false]) {
-      ctx.strokeStyle = edge ? "#d2d2cd" : "#fff"
+      ctx.strokeStyle = heat ? heatmapRoads.color : edge ? "#d2d2cd" : "#fff"
       for (const [, kind, name, w, shape] of features.values()) {
         if (kind !== "road") continue
         const line = shape[0]!
-        if (heat && zoom < 15)
+        if (heat) {
+          const opacity =
+            w >= heatmapRoads.avenueWidth
+              ? heatmapRoads.avenueOpacity
+              : heatmapRoads.sideStreetOpacity
           ctx.globalAlpha = edge
-            ? Math.min(1, 0.15 + 0.425 * (zoom - 13))
-            : Math.min(1, (w >= 55 ? 0.88 : 0.46) + 0.54 * (zoom - 13))
+            ? curbOpacity
+            : opacity + (heatmapRoads.closeOpacity - opacity) * zoomProgress
+        }
         ctx.lineWidth = (Math.max(1.3, Math.min(w * 0.21, 18) * scale) + (edge ? 1.4 : 0)) / scale
         ctx.stroke(projectPath(shape, false))
         if (edge || !name || w < 18 || name === "CONNECTOR" || name.includes("RAMP")) continue
@@ -484,12 +492,15 @@ export async function drawBasemap(
     prepareZoomOut()
   }
   function drawOutlines(ctx: CanvasRenderingContext2D, keys: string[], scale: number) {
-    ctx.strokeStyle = "#fff"
+    ctx.strokeStyle = heatmap() ? heatmapRoads.color : "#fff"
+    ctx.save()
+    if (heatmap()) ctx.globalAlpha = heatmapRoads.sideStreetOpacity
     ctx.lineWidth = Math.max(1.5 / scale, 3)
     for (const key of keys) {
       const path = streetOutline(key)
       if (path) ctx.stroke(path)
     }
+    ctx.restore()
   }
   map.on("move moveend", pan)
   map.on("smoothzoomstart", () => {

@@ -91,12 +91,17 @@ for (const vector of [false, true]) {
           ctx.drawImage(image, 0, 0)
           const pixels = ctx.getImageData(0, 0, 80, 80).data
           let purple = 0,
-            white = 0
+            blueGray = 0
           for (let i = 0; i < pixels.length; i += 4) {
             if (pixels[i]! > pixels[i + 1]! + 15 && pixels[i + 2]! > pixels[i]!) purple++
-            if (Math.min(pixels[i]!, pixels[i + 1]!, pixels[i + 2]!) > 245) white++
+            if (
+              pixels[i]! < 100 &&
+              pixels[i + 2]! > pixels[i]! + 12 &&
+              pixels[i]! - pixels[i + 1]! < 18
+            )
+              blueGray++
           }
-          return { heatmap: purple > 2000, streets: white > 50 }
+          return { heatmap: purple > 2000, streets: blueGray > 50 }
         }, sample.toString("base64"))
       })
       .toEqual({ heatmap: true, streets: true })
