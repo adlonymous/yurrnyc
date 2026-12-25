@@ -56,6 +56,7 @@ aside #status:not(:empty) {
 #locate,
 #open-picker,
 #layer-picker,
+#transport-status:not(:empty),
 #layer-status:not(:empty) {
   background: white;
   border-radius: 4px;
@@ -476,6 +477,15 @@ main:not(.home) #locate {
   border-radius: 50%;
 }
 #layer-count:empty {
+  display: none;
+}
+#transport-status:not(:empty) {
+  width: fit-content;
+  margin: 0 0 6px auto;
+  padding: 6px 9px;
+  font-size: 13px;
+}
+#layer-picker:not([hidden]) ~ #transport-status {
   display: none;
 }
 #layer-status:not(:empty) {

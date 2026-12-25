@@ -9,6 +9,7 @@ export const mapLayers = {
   roadwork: ["Street work", "#6946ab", "W"],
   parking: ["Parking signs", "#004689", "K"],
   transit: ["Subway entrances", "#145c6e", "M"],
+  bus: ["Bus stops", "#a33700", "B"],
   recreation: ["Parks & recreation", "#316613", "B"],
   amenities: ["Everyday essentials", "#a81b67", "A"],
   incidents: ["Reported incidents", "#5a4850", "I"],

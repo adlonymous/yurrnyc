@@ -660,7 +660,7 @@ function restore(hash: string) {
     meters = Number(params.get("radius"))
   const pins: Record<string, string> = {}
   const valid = (id: string | null) => !!id && /^[a-f0-9]{64}$/.test(id)
-  for (const key of [...names, ...neighborhoodLayers, "properties"]) {
+  for (const key of [...names, ...neighborhoodLayers, "properties", "bus"]) {
     const pin = params.get(key)
     if (pin !== null) pins[key] = pin
   }
@@ -917,6 +917,7 @@ async function explore() {
     renderNearbyPlaces(
       el("places"),
       map,
+      location,
       { origin, period: { fromInclusive: dates.value, toExclusive: "2026-12-01" } },
       snapshots,
       signal,

@@ -57,6 +57,12 @@
 #places details[open] summary .place-row {
   display: none;
 }
+@media (max-width: 780px) {
+  /* Keep building issues in reach; expanding a category shows every result. */
+  #places summary .place-row + .place-row {
+    display: none;
+  }
+}
 #places summary:hover strong,
 #places button:hover,
 #all-hpd:hover,

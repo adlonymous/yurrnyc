@@ -191,8 +191,17 @@ function style(release: string): StyleSpecification {
         paint: { "line-color": "#111", "line-width": 2, "line-dasharray": [4, 2.5] },
       },
       {
+        id: "sign-lines",
+        type: "line",
+        source: "reports",
+        filter: ["==", ["geometry-type"], "LineString"],
+        layout: { "line-cap": "round" },
+        paint: { "line-color": ["get", "color"], "line-width": ["get", "weight"] },
+      },
+      {
         id: "evidence",
         type: "circle",
+        filter: ["==", ["geometry-type"], "Point"],
         source: "reports",
         paint: {
           "circle-color": ["get", "color"],
@@ -335,9 +344,11 @@ export async function vectorMap(
       )
       map.getSource<GeoJSONSource>("reports")!.setData({
         type: "FeatureCollection",
-        features: displayed.map(({ at, color, radius, weight, count }, id) => ({
+        features: displayed.map(({ at, color, radius, weight, count, line }, id) => ({
           type: "Feature",
-          geometry: { type: "Point", coordinates: coords(at) },
+          geometry: line
+            ? { type: "LineString", coordinates: line.map(coords) }
+            : { type: "Point", coordinates: coords(at) },
           properties: { id, color, radius, weight, revision, ...(count ? { count } : {}) },
         })),
       })
@@ -485,9 +496,11 @@ export async function vectorMap(
   })
   map.on("click", (event) => {
     if (!loaded) return
-    const features = map.queryRenderedFeatures(event.point, { layers: ["evidence", "buildings"] })
+    const features = map.queryRenderedFeatures(event.point, {
+      layers: ["evidence", "sign-lines", "buildings"],
+    })
     const hit = features[0]
-    if (hit?.layer.id === "evidence") {
+    if (hit?.layer.id === "evidence" || hit?.layer.id === "sign-lines") {
       if (hit.properties.revision !== revision) return
       const point = displayed[hit.properties.id]
       if (point)

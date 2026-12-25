@@ -9,6 +9,7 @@ export type Position = { latitude: number; longitude: number }
 export type MapView = Position & { zoom: number }
 export const homeView: MapView = { latitude: 40.734, longitude: -73.977, zoom: 13 }
 export type MapEvidence = {
+  line?: [Position, Position]
   at: Position
   popup: HTMLElement | (() => HTMLElement)
   color: string
@@ -206,7 +207,16 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
           group.clearLayers()
           clearCredit(name)
         },
-        add({ at, color, radius, weight, popup, count }) {
+        add({ at, color, radius, weight, popup, count, line }) {
+          if (line) {
+            L.polyline(
+              line.map((p) => L.latLng(p.latitude, p.longitude)),
+              { color, weight, lineCap: "round", bubblingMouseEvents: false },
+            )
+              .bindPopup(popup, { autoPan: name !== "city" })
+              .addTo(group)
+            return
+          }
           if (count) {
             const label = document.createElement("span")
             label.textContent = String(count)
@@ -224,6 +234,7 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
             return
           }
           L.circleMarker([at.latitude, at.longitude], {
+            bubblingMouseEvents: false,
             radius,
             weight,
             color: "white",

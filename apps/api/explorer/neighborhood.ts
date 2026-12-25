@@ -1,4 +1,5 @@
 import type { InvestigationMap } from "./investigation-map"
+import { parkingLine } from "./transport"
 import { mapLayers as labels } from "../src/map-layers"
 import {
   neighborhoodLayers,
@@ -168,7 +169,18 @@ export function renderNeighborhood(
             if (!point) {
               const popup = document.createElement("div")
               popup.className = "building-choices"
-              group.add({ at: item, popup, color, radius: 7, weight: 2 })
+              if (layer === "parking") {
+                void parkingLine(item, item.sourceId)
+                  .then((line) => {
+                    if (line && !signal.aborted && current === generation)
+                      group.add({ at: item, popup, color, line, radius: 0, weight: 4 })
+                  })
+                  .catch(() => {
+                    if (current === generation)
+                      feedback.textContent =
+                        "Some sign lines are unavailable. Select a record to locate it."
+                  })
+              } else group.add({ at: item, popup, color, radius: 7, weight: 2 })
               point = popup
               markers.set(key, point)
             }

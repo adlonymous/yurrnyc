@@ -5,7 +5,10 @@ type LayerPolicy =
   | { geometry: "footprint"; measure: "distinct-complaints" | "distinct-violations" }
   | { geometry: "site"; measure: "inspection-results" | "permit-issuances" }
   | { geometry: "street"; measure: "requests" | "authorizations" | "posted-signs" }
-  | { geometry: "destination"; measure: "entrances" | "park-sites" | "places-by-category" }
+  | {
+      geometry: "destination"
+      measure: "entrances" | "boarding-stops" | "park-sites" | "places-by-category"
+    }
 
 /** Target map layer policy v1. Existing density tiles require migration before rendering by geometry. */
 export const mapLayerPolicy = {
@@ -21,6 +24,7 @@ export const mapLayerPolicy = {
   roadwork: { geometry: "street", measure: "authorizations" },
   parking: { geometry: "street", measure: "posted-signs" },
   transit: { geometry: "destination", measure: "entrances" },
+  bus: { geometry: "destination", measure: "boarding-stops" },
   recreation: { geometry: "destination", measure: "park-sites" },
   amenities: { geometry: "destination", measure: "places-by-category" },
 } as const satisfies Record<MapLayer, LayerPolicy>

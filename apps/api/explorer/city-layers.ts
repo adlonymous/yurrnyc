@@ -13,9 +13,10 @@ import { isFootprintLayer, setupFootprintLayer } from "./hpd-footprint-layer"
 import { marketPicker, zipMarketLayer } from "./zillow-market-layer"
 import { streetEasyRentLayer } from "./streeteasy-rent-layer"
 import { rentBedrooms } from "../src/streeteasy-rent"
+import { isTransport, setupTransport, transportCatalog } from "./transport"
 import { historyMonths, marketMetrics, streetMetric, saleTypes } from "../src/streeteasy-history"
 
-const inventories = new Set<MapLayer>(["transit", "recreation", "amenities", "parking"])
+const inventories = new Set<MapLayer>(["recreation", "amenities"])
 const root = "/nyc/layers"
 const el = (id: string) => document.getElementById(id)!
 const sections: [string, MapLayer[]][] = [
@@ -23,7 +24,7 @@ const sections: [string, MapLayer[]][] = [
     "Neighborhood conditions",
     ["noise", "sanitation", "street_conditions", "illegal_parking", "rodents", "incidents"],
   ],
-  ["Getting around", ["transit", "parking", "roadwork"]],
+  ["Getting around", ["transit", "bus", "parking", "roadwork"]],
   ["Daily life", ["recreation", "amenities", "construction"]],
   ["Housing", ["complaints", "violations"]],
 ]
@@ -137,7 +138,9 @@ export function setupCityLayers(
     refresh()
   }
   const marketLegend = el("market-legend")
-  const heatIds = () => [...selected].filter((id) => !isFootprintLayer(id))
+  const updateTransport = setupTransport(map, selected)
+  const usesHeat = (id: MapLayer) => !isFootprintLayer(id) && !isTransport(id)
+  const heatIds = () => [...selected].filter(usesHeat)
   const updateHousing = setupFootprintLayer(map, dates, selected, refresh)
   const controls = new Map<MapLayer, HTMLButtonElement>()
   const picker = el("layer-picker")
@@ -214,7 +217,7 @@ export function setupCityLayers(
       preview.setAttribute("aria-hidden", "true")
       option.append(preview, label)
       option.onclick = () => {
-        if (!isFootprintLayer(id) && !selected.has(id)) market.value = ""
+        if (usesHeat(id) && !selected.has(id)) market.value = ""
         if (selected.has(id)) selected.delete(id)
         else selected.add(id)
         refresh()
@@ -223,6 +226,13 @@ export function setupCityLayers(
       options.append(option)
     }
     el("city-options").append(text("h3", name), options)
+    if (ids.includes("parking"))
+      el("city-options").append(
+        text(
+          "p",
+          "Dots show entrances and bus stops. Zoom in for lines marking parking signs. Check posted rules for curb limits.",
+        ),
+      )
   }
   el("city-options").append(
     text("h3", "Housing market"),
@@ -425,6 +435,7 @@ export function setupCityLayers(
     )
   }
   function refresh() {
+    void updateTransport()
     updateHousing()
     const ids = heatIds()
     pair.hidden = ids.length < 2
@@ -488,12 +499,14 @@ export function setupCityLayers(
     },
     async sources(target: HTMLElement) {
       const data: LayerInventory = index ?? (await (await fetch(`${root}/index.json`)).json())
+      const transport = await transportCatalog().catch(() => undefined)
       for (const id of controls.keys()) {
         if (isFootprintLayer(id)) continue
+        const source = isTransport(id) ? transport?.[id] : data[id]
         target.append(
           text("h3", mapLayers[id][0]),
-          text("p", data[id].note),
-          text("p", `Snapshot ${data[id].snapshot}`),
+          text("p", source?.note ?? "Inventory unavailable"),
+          text("p", source ? `Snapshot ${source.snapshot}` : ""),
         )
         if (id === "amenities") {
           const link = document.createElement("a")

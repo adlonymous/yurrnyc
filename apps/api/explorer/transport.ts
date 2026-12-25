@@ -1,0 +1,152 @@
+import {
+  mapLayers,
+  tilesPerDegree,
+  type LayerInventory,
+  type LayerPoint,
+  type MapLayer,
+} from "../src/map-layers"
+import type { InvestigationMap, Position } from "./investigation-map"
+
+type Transport = "parking" | "bus" | "transit"
+type Row = [...LayerPoint, angle?: number]
+const root = "/nyc/transport"
+const files = new Map<string, Promise<Row[]>>()
+let catalog: Promise<Pick<LayerInventory, Transport>> | undefined
+/** The map and nearby lists use the same dated MTA stop inventory. */
+export function transportCatalog(): Promise<Pick<LayerInventory, Transport>> {
+  return (catalog ??= fetch(`${root}/index.json`)
+    .then((r) => {
+      if (!r.ok) throw new Error("Transport catalog unavailable")
+      return r.json()
+    })
+    .catch((error) => {
+      catalog = undefined
+      throw error
+    }))
+}
+function rows(name: string): Promise<Row[]> {
+  const cached = files.get(name)
+  if (cached) return cached
+  const data = fetch(`${root}/${name}.bin`)
+    .then((r) => {
+      if (!r.ok || !r.body) throw new Error("Transport tile unavailable")
+      return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).json()
+    })
+    .catch((error) => {
+      files.delete(name)
+      throw error
+    })
+  if (files.size >= 24) files.delete(files.keys().next().value!)
+  files.set(name, data)
+  return data
+}
+/** Boardable bus stops with routes grouped under each stop ID. */
+export const busStops = () => rows("bus")
+/** Six metres either side of the posted sign, for legibility only. */
+export function signLine(at: Position, angle: number): [Position, Position] {
+  const end = (m: number) => ({
+    latitude: at.latitude + (m * Math.sin(angle)) / 111100,
+    longitude: at.longitude + (m * Math.cos(angle)) / 84500,
+  })
+  return [end(-6), end(6)]
+}
+/** Preserve list access even for signs without a nearby road. */
+export async function parkingLine(at: Position, sourceId: string) {
+  const tile = `${Math.floor(at.latitude * tilesPerDegree)}_${Math.floor(at.longitude * tilesPerDegree)}`
+  const angle = (await rows(tile)).find((row) => row[4] === `nfid-uabd · ${sourceId}`)?.[5]
+  return angle === undefined ? undefined : signLine(at, angle)
+}
+/** Transportation overlays never take a density axis or replace market shading. */
+export function isTransport(id: MapLayer): id is Transport {
+  return id === "parking" || id === "transit" || id === "bus"
+}
+function details(id: Transport, items: Row[], note: string) {
+  const box = document.createElement("div")
+  box.className = "city-popup transport-popup"
+  const title = document.createElement("b")
+  title.textContent = mapLayers[id][0]
+  box.append(title)
+  for (const [, , , label, source] of items) {
+    const p = document.createElement("p"),
+      link = document.createElement("a")
+    link.href = `https://${id === "parking" ? "data.cityofnewyork.us" : "data.ny.gov"}/d/${source.split(" ")[0]}`
+    link.target = "_blank"
+    link.rel = "noreferrer"
+    link.textContent = source
+    p.append(label, document.createElement("br"), link)
+    box.append(p)
+  }
+  box.append(id === "parking" ? "NYC DOT · Sign location only. Check posted rules." : note)
+  return box
+}
+/** Load parking detail only at street zoom. Ignore stale viewport responses. */
+export function setupTransport(map: InvestigationMap, selected: Set<MapLayer>) {
+  const group = map.group("city")
+  const status = document.getElementById("transport-status")!
+  let generation = 0,
+    previous = ""
+  async function update() {
+    const ids = [...selected].filter(isTransport)
+    const { north, south, east, west, zoom } = map.view()
+    const key = ids.length ? [...ids, north, south, east, west, zoom].join(":") : ""
+    if (previous === key) return
+    previous = key
+    const current = ++generation
+    group.clear()
+    status.textContent = ""
+    if (!ids.length) return
+    if (ids.includes("parking") && zoom < 15) status.textContent = "Zoom in to see parking signs"
+    await Promise.all(
+      ids.map(async (id) => {
+        if (id === "parking" && zoom < 15) return
+        try {
+          const manifest = (await transportCatalog())[id]
+          if (current !== generation) return
+          const tiles =
+            id === "parking"
+              ? manifest.tiles.filter((tile) => {
+                  const [y, x] = tile.split("_").map(Number)
+                  return (
+                    y! >= Math.floor(south * tilesPerDegree) &&
+                    y! <= north * tilesPerDegree &&
+                    x! >= Math.floor(west * tilesPerDegree) &&
+                    x! <= east * tilesPerDegree
+                  )
+                })
+              : [id]
+          const data = await Promise.all(tiles.map(rows))
+          if (current !== generation) return
+          const sites = new Map<string, Row[]>()
+          for (const tile of data)
+            for (const row of tile) {
+              const [lat, lng] = row
+              if (lat < south || lat > north || lng < west || lng > east) continue
+              const key = `${lat},${lng}`
+              const items = sites.get(key) ?? []
+              items.push(row)
+              sites.set(key, items)
+            }
+          for (const items of sites.values()) {
+            const [latitude, longitude, , , , angle] = items[0]!
+            const at = { latitude, longitude }
+            group.add({
+              at,
+              color: mapLayers[id][1],
+              radius: (id === "bus" ? 3 : 5) + (zoom >= 16 ? 1 : 0),
+              weight: id === "parking" ? 3 : 1.5,
+              ...(angle === undefined ? {} : { line: signLine(at, angle) }),
+              popup: () => details(id, items, manifest.note),
+            })
+          }
+        } catch {
+          if (current === generation) {
+            previous = ""
+            status.textContent = `${mapLayers[id][0]} unavailable`
+          }
+        }
+      }),
+    )
+  }
+  map.onMove(update)
+  return update
+}

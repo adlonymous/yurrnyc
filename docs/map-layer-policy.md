@@ -18,7 +18,8 @@ The [layer policy](../apps/api/src/map-layer-policy.ts) assigns every selectable
 | Construction permits `construction` | DOB issuances by issue date at the reported site | Group by site; preserve permit, sequence and renewal information. An issuance does not establish active disruption. |
 | Street & sidewalk `street_conditions` | Distinct 311 requests by creation date at the reported location | Use a location or verified segment. Do not paint an entire street from one report. |
 | Street work `roadwork` | DOT authorizations by issue date | Draw verified work geometry when available. Label inferred locations approximate. A permit cannot establish a closure. |
-| Parking signs `parking` | Current mapped sign records | Group co-located signs, preserving wording. Draw curb spans only with verified side, direction and endpoints. No availability or legal-parking verdict. |
+| Parking signs `parking` | Current mapped sign records | Short street-aligned marks at sign locations. Group co-located signs, preserving wording. No inferred curb spans or availability. |
+| Bus stops `bus` | MTA revenue stops allowing boarding | One dot per stop, with route names and stop ID. Schedule inventory only. |
 | Subway entrances `transit` | Entry-allowed MTA entrances, grouped by station | Route symbols at mapped entrances. Label the 2024 vintage. Count a station once when reporting station choices. |
 | Parks & recreation `recreation` | Parks properties and athletic facilities, separately | Show verified property boundaries and facility locations. Current interior points are approximate; they cannot establish entrances or public access. |
 | Everyday essentials `amenities` | Mapped destinations by category and source ID | Separate groceries, pharmacies and laundry. Distinguish confirmed self-service tags. Keep OSM credit and license visible. No inference about in-building laundry. |

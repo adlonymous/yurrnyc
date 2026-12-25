@@ -20,6 +20,12 @@ The [history importer](../scripts/streeteasy-history.ts) writes 45 compressed re
 
 ## City layers
 
+**Getting around** has three independent overlays. Subway dots mark MTA entrances (2024). Bus dots group boardable routes by stop ID in the [MTA bus stops schedule](https://data.ny.gov/d/2ucp-7wg5) for Nov 16, 2026 through Jan 2, 2027, including shuttle services. Nearby places lists bus stops within 500 m. Tap a dot for routes. These snapshots cannot confirm live service.
+
+At zoom 15 and closer, blue lines mark DOT parking signs. Each 12 m symbol is centered at a sign and oriented using nearby road geometry within 32 m, favoring matching street names. The endpoints have no regulatory meaning. Tap for sign text and IDs. Of 351,962 signs, 1,215 lack nearby geometry and remain available in the address records list. Illegal parking requests remain a separate 311 layer.
+
+Run `pnpm build:transport` after `build:map-layers` and the street basemap. For offline replay, set `MTA_BUS_CSV` to the pinned CSV. The builder records the query URL, checksum and source snapshots in `nyc/transport/index.json`.
+
 The last two heatmap selections form a continuous blend. Purple increases to the right on the legend, green increases upward, and navy indicates high ranks on both axes. Each layer keeps its own 1–100 rank. Areas without both ranks stay unshaded. Click to see individual ranks and contributing records. With additional selections, change either axis in the legend. The link preserves the pair and its order.
 
 Each heatmap ranks its own record density. The overview sums counts for the selected months in 1/400° grid cells. Counts contribute from cell centers up to approximately 500 m away with weight `(1 − (distance / 500 m)²)⁴`. Distances use Web Mercator at 40.7° latitude. The 1–100 scale compares positive density samples on NYC land, independent of the viewport and zoom. Blank areas have no contributing data. A rank describes record concentration; it does not measure risk, service quality, or rates per person or housing unit. The evidence list includes every record in the contributing cells, before weighting.

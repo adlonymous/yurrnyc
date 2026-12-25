@@ -1,0 +1,54 @@
+import { test, expect } from "@playwright/test"
+
+for (const vector of [false, true]) {
+  test(`Transport dots and sign lines retain rent and density selections in ${vector ? "MapLibre" : "Leaflet"}`, async ({
+    page,
+  }) => {
+    test.skip(!process.env.TRANSPORT || (vector && !process.env.VECTOR_MAP))
+    const base = vector ? "/?map=vector" : "/"
+    await page.setViewportSize({ width: vector ? 380 : 1000, height: 760 })
+    const requests: string[] = []
+    page.on("request", (r) => requests.push(r.url()))
+    for (const [center, id, expected] of [
+      ["40.649458,-73.9633573", "transit", "Church Av"],
+      ["40.644919,-73.960078", "bus", "901805"],
+      ["40.647134,-73.961474", "parking", "SANITATION BROOM"],
+    ]) {
+      await page.goto(`${base}#view=${center},17&overlays=${id}&market=neighborhood`, {
+        waitUntil: "networkidle",
+      })
+      await expect(page.locator("#market-legend")).toBeVisible()
+      await expect(page.locator("#heat-legend")).toBeHidden()
+      const box = (await page.locator("#map").boundingBox())!
+      await expect(async () => {
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+        await expect(page.locator(".transport-popup")).toContainText(expected!, { timeout: 500 })
+      }).toPass({ timeout: 5000 })
+      await page.goto("about:blank")
+    }
+    await page.goto(`${base}#view=40.647134,-73.961474,13&overlays=noise,sanitation`)
+    await page.locator("#open-picker").click()
+    for (const name of ["Subway entrances", "Bus stops", "Parking signs"])
+      await page.getByRole("button", { name, exact: true }).click()
+    await page.keyboard.press("Escape")
+    await page.reload({ waitUntil: "networkidle" })
+    await expect(page.locator("#layer-count")).toHaveText("5")
+    await expect(page.locator("#transport-status")).toContainText("Zoom in")
+    await expect(page.locator("#heat-layer")).toHaveValue("noise")
+    await expect(page.locator("#heat-second")).toHaveValue("sanitation")
+    expect(requests.some((url) => /layers\/(parking|transit|bus)\/overview/.test(url))).toBe(false)
+  })
+}
+
+test("Nearby bus stops show routes and a dated source at Albemarle", async ({ page }) => {
+  test.skip(!process.env.TRANSPORT || !process.env.CITYWIDE)
+  await page.goto("/")
+  const field = page.getByLabel("Street address and borough")
+  await field.fill("1911 Albemarle Rd, Brooklyn")
+  await field.press("Enter")
+  const section = page.locator("#places details").filter({ hasText: "Bus stops" })
+  await section.locator("summary").click()
+  await expect(section).toContainText("MTA boarding stops")
+  await expect(section).toContainText("T464 (shuttle)")
+  await expect(page).toHaveURL(/bus=963a7feb/)
+})
