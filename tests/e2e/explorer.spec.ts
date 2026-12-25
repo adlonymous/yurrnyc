@@ -79,8 +79,12 @@ test("explorer keeps address and snapshot pins across radius changes and pages",
   await page.getByLabel("Search address").click()
   await expect(page.locator("h1")).toHaveText("2860 Grand Concourse")
   await expect(page.locator("#layers .bullet")).toHaveText(["N", "P", "S", "T", "R"])
+  await expect(page.locator("#layers input:checked")).toHaveCount(0)
+  await expect(page.locator(".radius-label,.report-count")).toHaveCount(0)
+  await page.getByLabel("Show Noise").check()
   await expect(page.locator(".radius-label")).toHaveText("250 m")
-  await expect(page.locator(".leaflet-overlay-pane path")).toHaveCount(2)
+  await expect(page.locator(".report-count")).toHaveText("2")
+  await expect(page.locator(".leaflet-overlay-pane path")).toHaveCount(1)
   expect(
     await page
       .locator(".leaflet-overlay-pane svg")
@@ -102,6 +106,7 @@ test("explorer keeps address and snapshot pins across radius changes and pages",
   await expect(page.locator(".leaflet-popup")).toContainText("ID 1")
   await page.getByRole("button", { name: "Recenter map" }).click()
   await page.getByRole("button", { name: "Hide all" }).click()
+  await expect(page.locator(".radius-label,.report-count")).toHaveCount(0)
   await expect(page.locator("#layers input:checked")).toHaveCount(0)
   await page.getByRole("button", { name: "Show all" }).click()
   await expect(page.locator("#layers input:checked")).toHaveCount(5)

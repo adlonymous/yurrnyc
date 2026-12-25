@@ -41,6 +41,7 @@ import { groupHpdFilings, hpdBreakdown, renderHpdFiling } from "./hpd-records"
 import { renderHousingTrends } from "./housing-trends"
 import { neighborhoodLayers, type NeighborhoodLayer } from "../src/neighborhood-layers"
 import { renderNeighborhood } from "./neighborhood"
+import { clusterReports } from "./report-clusters"
 import { renderNearbyPlaces } from "./nearby-places"
 import { showNeighborhood } from "./address-neighborhood"
 
@@ -390,10 +391,18 @@ function renderHousing(page: Result) {
   summary.firstElementChild!.append(all)
   target.replaceChildren(period, summary)
 }
+function updateRadius() {
+  if (sidebar.hidden) return
+  const local = document.querySelector("#layers input:checked,#nearby details[open]")
+  map.showRadius(document.querySelector("#places details[open]") ? 500 : local ? radius : null)
+}
+for (const id of ["places", "nearby"]) el(id).addEventListener("toggle", updateRadius, true)
+let refreshClusters: (() => void) | undefined
+map.onMove(() => refreshClusters?.())
 function renderLayers(services: Result, inspections: Result) {
   const target = el("layers")
   target.replaceChildren()
-  const points = new Map<string, { location: Nearby["location"]; items: Nearby[] }>()
+  const points: Nearby[] = []
   for (const result of [services, inspections]) {
     if ("error" in result) {
       target.append(
@@ -403,21 +412,19 @@ function renderLayers(services: Result, inspections: Result) {
     }
     for (const item of result.evidence) {
       if (!("location" in item)) continue
-      const { latitude, longitude } = item.location
-      const key = `${latitude},${longitude}`
-      if (!points.has(key)) points.set(key, { location: item.location, items: [] })
-      points.get(key)!.items.push(item)
+      points.push(item)
     }
   }
   const markers = map.group("reports")
   const topicOf = (item: Nearby) => ("topic" in item ? item.topic : "rodents")
-  function update() {
+  let scale = 0
+  let items: Nearby[] = []
+  function redraw() {
+    scale = map.worldPixels()
     markers.clear()
-    el("visibility").textContent = target.querySelector("input:checked") ? "Hide all" : "Show all"
-    for (const { location, items } of points.values()) {
-      const visible = items.filter((i) => !hidden.has(topicOf(i)))
-      if (!visible.length) continue
+    for (const { location, items: visible } of clusterReports(items, scale)) {
       const popup = document.createElement("div")
+      if (visible.length > 1) popup.append(`${count(visible.length)} records in this group`)
       for (const key of new Set(visible.map(topicOf))) {
         const selected = visible.filter((i) => topicOf(i) === key)
         const page = key === "rodents" ? inspections : services
@@ -428,18 +435,22 @@ function renderLayers(services: Result, inspections: Result) {
         showRecords.prepend(layerBullet(key))
         popup.append(showRecords)
       }
-      const frequencies = new Map<Topic, number>()
-      for (const item of visible)
-        frequencies.set(topicOf(item), (frequencies.get(topicOf(item)) ?? 0) + 1)
-      const dominant = [...frequencies].sort((a, b) => b[1] - a[1])[0]![0]
+      const key = topicOf(visible[0]!)
       markers.add({
         at: location,
         popup,
-        radius: Math.min(11, 3.8 + Math.log2(visible.length)),
-        weight: 1.5,
-        color: topics[dominant][1],
+        radius: visible.length === 1 ? 6 : Math.max(13, 7 + String(visible.length).length * 3.5),
+        ...(visible.length > 1 ? { count: visible.length } : {}),
+        weight: 2,
+        color: visible.every((i) => topicOf(i) === key) ? topics[key][1] : "#222",
       })
     }
+  }
+  function update() {
+    items = points.filter((i) => !hidden.has(topicOf(i)))
+    el("visibility").textContent = target.querySelector("input:checked") ? "Hide all" : "Show all"
+    updateRadius()
+    redraw()
   }
   for (const key of Object.keys(topics) as Topic[]) {
     const result = key === "rodents" ? inspections : services
@@ -478,6 +489,9 @@ function renderLayers(services: Result, inspections: Result) {
     syncView()
   }
   update()
+  refreshClusters = () => {
+    if (items.length && map.worldPixels() !== scale) redraw()
+  }
 }
 let snapshots: Record<string, string> = {}
 const names = ["service_requests", "rodent_inspections", "housing_conditions"] as const
@@ -510,6 +524,7 @@ function syncMap() {
   history.replaceState(null, "", location.pathname + location.search + (clean ? "" : "#" + params))
 }
 function showMap(view: MapView) {
+  refreshClusters = undefined
   locationRequest++
   request.abort()
   active = []
@@ -773,6 +788,7 @@ el("question").onsubmit = (e) => {
 for (const example of el("examples").querySelectorAll("button"))
   example.onclick = () => void askQuestion(example.textContent!)
 async function explore() {
+  refreshClusters = undefined
   request.abort()
   request = new AbortController()
   const { signal } = request
@@ -858,7 +874,9 @@ async function explore() {
   void showNeighborhood(district, location, borough?.trim() ?? "", signal)
   el("identity").textContent = `BIN ${bin}`
   if (first.resolution.alias) el("identity").append(" · Approximate building location")
-  map.investigate(location, radius, address, bin)
+  el("places").replaceChildren()
+  el("nearby").replaceChildren()
+  map.investigate(location, address, bin)
   el("center").hidden = false
   el("center").onclick = () => map.recenter()
   renderHousing(results[2]!)
@@ -915,7 +933,7 @@ function search(next: Origin, pins: Record<string, string> = {}) {
   locationRequest++
   if (sidebar.hidden) {
     returnView = map.view()
-    if (!Object.keys(pins).length && city.selected.size) {
+    if (!Object.keys(pins).length) {
       for (const key of Object.keys(topics) as Topic[]) hidden.add(key)
     }
   }

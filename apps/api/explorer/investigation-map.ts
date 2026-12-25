@@ -12,6 +12,7 @@ export type MapEvidence = {
   color: string
   radius: number
   weight: number
+  count?: number
 }
 export type BuildingChoices = (bin: string, content: HTMLElement) => void
 export type InvestigationMap = {
@@ -19,7 +20,9 @@ export type InvestigationMap = {
   move(view: MapView): void
   onMove(listener: () => void): void
   reset(): void
-  investigate(at: Position, radius: number, address: string, bin: string): void
+  investigate(at: Position, address: string, bin: string): void
+  showRadius(meters: number | null): void
+  worldPixels(): number
   recenter(): void
   locate(at: Position, popup: HTMLElement): void
   group(name: string): { clear(): void; add(point: MapEvidence): void }
@@ -61,6 +64,9 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
   })
   const overlays = L.layerGroup().addTo(map)
   let bounds: L.LatLngBounds | undefined
+  let center: L.LatLng | undefined
+  let scope: number | null = null
+  const boundary = L.layerGroup().addTo(map)
   const credited = new Set<string>()
   function clearCredit(name?: string) {
     const hadCredit = credited.size > 0
@@ -90,16 +96,42 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
       map.on("moveend resize", listener)
     },
     reset() {
+      boundary.clearLayers()
+      center = undefined
+      scope = null
       map.fire("buildingchange", { bin: "" })
       map.closePopup()
       overlays.clearLayers()
       clearCredit()
       bounds = undefined
     },
-    investigate(at, radius, address, bin) {
+    investigate(at, address, bin) {
       map.invalidateSize({ pan: false })
       map.fire("buildingchange", { bin })
-      const center = L.latLng(at.latitude, at.longitude)
+      center = L.latLng(at.latitude, at.longitude)
+      bounds = center.toBounds(500)
+      this.recenter()
+      const tooltip = document.createElement("span")
+      tooltip.textContent = address
+      L.marker(center, {
+        title: address,
+        icon: L.divIcon({ className: "pin", iconSize: [34, 34], iconAnchor: [17, 36] }),
+      })
+        .addTo(overlays)
+        .bindTooltip(tooltip)
+    },
+    worldPixels() {
+      return 256 * 2 ** map.getZoom()
+    },
+    showRadius(radius) {
+      if (!center || scope === radius) return
+      scope = radius
+      boundary.clearLayers()
+      if (!radius) {
+        bounds = center.toBounds(500)
+        this.recenter()
+        return
+      }
       bounds = L.circle(center, {
         radius,
         color: "#111",
@@ -108,7 +140,7 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
         fillOpacity: 0.025,
         interactive: false,
       })
-        .addTo(overlays)
+        .addTo(boundary)
         .getBounds()
       this.recenter()
       L.marker([bounds.getNorth(), center.lng], {
@@ -121,15 +153,7 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
         interactive: false,
         keyboard: false,
         zIndexOffset: -1000,
-      }).addTo(overlays)
-      const tooltip = document.createElement("span")
-      tooltip.textContent = address
-      L.marker(center, {
-        title: address,
-        icon: L.divIcon({ className: "pin", iconSize: [34, 34], iconAnchor: [17, 36] }),
-      })
-        .addTo(overlays)
-        .bindTooltip(tooltip)
+      }).addTo(boundary)
     },
     recenter() {
       map.closePopup()
@@ -149,7 +173,23 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
           group.clearLayers()
           clearCredit(name)
         },
-        add({ at, color, radius, weight, popup }) {
+        add({ at, color, radius, weight, popup, count }) {
+          if (count) {
+            const label = document.createElement("span")
+            label.textContent = String(count)
+            label.style.backgroundColor = color
+            L.marker([at.latitude, at.longitude], {
+              title: `${count} records`,
+              icon: L.divIcon({
+                className: "report-count",
+                html: label,
+                iconSize: [2 * radius, 2 * radius],
+              }),
+            })
+              .bindPopup(popup)
+              .addTo(group)
+            return
+          }
           L.circleMarker([at.latitude, at.longitude], {
             radius,
             weight,

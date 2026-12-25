@@ -83,13 +83,21 @@ test("local vector tiles support building selection and evidence popups", async 
   await page.getByLabel("Search address").click()
   await expect(page.locator(".maplibregl-canvas")).toBeVisible()
   await expect(page.locator(".pin")).toBeVisible()
+  await expect(page.locator(".radius-label")).toHaveCount(0)
+  await expect(page.locator("#layers input:checked")).toHaveCount(0)
   await expect(async () => {
     await page.mouse.click(945, 476)
     await expect(page.locator(".building-choices")).toContainText("2029272", { timeout: 1000 })
   }).toPass({ timeout: 12000 })
   await page.locator(".maplibregl-popup-close-button").click()
-  await page.mouse.click(907, 429)
-  await expect(page.locator(".maplibregl-popup-content")).toContainText("→")
+  await page.getByRole("button", { name: "Show all", exact: true }).click()
+  await expect(page.locator(".radius-label")).toHaveText("250 m")
+  await expect(async () => {
+    await page.mouse.click(1000, 359)
+    await expect(page.locator(".maplibregl-popup-content")).toContainText("records in this group", {
+      timeout: 800,
+    })
+  }).toPass({ timeout: 5000 })
   await page.locator("#center").click()
   await expect(page.locator(".maplibregl-popup")).toHaveCount(0)
   await expect(page.locator("#notice")).toBeHidden()

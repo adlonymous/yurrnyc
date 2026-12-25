@@ -183,6 +183,20 @@ function style(release: string): StyleSpecification {
           "circle-stroke-color": "#fff",
         },
       },
+      {
+        id: "report-counts",
+        type: "symbol",
+        source: "reports",
+        filter: ["has", "count"],
+        layout: {
+          "text-field": ["to-string", ["get", "count"]],
+          "text-font": ["Archivo", "Arial"],
+          "text-size": 12,
+          "text-allow-overlap": true,
+          "text-ignore-placement": true,
+        },
+        paint: { "text-color": "white" },
+      },
     ],
   }
 }
@@ -285,6 +299,9 @@ export async function vectorMap(
   let highlighted = ""
   let bounds: [[number, number], [number, number]] | undefined
   let ring: number[][] = []
+  let center: Position | undefined
+  let scope: number | null = null
+  let radiusLabel: Marker | undefined
   const markers: Marker[] = []
   const popup = new Popup({ maxWidth: "min(300px,85vw)", offset: 8, focusAfterOpen: false })
   function updatePoints() {
@@ -300,10 +317,10 @@ export async function vectorMap(
       )
       map.getSource<GeoJSONSource>("reports")!.setData({
         type: "FeatureCollection",
-        features: displayed.map(({ at, color, radius, weight }, id) => ({
+        features: displayed.map(({ at, color, radius, weight, count }, id) => ({
           type: "Feature",
           geometry: { type: "Point", coordinates: coords(at) },
-          properties: { id, color, radius, weight, revision },
+          properties: { id, color, radius, weight, revision, ...(count ? { count } : {}) },
         })),
       })
     })
@@ -382,6 +399,9 @@ export async function vectorMap(
       map.on("resize", listener)
     },
     reset() {
+      center = undefined
+      scope = null
+      radiusLabel?.remove()
       popup.remove()
       for (const marker of markers.splice(0)) marker.remove()
       for (const key of groups.keys()) if (key !== "city") groups.delete(key)
@@ -391,34 +411,48 @@ export async function vectorMap(
       updatePoints()
       updateSelection()
     },
-    investigate(at, radius, address, bin) {
+    investigate(at, address, bin) {
       map.resize()
       selected = bin
-      const [lng, lat] = coords(at)
+      center = at
+      const pin = document.createElement("div")
+      pin.className = "pin"
+      pin.title = address
+      markers.push(
+        new Marker({ element: pin, anchor: "bottom", offset: [0, -6] })
+          .setLngLat(coords(at))
+          .addTo(map),
+      )
+      this.showRadius(null)
+    },
+    worldPixels() {
+      return 512 * 2 ** map.getZoom()
+    },
+    showRadius(meters) {
+      if (!center || (bounds && meters === scope)) return
+      radiusLabel?.remove()
+      scope = meters
+      const radius = meters ?? 250
+      const [lng, lat] = coords(center)
       const dy = ((radius / 6371008.8) * 180) / Math.PI,
         dx = dy / Math.cos((lat * Math.PI) / 180)
       bounds = [
         [lng - dx, lat - dy],
         [lng + dx, lat + dy],
       ]
-      ring = Array.from({ length: 129 }, (_, i) => [
-        lng + dx * Math.cos((i * Math.PI) / 64),
-        lat + dy * Math.sin((i * Math.PI) / 64),
-      ])
+      ring = !meters
+        ? []
+        : Array.from({ length: 129 }, (_, i) => [
+            lng + dx * Math.cos((i * Math.PI) / 64),
+            lat + dy * Math.sin((i * Math.PI) / 64),
+          ])
       updateSelection()
       this.recenter()
+      if (!meters) return
       const label = document.createElement("div")
       label.className = "radius-label"
       label.textContent = `${radius} m`
-      const pin = document.createElement("div")
-      pin.className = "pin"
-      pin.title = address
-      markers.push(
-        new Marker({ element: label }).setLngLat([lng, lat + dy]).addTo(map),
-        new Marker({ element: pin, anchor: "bottom", offset: [0, -6] })
-          .setLngLat([lng, lat])
-          .addTo(map),
-      )
+      radiusLabel = new Marker({ element: label }).setLngLat([lng, lat + dy]).addTo(map)
     },
     recenter() {
       popup.remove()
