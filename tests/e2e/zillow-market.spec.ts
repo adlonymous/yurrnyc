@@ -1,5 +1,19 @@
 import { test, expect } from "@playwright/test"
 
+test("rent opens by default and an explicitly cleared map survives reload", async ({ page }) => {
+  test.skip(!process.env.ZILLOW_MARKET)
+  await page.goto("/")
+  await expect(page.locator("#market-legend")).toBeVisible()
+  await expect(page.locator("#market-scale span")).toHaveText(["$1,941", "$3,000", "$8,848"])
+  await page.locator("#open-picker").click()
+  await page.locator("#clear-layers").click()
+  await page.reload()
+  await expect(page.locator("#market-measure")).toHaveValue("")
+  await expect(page.locator("#market-legend")).toBeHidden()
+  await page.getByLabel("YurrNYC home").click()
+  await expect(page.locator("#market-legend")).toBeVisible()
+})
+
 for (const vector of [false, true]) {
   test(`Zillow ZIP market in ${vector ? "MapLibre" : "Leaflet"}`, async ({ page }) => {
     test.skip(!process.env.ZILLOW_MARKET || (vector && !process.env.VECTOR_MAP))

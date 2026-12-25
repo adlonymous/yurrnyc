@@ -121,6 +121,18 @@ export async function zipMarketLayer(key: string) {
     values[zip] = measure.endsWith("Change") ? marketChange(series) : (series?.at(-1) ?? null)
   }
   const { ranks, population } = zipMarketRanks(values)
+  const prices = Object.values(values)
+    .filter((value): value is number => value !== null)
+    .sort((a, b) => a - b)
+  const scale =
+    measure === "rent" && population
+      ? [
+          prices[0]!,
+          (prices[Math.floor((prices.length - 1) / 2)]! + prices[Math.floor(prices.length / 2)]!) /
+            2,
+          prices.at(-1)!,
+        ].map((price) => dollars.format(price))
+      : ["1", "NYC ZIP rank", "100"]
   const polygons = []
   for (const area of areas) {
     const value = values[area.zip]
@@ -131,6 +143,7 @@ export async function zipMarketLayer(key: string) {
   }
   return {
     label: labels[measure],
+    scale,
     month: month(data),
     surface: { polygons },
     inspect({ longitude, latitude }: Position) {

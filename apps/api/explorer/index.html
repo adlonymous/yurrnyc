@@ -219,8 +219,9 @@
             </button>
             <h2>Open intelligence for NYC</h2>
             <p>
-              YurrNYC maps public records across all five boroughs. Open <b>Layers</b> to explore
-              noise complaints, street work, housing violations and more.
+              Darker ZIP areas have higher asking rents. Tap an area for prices or open
+              <b>Layers</b>
+              to explore housing violations, noise and more.
             </p>
           </div>
           <div id="layer-picker" hidden>
@@ -237,12 +238,12 @@
           </div>
           <div class="map-controls">
             <button id="open-picker" aria-expanded="false" aria-controls="layer-picker">
-              <i data-lucide="layers"></i>Layers<span id="layer-count"></span>
+              <i data-lucide="layers"></i>Layers<span id="layer-count" aria-hidden="true"></span>
             </button>
             <span id="layer-status" aria-live="polite"></span>
             <div id="market-legend" hidden>
               <b></b>
-              <div class="hpd-scale">1 <span>NYC ZIP rank</span> 100</div>
+              <div class="hpd-scale" id="market-scale"></div>
               <span id="market-date"></span><br />Approx. Census areas · Tap for values
             </div>
             <div id="hpd-legend" hidden>

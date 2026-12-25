@@ -167,6 +167,7 @@ export function setupCityLayers(
       signal.throwIfAborted()
       map.heatmap(layer.surface, layer.inspect)
       marketLegend.querySelector("b")!.textContent = layer.label
+      el("market-scale").replaceChildren(...layer.scale.map((label) => text("span", label)))
       el("market-date").textContent = `Zillow · ${layer.month}`
       marketLegend.hidden = false
       status.textContent = ""
@@ -308,15 +309,18 @@ export function setupCityLayers(
     controller?.abort()
     if (!heatIds().length && !market.value) return
     const { signal } = (controller = new AbortController())
-    timer = window.setTimeout(() => {
-      status.textContent = "Loading layers…"
-      void draw(signal).catch(() => {
-        if (!signal.aborted) {
-          map.heatmap()
-          status.textContent = "Layers unavailable. Try again."
-        }
-      })
-    }, 120)
+    timer = window.setTimeout(
+      () => {
+        status.textContent = "Loading layers…"
+        void draw(signal).catch(() => {
+          if (!signal.aborted) {
+            map.heatmap()
+            status.textContent = "Layers unavailable. Try again."
+          }
+        })
+      },
+      market.value ? 0 : 120,
+    )
   }
   function refresh() {
     updateHousing()

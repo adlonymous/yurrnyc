@@ -501,6 +501,7 @@ const enabled = new Set<NeighborhoodLayer>()
 const shortlist = setupShortlist(el("shortlist"), restore)
 el("saved").onclick = shortlist.open
 let returnView: MapView = homeView
+const homeMarket = "rent"
 let restoring = false
 const city = setupCityLayers(map, dates, () => {
   if (restoring) return
@@ -519,7 +520,7 @@ function syncMap() {
   })
   const clean =
     !city.selected.size &&
-    !city.market.value &&
+    city.market.value === homeMarket &&
     dates.selectedIndex === 0 &&
     current.zoom === homeView.zoom &&
     Math.abs(current.latitude - homeView.latitude) < 0.0001 &&
@@ -558,11 +559,7 @@ home.onclick = (e) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
   e.preventDefault()
   dates.selectedIndex = 0
-  city.selected.clear()
-  city.market.value = ""
-  el("layer-picker").hidden = true
-  el("open-picker").setAttribute("aria-expanded", "false")
-  showMap(homeView)
+  restore("")
 }
 let locationRequest = 0
 el("locate").onclick = () => {
@@ -640,7 +637,7 @@ function restore(hash: string) {
     dates.value = [...dates.options].some((o) => o.value === params.get("date"))
       ? params.get("date")!
       : dates.options[0]!.value
-    city.restore(params.get("overlays"), params.get("market"))
+    city.restore(params.get("overlays"), hash ? params.get("market") : homeMarket)
     showMap(parseMapView(params.get("view")) ?? homeView)
     restoring = false
     syncMap()
