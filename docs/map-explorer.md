@@ -1,5 +1,7 @@
 # Local map explorer
 
+This page describes the current renderer. The [map layer specification](map-layer-policy.md) defines which datasets should retain density shading and which require building, street, site or destination geometry.
+
 Open `http://127.0.0.1:8787/` after import. The map starts without a selected address. Select citywide datasets in **Layers**. **Copy map link** shares the visible area, layers and dates, including your map center if you used location. Map overlays use the current release.
 
 The last two selections form a continuous blend. Purple increases to the right on the legend, green increases upward, and navy indicates high ranks on both axes. Each layer keeps its own 1–100 rank. Areas without both ranks stay unshaded. Click to see individual ranks and contributing records. With additional selections, change either axis in the legend. The link preserves the pair and its order.
