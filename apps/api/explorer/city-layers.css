@@ -240,6 +240,74 @@ main:not(.home) #locate {
     color-mix(in srgb, var(--heat) 80%, black)
   );
 }
+#market-timeline {
+  border-top: 1px solid var(--line);
+  margin-top: 8px;
+  padding-top: 6px;
+}
+#market-timeline div {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+#market-month {
+  min-width: 0;
+  width: 100%;
+  height: 32px;
+  font: inherit;
+  color: var(--ink);
+  border: 1px solid #aaa;
+  background: white;
+}
+#market-play {
+  background: var(--ink);
+  color: white;
+  font-weight: 700;
+  min-width: 48px;
+  min-height: 32px;
+}
+#market-slider {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 4px 0 0;
+  height: 24px;
+  accent-color: #07596b;
+  cursor: pointer;
+}
+#market-legend[aria-busy="true"] #market-scale {
+  opacity: 0.5;
+}
+#market-legend[aria-busy="true"] #market-date {
+  font-weight: 700;
+}
+@media (max-width: 430px) {
+  #market-legend {
+    padding: 8px;
+  }
+  #market-scale span:nth-child(2) {
+    display: none;
+  }
+  #market-timeline:not([hidden]) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 4px;
+  }
+  #market-timeline div {
+    display: contents;
+  }
+  #market-month {
+    grid-row: 1;
+    grid-column: 1/-1;
+  }
+  #market-slider {
+    min-width: 0;
+  }
+}
+#market-legend[data-change="true"] b::after {
+  background: linear-gradient(to right, #b34e19, #fff8de, #07596b);
+}
 #rent-bedrooms {
   width: 100%;
   color: var(--ink);

@@ -515,12 +515,13 @@ function syncMap() {
   const params = new URLSearchParams({
     view,
     overlays: [...city.selected].join(","),
-    ...(city.market.value ? { market: city.market.value } : {}),
+    ...city.marketParams(),
     date: dates.value,
   })
   const clean =
     !city.selected.size &&
     city.market.value === homeMarket &&
+    !params.has("month") &&
     dates.selectedIndex === 0 &&
     current.zoom === homeView.zoom &&
     Math.abs(current.latitude - homeView.latitude) < 0.0001 &&
@@ -602,7 +603,7 @@ function syncView() {
       hidden: [...hidden].sort().join(","),
       layers: [...enabled].sort().join(","),
       ...(city.selected.size ? { overlays: [...city.selected].join(",") } : {}),
-      ...(city.market.value ? { market: city.market.value } : {}),
+      ...city.marketParams(),
       ...Object.fromEntries(Object.entries(snapshots).sort()),
     })
   history.replaceState(null, "", hash)
@@ -637,7 +638,7 @@ function restore(hash: string) {
     dates.value = [...dates.options].some((o) => o.value === params.get("date"))
       ? params.get("date")!
       : dates.options[0]!.value
-    city.restore(params.get("overlays"), hash ? params.get("market") : homeMarket)
+    city.restore(params.get("overlays"), hash ? params.get("market") : homeMarket, params)
     showMap(parseMapView(params.get("view")) ?? homeView)
     restoring = false
     syncMap()
@@ -675,7 +676,7 @@ function restore(hash: string) {
   }
   dates.value = date
   restoring = true
-  city.restore(params.get("overlays"), params.get("market"))
+  city.restore(params.get("overlays"), params.get("market"), params)
   restoring = false
   setRadius(meters)
   hidden.clear()

@@ -1,5 +1,52 @@
 import { test, expect } from "@playwright/test"
 
+for (const vector of [false, true]) {
+  test(`StreetEasy historical frames, sales and playback in ${vector ? "MapLibre" : "Leaflet"}`, async ({
+    page,
+  }) => {
+    test.skip(!process.env.STREETEASY || (vector && !process.env.VECTOR_MAP))
+    const errors: string[] = []
+    page.on("pageerror", (e) => errors.push(e.message))
+    await page.setViewportSize({ width: vector ? 360 : 1100, height: 760 })
+    await page.goto(
+      `/${vector ? "?map=vector" : ""}#view=40.65,-73.953,13&market=twoBed&month=2019-01`,
+      { waitUntil: "networkidle" },
+    )
+    const date = page.locator("#market-date"),
+      month = page.locator("#market-month")
+    await expect(date).toContainText("Jan 2019", { timeout: 10000 })
+    const box = (await page.locator("#map").boundingBox())!
+    async function inspect(value: string) {
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+      await expect(page.locator("#map .selected-rent")).toContainText(value)
+      await page.locator(".leaflet-popup-close-button,.maplibregl-popup-close-button").click()
+      await expect(page.locator("#map .selected-rent")).toHaveCount(0)
+    }
+    await inspect("$2,220")
+    await page.locator("#open-picker").click()
+    await page.locator("#market-measure").selectOption("rentalInventory")
+    await page.locator("#close-picker").click()
+    await expect(page.locator("#rent-bedrooms")).toHaveValue("twoBed")
+    await expect(page.locator("#market-legend b")).toHaveText("Rental listings")
+    await inspect("406")
+    await page.locator("#open-picker").click()
+    await page.locator("#market-measure").selectOption("medianSalesPrice")
+    await page.locator("#close-picker").click()
+    await page.getByLabel("Property type").selectOption({ label: "Condo" })
+    await expect(page.locator("#market-legend")).toHaveAttribute("aria-busy", "false")
+    await inspect("$855,330")
+    await page.reload({ waitUntil: "networkidle" })
+    await expect(page.getByLabel("Property type")).toHaveValue("2")
+    await expect(month).toHaveValue("2019-01")
+    await month.fill("2026-09")
+    await page.locator("#market-play").click()
+    await expect(date).toContainText("Nov 2026")
+    await expect(page.locator("#market-play")).toHaveText("Play")
+    await inspect("$545,000")
+    expect(errors).toEqual([])
+  })
+}
+
 test("rent opens by default and an explicitly cleared map survives reload", async ({ page }) => {
   test.skip(!process.env.STREETEASY)
   await page.goto("/")

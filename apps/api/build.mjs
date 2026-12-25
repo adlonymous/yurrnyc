@@ -6,6 +6,11 @@ await Promise.all([
   build({ ...options, entryPoints: ["src/worker.ts"], outfile: "dist/worker.js" }),
   build({
     ...options,
+    entryPoints: ["explorer/rent-worker.ts"],
+    outfile: "dist/public/rent-worker.js",
+  }),
+  build({
+    ...options,
     entryPoints: ["explorer/vector-map.ts"],
     outfile: "dist/public/vector-map.js",
     legalComments: "eof",

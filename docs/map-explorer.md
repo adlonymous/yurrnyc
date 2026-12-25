@@ -4,13 +4,19 @@ This page describes the current renderer. The [map layer specification](map-laye
 
 Open `http://127.0.0.1:8787/` after import, `pnpm build:streeteasy` and `pnpm build:zillow`. The homepage shows StreetEasy neighborhood asking rents with no selected address. **Layers → Clear all** saves a blank map in the URL. The logo restores all-size rent shading. **Copy map link** shares the visible area, layers, apartment size and dates, including your map center if you used location. Map overlays use the current release.
 
-## StreetEasy neighborhood rents
+## StreetEasy market timeline
 
 On December 25, 2026, the project owner confirmed that StreetEasy permission covers visualization in YurrNYC, redistribution of raw data, and programmatic access through YurrNYC’s API and MCP. Keep StreetEasy attribution across these uses.
 
 Run `pnpm build:streeteasy` after building the basemap. The [builder](../scripts/build-streeteasy.ts) checks the November 2026 [master report](https://cdn-charts.streeteasy.com/Master%20Report.zip), [dashboard boundaries](https://cdn-charts.streeteasy.com/chart/v2/data/neighbs.json) and local land mask against pinned hashes. For offline replay set `STREETEASY_INPUTS` to the directory containing `streeteasy.zip` and `se-areas.json`. Set `STREETEASY=1` for browser checks.
 
 The map joins on borough and StreetEasy neighborhood. Published medians cover 163 neighborhoods overall, 115 studios, 144 one-bedroom, 144 two-bedroom and 139 three-or-more-bedroom areas. Unpublished cells stay blank. The colors use a fixed $1,500–$7,500 scale across sizes, with extremes clamped. On a roughly 19 m grid, 48 smoothing passes each transfer one fifth of the difference with each connected cardinal neighbor. Water, missing observations and areas without shared topology block transfer. The transition is strongest within about 160 m of a border. Taps use the unblended neighborhood ID at grid resolution and return the original monthly median. StreetEasy's neighborhood can differ from the official statistical area in address details. The report date filter does not change this snapshot.
+
+Choose a measure under **Layers → Housing market**. The month picker, slider and Play button control StreetEasy from January 2010 through November 2026. Playback from the latest month starts at the earliest available month. A shared link preserves the measure, month and bedroom or property type. Zillow, HPD and public records keep their own dates.
+
+Only asking rent uses blended borders. Other measures use one value per neighborhood and fixed scales across months. Annual changes start in January 2011 and compare the same month one year earlier. Missing endpoints and zero denominators stay blank. Orange and teal indicate values below and above zero for annual changes, or below and above 100% for sale-to-list ratios. Taps show the unclamped values.
+
+The [history importer](../scripts/streeteasy-history.ts) writes 45 compressed reports and `nyc/streeteasy/history/manifest.json` with source, coverage and validation counts. The 43 neighborhood reports include city and borough rows. Separate price and rental indices begin in 2005 and 2007 respectively and have only city and borough data. New Hyde Park has no matching StreetEasy polygon. The archive preserves its rows and 15 negative days-on-market observations; the map excludes both.
 
 ## City layers
 

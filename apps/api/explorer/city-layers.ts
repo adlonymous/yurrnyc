@@ -13,6 +13,7 @@ import { isFootprintLayer, setupFootprintLayer } from "./hpd-footprint-layer"
 import { marketPicker, zipMarketLayer } from "./zillow-market-layer"
 import { streetEasyRentLayer } from "./streeteasy-rent-layer"
 import { rentBedrooms } from "../src/streeteasy-rent"
+import { historyMonths, marketMetrics, streetMetric, saleTypes } from "../src/streeteasy-history"
 
 const inventories = new Set<MapLayer>(["transit", "recreation", "amenities", "parking"])
 const root = "/nyc/layers"
@@ -59,17 +60,80 @@ export function setupCityLayers(
   const second = el("heat-second") as HTMLSelectElement
   const pair = el("heat-pair")
   const selected = new Set<MapLayer>()
-  const market = marketPicker(refresh)
+  const market = marketPicker(() => {
+    stopPlayback()
+    syncCut(bedrooms.value)
+    refresh()
+  })
   const bedrooms = el("rent-bedrooms") as HTMLSelectElement
   const rents = document.createElement("optgroup")
   rents.label = "StreetEasy · Neighborhood"
-  for (const [key, label] of Object.entries(rentBedrooms)) {
-    bedrooms.add(new Option(label, key))
+  for (const [key, label] of Object.entries(rentBedrooms))
     rents.append(new Option(`Rent · ${label}`, key))
-  }
+  for (const [key, [label]] of Object.entries(marketMetrics))
+    if (key !== "medianAskingRent") rents.append(new Option(label, key))
   market.insertBefore(rents, market.querySelector("optgroup"))
+  const timeline = el("market-timeline")
+  const month = el("market-month") as HTMLInputElement
+  const slider = el("market-slider") as HTMLInputElement
+  const play = el("market-play")
+  let playing = false,
+    advance: number | undefined
+  month.min = historyMonths[0]!
+  month.max = historyMonths.at(-1)!
+  month.value = month.max
+  slider.max = String(historyMonths.length - 1)
+  function stopPlayback() {
+    playing = false
+    clearTimeout(advance)
+    play.textContent = "Play"
+  }
+  function syncCut(cut?: string | null) {
+    const metric = streetMetric(market.value)
+    const sale = metric && marketMetrics[metric][1] === "sale"
+    bedrooms.setAttribute("aria-label", sale ? "Property type" : "Apartment size")
+    const choices = sale
+      ? saleTypes.map((label, i) => new Option(label, String(i)))
+      : Object.entries(rentBedrooms).map(([key, label]) => new Option(label, key))
+    bedrooms.replaceChildren(...choices)
+    const value = metric === "medianAskingRent" ? market.value : cut
+    if (value && choices.some((o) => o.value === value)) bedrooms.value = value
+  }
+  function setMonth(value: string) {
+    const metric = streetMetric(market.value)
+    const start = metric === "rentGrowth" || metric === "inventoryGrowth" ? 12 : 0
+    slider.min = String(start)
+    month.min = historyMonths[start]!
+    const i = historyMonths.indexOf(value)
+    month.value = i < 0 ? month.max : historyMonths[Math.max(i, start)]!
+    slider.value = String(historyMonths.indexOf(month.value))
+    slider.setAttribute("aria-valuetext", month.value)
+  }
+  function step() {
+    month.value = historyMonths[Number(slider.value) + 1] ?? month.min
+    refresh()
+  }
+  play.onclick = () => {
+    if (playing) return stopPlayback()
+    playing = true
+    play.textContent = "Pause"
+    step()
+  }
+  slider.oninput = () => {
+    stopPlayback()
+    month.value = historyMonths[Number(slider.value)]!
+    refresh()
+  }
+  month.onchange = () => {
+    stopPlayback()
+    refresh()
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopPlayback()
+  })
   bedrooms.onchange = () => {
-    market.value = bedrooms.value
+    stopPlayback()
+    if (streetMetric(market.value) === "medianAskingRent") market.value = bedrooms.value
     refresh()
   }
   const marketLegend = el("market-legend")
@@ -102,6 +166,7 @@ export function setupCityLayers(
   switcher.onchange = () => switchAxis(switcher, 2)
   second.onchange = () => switchAxis(second, 1)
   function show(open: boolean) {
+    if (open) stopPlayback()
     if (open) intro.hidden = true
     picker.hidden = !open
     toggle.setAttribute("aria-expanded", String(open))
@@ -118,10 +183,14 @@ export function setupCityLayers(
     }
   })
   document.addEventListener("pointerdown", (e) => {
-    if (e.target instanceof Node && !el("map-tools").contains(e.target)) show(false)
+    if (e.target instanceof Node && !el("map-tools").contains(e.target)) {
+      stopPlayback()
+      show(false)
+    }
   })
   el("clear-layers").onclick = () => {
     market.value = ""
+    month.value = month.max
     selected.clear()
     refresh()
   }
@@ -158,7 +227,10 @@ export function setupCityLayers(
   el("city-options").append(
     text("h3", "Housing market"),
     market,
-    text("p", "November 2026 · Market shading pauses other heatmaps. Turn it off to restore them."),
+    text(
+      "p",
+      "StreetEasy has its own monthly timeline. Zillow shows November 2026. Turn off market shading to restore other heatmaps.",
+    ),
   )
   async function read<T extends LayerCell | LayerPoint>(path: string, signal: AbortSignal) {
     const previous = cache.get(path)
@@ -174,22 +246,30 @@ export function setupCityLayers(
   }
   async function draw(signal: AbortSignal) {
     if (market.value) {
-      const neighborhood = Object.hasOwn(rentBedrooms, market.value)
-      const layer = neighborhood
-        ? await streetEasyRentLayer(market.value, signal)
+      const metric = streetMetric(market.value)
+      const layer = metric
+        ? await streetEasyRentLayer(metric, bedrooms.selectedIndex, month.value, signal)
         : await zipMarketLayer(market.value)
       signal.throwIfAborted()
       map.heatmap(layer.surface, layer.inspect)
       marketLegend.querySelector("b")!.textContent = layer.label
+      marketLegend.dataset.change = String(
+        metric === "rentGrowth" || metric === "inventoryGrowth" || metric === "saleListRatio",
+      )
       el("market-scale").replaceChildren(...layer.scale.map((label) => text("span", label)))
-      bedrooms.hidden = !neighborhood
-      if (neighborhood) bedrooms.value = market.value
-      el("market-date").textContent = `${neighborhood ? "StreetEasy" : "Zillow"} · ${layer.month}`
-      el("market-note").textContent = neighborhood
-        ? "Estimated blend at borders. Blank: no data."
-        : "Approx. Census areas · Tap for values"
+      bedrooms.hidden = timeline.hidden = !metric
+      el("market-date").textContent = `${metric ? "StreetEasy" : "Zillow"} · ${layer.month}`
+      el("market-note").textContent =
+        "coverage" in layer
+          ? `${layer.coverage} areas. ${metric === "medianAskingRent" ? "Borders blended. " : ""}Blank: no data.`
+          : "Approx. Census areas · Tap for values"
+      marketLegend.setAttribute("aria-busy", "false")
       marketLegend.hidden = false
       status.textContent = ""
+      if (playing) {
+        if (month.value === month.max) stopPlayback()
+        else advance = window.setTimeout(step, 650)
+      }
       return
     }
     if (!index) {
@@ -325,20 +405,23 @@ export function setupCityLayers(
   }
   function schedule() {
     clearTimeout(timer)
+    clearTimeout(advance)
     controller?.abort()
     if (!heatIds().length && !market.value) return
     const { signal } = (controller = new AbortController())
     timer = window.setTimeout(
       () => {
-        status.textContent = "Loading layers…"
+        if (marketLegend.hidden) status.textContent = "Loading layers…"
         void draw(signal).catch(() => {
           if (!signal.aborted) {
             map.heatmap()
+            stopPlayback()
+            marketLegend.hidden = true
             status.textContent = "Layers unavailable. Try again."
           }
         })
       },
-      market.value ? 0 : 120,
+      market.value ? (marketLegend.hidden ? 0 : 65) : 120,
     )
   }
   function refresh() {
@@ -356,12 +439,22 @@ export function setupCityLayers(
     el("layer-credit").hidden = !selected.has("amenities")
     const count = selected.size + Number(!!market.value)
     el("layer-count").textContent = count ? String(count) : ""
-    const heatKey = market.value || `${dates.value}:${ids.join(",")}`
+    const metric = streetMetric(market.value)
+    if (metric) setMonth(month.value)
+    else stopPlayback()
+    const heatKey = metric
+      ? `${metric}:${bedrooms.value}:${month.value}`
+      : market.value || `${dates.value}:${ids.join(",")}`
     if (legend.dataset.selection !== heatKey) {
       legend.dataset.selection = heatKey
-      map.heatmap()
       legend.hidden = true
-      marketLegend.hidden = true
+      if (metric && !marketLegend.hidden && !timeline.hidden) {
+        marketLegend.setAttribute("aria-busy", "true")
+        el("market-date").textContent = `Loading ${month.value}…`
+      } else {
+        map.heatmap()
+        marketLegend.hidden = true
+      }
       status.textContent = ""
       schedule()
     }
@@ -371,10 +464,22 @@ export function setupCityLayers(
   return {
     selected,
     market,
+    marketParams(): Record<string, string> {
+      if (!market.value) return {}
+      const params: Record<string, string> = { market: market.value }
+      const metric = streetMetric(market.value)
+      if (metric && month.value !== month.max) params.month = month.value
+      if (metric && metric !== "medianAskingRent" && bedrooms.selectedIndex > 0)
+        params.cut = bedrooms.value
+      return params
+    },
     refresh,
-    restore(value: string | null, measure: string | null) {
+    restore(value: string | null, measure: string | null, params: URLSearchParams) {
+      stopPlayback()
       market.value = measure ?? ""
       if (!market.value) market.value = ""
+      syncCut(params.get("cut"))
+      setMonth(params.get("month") ?? month.max)
       selected.clear()
       for (const id of value?.split(",") ?? [])
         if (Object.hasOwn(mapLayers, id)) selected.add(id as MapLayer)

@@ -246,6 +246,13 @@
               <b></b>
               <div class="hpd-scale" id="market-scale"></div>
               <span id="market-date"></span><br /><span id="market-note"></span>
+              <div id="market-timeline" hidden>
+                <div>
+                  <button id="market-play" type="button">Play</button>
+                  <input type="month" id="market-month" aria-label="Market month" />
+                </div>
+                <input id="market-slider" type="range" aria-label="Market timeline" min="0" />
+              </div>
             </div>
             <div id="hpd-legend" hidden>
               <select id="hpd-measure" aria-label="Building shading"></select>

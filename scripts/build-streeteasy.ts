@@ -3,6 +3,8 @@ import { createHash } from "node:crypto"
 import { gzipSync, gunzipSync } from "node:zlib"
 import { unzipSync } from "fflate"
 import { parse } from "csv-parse/sync"
+import { exportMarketHistory } from "./streeteasy-history.ts"
+import { rentalCuts } from "../apps/api/src/streeteasy-history.ts"
 import {
   blendBoundaryRents,
   rentBedrooms,
@@ -44,7 +46,7 @@ const [archive, geometry, land] = await Promise.all([
   input("land", ""),
 ])
 const reports = unzipSync(archive)
-const cuts = ["All", "Studio", "OneBd", "TwoBd", "ThreePlusBd"]
+const cuts = rentalCuts
 const medians = cuts.map((cut, index) => {
   const files = unzipSync(reports[`medianAskingRent_${cut}.zip`]!)
   const rows = parse(Object.values(files)[0]!, { columns: true }) as Record<string, string>[]
@@ -152,6 +154,7 @@ for (const members of owners)
     adjacent[b!]!.add(a!)
   }
 mkdirSync(out, { recursive: true })
+exportMarketHistory(reports, out, month, sources.reports, seen)
 for (const [k, key] of Object.keys(rentBedrooms).entries()) {
   const prices = [0, ...areas.map((area) => area.medians[k] ?? 0)]
   if (prices.filter((price, i) => price && covered.has(i)).length !== medians[k]!.size)
@@ -165,4 +168,7 @@ for (const [k, key] of Object.keys(rentBedrooms).entries()) {
 }
 writeFileSync(`${out}/areas.bin`, gzipSync(ids))
 const release: RentRelease = { month, width, height, bounds, areas }
-writeFileSync(`${out}/release.json`, JSON.stringify({ ...release, sources, cuts }))
+writeFileSync(
+  `${out}/release.json`,
+  JSON.stringify({ ...release, sources, cuts, adjacent: adjacent.map((set) => [...set]) }),
+)
