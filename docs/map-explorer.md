@@ -6,7 +6,7 @@ Open `http://127.0.0.1:8787/` after import, `pnpm build:streeteasy` and `pnpm bu
 
 ## StreetEasy neighborhood rents
 
-The project owner confirmed permission to reuse StreetEasy data in YurrNYC on December 25, 2026. Keep StreetEasy attribution on the rent map. Check the grant separately before redistributing source files or exposing data through an API or MCP.
+On December 25, 2026, the project owner confirmed that StreetEasy permission covers visualization in YurrNYC, redistribution of raw data, and programmatic access through YurrNYC’s API and MCP. Keep StreetEasy attribution across these uses.
 
 Run `pnpm build:streeteasy` after building the basemap. The [builder](../scripts/build-streeteasy.ts) checks the November 2026 [master report](https://cdn-charts.streeteasy.com/Master%20Report.zip), [dashboard boundaries](https://cdn-charts.streeteasy.com/chart/v2/data/neighbs.json) and local land mask against pinned hashes. For offline replay set `STREETEASY_INPUTS` to the directory containing `streeteasy.zip` and `se-areas.json`. Set `STREETEASY=1` for browser checks.
 
