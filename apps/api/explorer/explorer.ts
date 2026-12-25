@@ -37,9 +37,12 @@ import { setupShortlist } from "./shortlist"
 import { normalizeListingAddress } from "../src/nyc-address"
 import { renderProperties } from "./properties"
 import { renderRenterSummary } from "./renter-summary"
+import { groupHpdFilings, hpdBreakdown, renderHpdFiling } from "./hpd-records"
 import { renderHousingTrends } from "./housing-trends"
 import { neighborhoodLayers, type NeighborhoodLayer } from "../src/neighborhood-layers"
 import { renderNeighborhood } from "./neighborhood"
+import { renderNearbyPlaces } from "./nearby-places"
+import { showNeighborhood } from "./address-neighborhood"
 
 createIcons({
   icons: {
@@ -195,9 +198,11 @@ function records(title: string, page: Page, items: RecordItem[]) {
     `${page.resolution.address}${area.radiusMeters ? ` · ${area.radiusMeters} m` : ""} · ${dates.selectedOptions[0]!.textContent}`
   const content = el("details")
   content.replaceChildren()
+  dialog.classList.toggle("hpd-dialog", hpd)
+  if (hpd) content.append(hpdBreakdown(items.filter((item) => "kind" in item)))
   const note = document.createElement("p")
   note.textContent = hpd
-    ? `Problems use receipt dates and violations use inspection dates. Open status reflects extraction time. One complaint can include several problems.`
+    ? `Reports use receipt dates; violations use inspection dates. Status reflects collection time. Closure doesn’t confirm repairs. Links open live NYC Open Data records (JSON), which may have changed.`
     : capability === "service_requests"
       ? "Several requests can describe one incident. Nearby reports don’t establish conditions at this building."
       : inspectionNote(items)
@@ -214,14 +219,19 @@ function records(title: string, page: Page, items: RecordItem[]) {
   if (!hpd) sort.add(new Option("Nearest first", "near"))
   toolbar.append(total, reset, sort)
   let month = ""
-  const chart = activityChart(months, series, (key) => filter(key === month ? "" : key))
+  const chart = activityChart(months, hpd ? "#ffcf16" : series, (key) =>
+    filter(key === month ? "" : key),
+  )
   sort.onchange = () => filter(month)
   const list = document.createElement("div")
   list.className = "record-list"
   const instruction = document.createElement("p")
   instruction.className = "chart-label"
-  instruction.textContent = "Select a month to filter these records"
-  content.append(note)
+  instruction.textContent =
+    hpd && items.every((item) => "complaintId" in item)
+      ? "Problems by month · Select a month to filter complaints"
+      : "Select a month to filter these records"
+  if (!hpd) content.append(note)
   if (months.length > 1) content.append(instruction, chart)
   content.append(toolbar)
   const source = document.createElement("details")
@@ -236,9 +246,18 @@ function records(title: string, page: Page, items: RecordItem[]) {
   const pre = document.createElement("pre")
   pre.textContent = JSON.stringify(page.query, null, 2)
   source.append(pre)
-  content.append(source, list)
+  if (hpd) {
+    const retrieved = [
+      ...new Set(
+        page.snapshot?.files?.map((file) => file.retrievedAt?.slice(0, 10)).filter(Boolean),
+      ),
+    ].sort()
+    if (retrieved.length) note.append(` Snapshot collected ${retrieved.join(", ")}.`)
+    content.append(list, note, source)
+  } else content.append(source, list)
   let offset = 0
   let rows: RecordItem[] = []
+  let filings: ReturnType<typeof groupHpdFilings> = []
   function filter(key: string) {
     month = key
     const selected = months.find((m) => m.key === month)
@@ -254,6 +273,11 @@ function records(title: string, page: Page, items: RecordItem[]) {
         : (sort.value === "old" ? 1 : -1) * timestamp(a).localeCompare(timestamp(b)),
     )
     total.textContent = `${count(rows.length)} ${rows.length === 1 ? "record" : "records"}${selected ? ` · ${selected.label}` : ""}`
+    if (hpd) {
+      filings = groupHpdFilings(rows.filter((row) => "kind" in row))
+      const type = items.every((item) => "complaintId" in item) ? "complaint" : "filing"
+      total.textContent = `${count(filings.length)} ${type}${filings.length === 1 ? "" : "s"}${selected ? ` · ${selected.label}` : ""}`
+    }
     offset = 0
     list.replaceChildren()
     if (!rows.length) list.textContent = "No matching records for this period."
@@ -261,6 +285,12 @@ function records(title: string, page: Page, items: RecordItem[]) {
   }
   const more = button("Show more records", () => {
     more.remove()
+    if (hpd) {
+      list.append(...filings.slice(offset, offset + 50).map(renderHpdFiling))
+      offset += 50
+      if (offset < filings.length) list.append(more)
+      return
+    }
     for (const item of rows.slice(offset, offset + 50)) {
       const row = document.createElement("div")
       const date = document.createElement("time")
@@ -331,52 +361,34 @@ async function fetchRecords(body: object, signal: AbortSignal): Promise<Result> 
 }
 function renderHousing(page: Result) {
   const target = el("housing")
+  el("issue-period").textContent = dates.selectedOptions[0]!.textContent
+  el("condition-period").textContent =
+    `${dates.selectedOptions[0]!.textContent} · Reports and inspections within ${radius} m`
   el("all-hpd").hidden = "error" in page
   if ("error" in page) {
     target.textContent = page.error
     return
   }
-  const stats = document.createElement("div")
-  stats.className = "stats"
-  for (const [key, name] of Object.entries({
-    complaints: "Complaints",
-    violations: "Violations",
-    openViolations: "Open violations",
-  })) {
-    const subset = page.evidence.filter(
-      (item) =>
-        "kind" in item &&
-        (key === "complaints"
-          ? item.kind === "problem"
-          : item.kind === "violation" &&
-            (key !== "openViolations" || item.violationStatus === "Open")),
-    )
-    const stat = button("", () =>
-      records(
-        key === "complaints"
-          ? "Complaint problems"
-          : key === "openViolations"
-            ? "Violations marked open"
-            : "Violations",
-        page,
-        subset,
-      ),
-    )
-    const number = document.createElement("b")
-    number.textContent = count(page.summary[key]!)
-    if (key === "openViolations" && page.summary[key]) number.className = "open-count"
-    stat.append(number, name)
-    stats.append(stat)
-  }
+  const problems = page.evidence.filter((item) => "kind" in item && item.kind === "problem")
+  const violations = page.evidence.filter((item) => "kind" in item && item.kind === "violation")
   el("all-hpd").onclick = () => records("All building records", page, page.evidence)
-  const period = document.createElement("p")
+  const complaints = page.summary.complaints!
+  const period = button(
+    `${count(problems.length)} ${problems.length === 1 ? "problem" : "problems"} reported in ${count(complaints)} HPD ${complaints === 1 ? "complaint" : "complaints"} ›`,
+    () => records("Complaint problems", page, problems),
+  )
   period.className = "summary-period"
-  period.textContent = `HPD · ${dates.selectedOptions[0]!.textContent}`
   const summary = renderRenterSummary(
     page.evidence.filter((item) => "kind" in item),
     (label, rows) => records(label, page, rows),
   )
-  target.replaceChildren(period, stats, summary)
+  const all = button("All violations", () => records("Violations", page, violations))
+  const total = document.createElement("b")
+  total.textContent = count(violations.length)
+  all.append(total)
+  all.className = "all-violations"
+  summary.firstElementChild!.append(all)
+  target.replaceChildren(period, summary)
 }
 function renderLayers(services: Result, inspections: Result) {
   const target = el("layers")
@@ -432,7 +444,7 @@ function renderLayers(services: Result, inspections: Result) {
   for (const key of Object.keys(topics) as Topic[]) {
     const result = key === "rodents" ? inspections : services
     if ("error" in result) continue
-    const [name, color] = topics[key]
+    const [name] = topics[key]
     const items = result.evidence.filter((i) => "location" in i && topicOf(i) === key)
     const row = document.createElement("div")
     const toggle = document.createElement("input")
@@ -451,7 +463,7 @@ function renderLayers(services: Result, inspections: Result) {
     const open = button(name, () => records(name, result, items))
     const total = document.createElement("b")
     total.textContent = `${count(items.length)}  ›`
-    open.append(activityChart(monthlyEvidence(items, result.query.period), color), total)
+    open.append(total)
     row.append(control, open)
     target.append(row)
   }
@@ -841,7 +853,10 @@ async function explore() {
     .replace(/\b[a-z]/g, (s) => s.toUpperCase())
     .split(",")
   document.querySelector("h1")!.textContent = street!.replace(/Grand Conc$/, "Grand Concourse")
-  el("identity").textContent = `${borough?.trim() ?? ""} ${zip}  ·  BIN ${bin}`
+  const district = el("district")
+  district.textContent = `${borough?.trim() ?? ""}, NY ${zip ?? ""}`
+  void showNeighborhood(district, location, borough?.trim() ?? "", signal)
+  el("identity").textContent = `BIN ${bin}`
   if (first.resolution.alias) el("identity").append(" · Approximate building location")
   map.investigate(location, radius, address, bin)
   el("center").hidden = false
@@ -866,13 +881,16 @@ async function explore() {
     coverage.append(row)
   }
   renderHousingTrends(el("trends"), origin, signal, snapshots.housing_conditions)
-  const propertyId = await renderProperties(
-    el("properties"),
-    el("lot-summary"),
-    origin,
-    signal,
-    snapshots.properties,
-  )
+  const [propertyId] = await Promise.all([
+    renderProperties(el("properties"), el("lot-summary"), origin, signal, snapshots.properties),
+    renderNearbyPlaces(
+      el("places"),
+      map,
+      { origin, period: { fromInclusive: dates.value, toExclusive: "2026-12-01" } },
+      snapshots,
+      signal,
+    ),
+  ])
   if (signal.aborted) return
   if (propertyId) snapshots.properties = propertyId
   share.disabled = false

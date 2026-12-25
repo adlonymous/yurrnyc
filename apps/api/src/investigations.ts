@@ -2,7 +2,7 @@ import type { D1Database } from "@cloudflare/workers-types"
 import { Effect, Schema } from "effect"
 import { GeographicPoint, distanceMeters } from "@yurrnyc/geospatial"
 import { AddressOrigin, resolveAddress } from "./resolve-address"
-import { HousingRequest, investigateHousing } from "./housing-history"
+import { HousingRequest, investigateHousing, type HpdArchive } from "./housing-history"
 import { investigationPage } from "./investigation-page"
 import type { ServiceRequestGroup } from "./service-requests"
 import {
@@ -176,7 +176,7 @@ async function investigate(
 }
 
 /** Public investigation endpoint; storage failures must never appear as zero matches. */
-export function handleInvestigation(request: Request, db: D1Database) {
+export function handleInvestigation(request: Request, db: D1Database, archive?: HpdArchive) {
   return Effect.gen(function* () {
     const raw = yield* Effect.tryPromise(async () => {
       if (!request.body) throw new Error("Investigation body missing")
@@ -205,7 +205,7 @@ export function handleInvestigation(request: Request, db: D1Database) {
     )(raw)
     return yield* Effect.tryPromise(() =>
       input.capability === "housing_conditions"
-        ? investigateHousing(db, input)
+        ? investigateHousing(db, input, archive)
         : investigate(db, input),
     ).pipe(Effect.catch(() => Effect.succeed(unavailable())))
   }).pipe(Effect.catch(() => Effect.succeed(invalid())))

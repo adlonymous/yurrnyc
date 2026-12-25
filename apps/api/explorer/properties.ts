@@ -119,9 +119,12 @@ export async function renderProperties(
       const units = lot.residentialUnits
       summary.textContent = [
         lot.yearBuilt ? `Built c. ${lot.yearBuilt}` : "",
+        lot.yearBuilt && lot.yearBuilt < new Date().getFullYear()
+          ? `About ${new Date().getFullYear() - lot.yearBuilt} years old`
+          : "",
         units === null
           ? ""
-          : `${units.toLocaleString("en-US")} residential ${units === 1 ? "unit" : "units"} on lot`,
+          : `${units.toLocaleString("en-US")} ${units === 1 ? "home" : "homes"}${lot.buildings === 1 ? "" : " on lot"}`,
         lot.buildings && lot.buildings > 1 ? `${lot.buildings} buildings` : "",
       ]
         .filter(Boolean)

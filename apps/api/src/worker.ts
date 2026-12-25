@@ -9,7 +9,12 @@ import { DistanceRequest, distanceMeters } from "@yurrnyc/geospatial"
 
 const decodeRequest = Schema.decodeUnknownEffect(DistanceRequest)
 
-type WorkerBindings = { INSPECTIONS: D1Database; SNAPSHOTS?: R2Bucket }
+type WorkerBindings = {
+  INSPECTIONS: D1Database
+  SNAPSHOTS?: R2Bucket
+  HPD_ARCHIVE_ID?: string
+  ASSETS?: { fetch(request: Request): Promise<Response> }
+}
 function handleRequest(request: Request, env: WorkerBindings) {
   return Effect.gen(function* () {
     const path = new URL(request.url).pathname
@@ -58,7 +63,18 @@ function handleRequest(request: Request, env: WorkerBindings) {
     if (request.method !== "POST") {
       return new Response(null, { status: 405, headers: { Allow: "POST" } })
     }
-    if (path === "/v1/investigations") return yield* handleInvestigation(request, env.INSPECTIONS)
+    if (path === "/v1/investigations")
+      return yield* handleInvestigation(
+        request,
+        env.INSPECTIONS,
+        env.HPD_ARCHIVE_ID
+          ? {
+              id: env.HPD_ARCHIVE_ID,
+              fetch: (path) =>
+                env.ASSETS!.fetch(new Request(new URL(`/hpd-history/${path}`, request.url))),
+            }
+          : undefined,
+      )
     if (path === "/v1/properties")
       return yield* Effect.tryPromise(() => handleProperties(request, env.INSPECTIONS)).pipe(
         Effect.catch(() =>

@@ -5,6 +5,8 @@
 @import "./housing-trends.css";
 @import "./properties.css";
 @import "./city-layers.css";
+@import "./hpd-records.css";
+@import "./address-overview.css";
 @font-face {
   font-family: Archivo;
   font-weight: 100 900;
@@ -332,12 +334,6 @@ h2 {
   align-items: center;
   gap: 5px;
 }
-#identity {
-  color: white;
-  white-space: pre-wrap;
-  font-size: 14px;
-  font-weight: 550;
-}
 .address-title {
   display: flex;
   gap: 10px;
@@ -425,9 +421,6 @@ h2 button:hover {
   padding: 0;
   color: var(--ink);
 }
-.housing-breakdown .full-row {
-  grid-column: 1 / -1;
-}
 .renter-summary button.hpd-status {
   display: block;
   color: var(--link);
@@ -437,7 +430,18 @@ h2 button:hover {
   min-height: 32px;
 }
 #panel .renter-summary > div:first-child button:not(.hpd-status) {
-  grid-template-columns: 65px 1fr auto;
+  display: flex;
+  gap: 9px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.renter-summary > div:first-child h3 {
+  margin: 18px 0 4px;
+}
+.renter-summary button b::after {
+  content: "›";
+  margin-left: 7px;
+  font-weight: 500;
 }
 .renter-summary > div:first-child button.urgent {
   color: #bc231c;
@@ -467,15 +471,12 @@ h2 button:hover {
   font-size: 13px;
 }
 .renter-summary button b {
-  font-size: 17px;
+  margin-left: auto;
+  font-size: 14px;
   font-weight: 780;
 }
 .renter-summary button.urgent b {
   color: #bc231c;
-}
-.renter-summary button:disabled {
-  cursor: default;
-  color: var(--muted);
 }
 .renter-summary button:enabled:hover,
 #layers button:hover {

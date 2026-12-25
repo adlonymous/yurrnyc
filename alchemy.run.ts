@@ -2,6 +2,7 @@ import * as Cloudflare from "@alchemy.run/cloudflare"
 import * as Alchemy from "alchemy"
 import { Effect, Redacted } from "effect"
 import { createHash } from "node:crypto"
+import { existsSync, readFileSync } from "node:fs"
 
 import { readStagingManifest, reconcileStaging } from "./scripts/staging-reconcile.ts"
 
@@ -40,12 +41,16 @@ export default Alchemy.Stack(
       bucket: SNAPSHOTS.bucketName,
       release,
     })
+    const archive = "apps/api/dist/public/hpd-history/manifest.json"
     const api = yield* Cloudflare.Worker("Api", {
       workersDev: { enabled: false, previewsEnabled: false },
       env: {
         INSPECTIONS,
         SNAPSHOTS,
         STAGING_RELEASE: verified.release,
+        HPD_ARCHIVE_ID: existsSync(archive)
+          ? String(JSON.parse(readFileSync(archive, "utf8")).snapshotId)
+          : "",
         STAGING_KEY_SHA256: verifier,
         API_LIMIT: Cloudflare.RateLimit("API_LIMIT", {
           namespaceId: 928731501,

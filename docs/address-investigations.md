@@ -1,5 +1,9 @@
 # NYC address investigations
 
+The address overview uses the resolved point to look up a [2020 Neighborhood Tabulation Area](https://data.cityofnewyork.us/d/9nt8-h7nd) in a local NYC Planning boundary file. These statistical areas can differ from informal neighborhood names. `node scripts/build-neighborhood-areas.ts` regenerates the compressed file from the pinned GeoJSON download; pass a local copy as the first argument for offline builds. The generator rejects changed source bytes. Building age is approximate and based on the current year and the lot's recorded construction year.
+
+Nearby shows the two nearest mapped destinations in each category within 500 meters, with straight-line distances. The subway preview uses the closest entrance per station ID; expanding shows individual entrances. Opening a category adds its points to the map. Nearby laundry describes businesses only. The separately adjustable 100, 250 or 500 meter radius applies to neighborhood reports and the additional map layers. It never changes the building's HPD history.
+
 `POST /v1/investigations` accepts a street address and borough in place of coordinates. Include a ZIP when available. The Worker looks up a versioned NYC AddressPoint, joins Building Footprints by exact BIN, then applies the [inspection query](inspection-releases.md) around the selected point.
 
 ```sh

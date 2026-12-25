@@ -1,0 +1,158 @@
+[
+  {
+    "label": "Inspected · No violation found",
+    "description": "HPD conducted an inspection of this complaint. The conditions observed by the inspector did not violate the housing laws enforced by HPD. The complaint has been closed."
+  },
+  {
+    "label": "Violations issued",
+    "description": "HPD inspected this condition so the complaint has been closed. Violations were issued. The law provides the property owner time to correct the condition(s).  Violation descriptions and the dates for the property owner to correct any violations are available at HPDONLINE.  If the owner has not corrected the condition by the date provided, you may wish to bring a case in housing court seeking the correction of these conditions.To find out more about how to start a housing court case, visit HPD's webpage on Housing Court (https://www.nyc.gov/site/hpd/services-and-information/housing-court.page)."
+  },
+  {
+    "label": "Inspected · No violation issued",
+    "description": "The Department of Housing Preservation and Development inspected the following conditions. No violations were issued. The complaint has been closed."
+  },
+  {
+    "label": "Inspection incomplete",
+    "description": "HPD attempted to conduct an inspection in response to this complaint, but was unable to complete the inspection. Please submit a new service request with 311 if the condition still exists. For more information on the reason why HPD was unable to inspect, contact HPD at the Tenant Information Messaging Service at 212-863-4951."
+  },
+  {
+    "label": "Initial complaint · Tenant confirmed correction",
+    "description": "More than one complaint was received for this building-wide condition. This complaint status is for the initial complaint.The Department of Housing Preservation and Development contacted a tenant in the building and verified that the following conditions were corrected. The complaint has been closed. If the condition still exists, please file a new complaint."
+  },
+  {
+    "label": "Unable to gain access",
+    "description": "An HPD Inspector was not able to gain access to inspect this complaint. The Inspector left a card at the time of the inspection and a letter was sent from HPD after the inspection attempt to encourage you to call to schedule an inspection. HPD did not receive a timely response from you and the complaint has been closed. Please submit a new service request with 311 if the condition still exists."
+  },
+  {
+    "label": "Unable to gain access",
+    "description": "The Department of Housing Preservation and Development was not able to gain access to your apartment or others in the building to inspect for a lack of heat or hot water. The complaint has been closed. If the condition still exists, please file a new complaint."
+  },
+  {
+    "label": "Initial complaint · Correction reported by phone",
+    "description": "More than one complaint was received for this building-wide condition. This complaint status is for the initial complaint.HPD called the telephone number on file for this complaint.  Someone at that number indicated that the condition was corrected. The complaint has been closed. Please submit a new service request with 311 if the condition still exists."
+  },
+  {
+    "label": "Violations issued",
+    "description": "The Department of Housing Preservation and Development inspected the following conditions. Violations were issued. Information about specific violations is available at www.nyc.gov/hpd"
+  },
+  {
+    "label": "Occupant confirmed service restored",
+    "description": "HPD responded to a complaint of no heat or hot water in the building. An occupant of the building confirmed heat and hot water had been restored when the Inspector attempted to conduct the inspection or contacted you at the phone number associated with the complaint. The complaint has been closed. Please submit a new service request with 311 if the condition still exists."
+  },
+  {
+    "label": "Correction reported by phone",
+    "description": "HPD called the telephone number on file for this complaint.  Someone at that number indicated that the condition was corrected. The complaint has been closed. Please submit a new service request with 311 if the condition still exists."
+  },
+  {
+    "label": "Unable to gain access",
+    "description": "The Department of Housing Preservation and Development was not able to gain access to inspect the following conditions. The complaint has been closed. If the condition still exists, please file a new complaint."
+  },
+  {
+    "label": "Tenant confirmed correction",
+    "description": "The Department of Housing Preservation and Development contacted a tenant in the building and verified that the following conditions were corrected. The complaint has been closed. If the condition still exists, please file a new complaint."
+  },
+  {
+    "label": "Initial complaint · Occupant confirmed correction",
+    "description": "More than one complaint was received for this building-wide condition. This complaint status is for the initial complaint.The Department of Housing Preservation and Development contacted an occupant of the apartment and verified that the following conditions were corrected. The complaint has been closed. If the condition still exists, please file a new complaint."
+  },
+  {
+    "label": "Previously cited",
+    "description": "The Department of Housing Preservation and Development inspected the following conditions. Violations were previously issued for these conditions. Information about specific violations is available at www.nyc.gov/hpd."
+  },
+  {
+    "label": "Occupant confirmed correction",
+    "description": "The Department of Housing Preservation and Development contacted an occupant of the apartment and verified that the following conditions were corrected. The complaint has been closed. If the condition still exists, please file a new complaint."
+  },
+  {
+    "label": "Open · Owner notification attempted",
+    "description": "The following complaint conditions are still open. HPD has already attempted to notify the property owner that the condition exists; the tenant should provide access for the owner to make the repair.  HPD may attempt to contact the tenant by phone to verify the correction of the condition or an HPD Inspector may attempt to conduct an inspection."
+  },
+  {
+    "label": "Heat not required at inspection",
+    "description": "HPD responded to a complaint of no heat or hot water. Heat was not required at the time of the inspection because the outside temperature was above 55° F; by law, violations can only be issued if the outside temperature is below 55 degrees. No violations were issued. If the temperature inside of your apartment is below 68 degrees when it is below 55 degrees outside between 6 am and 10pm OR the temperature inside of your apartment is below 62 degrees between 10 pm and 6 am, please file a new complaint with 311, using 311ONLINE or 311MOBILE."
+  },
+  {
+    "label": "Tenant reported service restored",
+    "description": "The Department of Housing Preservation and Development responded to a complaint of no heat or hot water and was advised by a tenant in the building that heat and hot water had been restored. If the condition still exists, please file a new complaint."
+  },
+  {
+    "label": "Unable to access rooms",
+    "description": "The Department of Housing Preservation and Development was unable to access the rooms where the following  conditions were reported. No violations were issued. The complaint has been closed."
+  },
+  {
+    "label": "Violation issued after inspecting another unit",
+    "description": "The Department of Housing Preservation and Development was not able to gain access to your apartment to inspect for a lack of heat or hot water. However, HPD was able to verify that heat or hot water was inadequate by inspecting another apartment and a violation was issued. Information about specific violations is available at www.nyc.gov/hpd."
+  },
+  {
+    "label": "Unable to access rooms",
+    "description": "The Department of Housing Preservation and Development was unable to access the rooms where the following conditions were reported. No violations were issued. The complaint has been closed."
+  },
+  {
+    "label": "Initial complaint · Open · Owner notification attempted",
+    "description": "More than one complaint was received for this building-wide condition. This complaint status is for the initial complaint.The following complaint conditions are still open. HPD has already attempted to notify the property owner that the condition exists; the tenant should provide access for the owner to make the repair.  HPD may attempt to contact the tenant by phone to verify the correction of the condition or an HPD Inspector may attempt to conduct an inspection."
+  },
+  {
+    "label": "Heat not required at inspection",
+    "description": "The Department of Housing Preservation and Development responded to a complaint of no heat or hot water. Heat was not required at the time of the inspection. No violations were issued. If the condition still exists, please file a new complaint."
+  },
+  {
+    "label": "Unable to gain access",
+    "description": "The Department of Housing Preservation and Development was not able to gain access to inspect the conditions. If the conditions still exist and an inspection is required, please contact the borough office with your complaint number at"
+  },
+  {
+    "label": "Unable to gain access",
+    "description": "An HPD Inspector was not able to gain access to inspect this complaint sometime within the last 10 days. If the conditions still exist and an inspection is required, please contact HPD with your complaint number to schedule an appointment at"
+  },
+  {
+    "label": "Section 8 failure issued",
+    "description": "The Department of Housing Preservation and Development inspected the following conditions. A Section 8 Failure was issued. Both the tenant and the property owner will receive a notice in the mail regarding the details of the Failure and the resulting action by the Agency."
+  },
+  {
+    "label": "Open",
+    "description": "The following complaint conditions are still open. HPD may attempt to contact you to verify the correction of the condition or may conduct an inspection."
+  },
+  {
+    "label": "Violations issued · Possible lead paint",
+    "description": "The Department of Housing Preservation and Development inspected the following conditions. Violations were issued. However, HPD also identified potential lead-based paint conditions and will attempt to contact you to schedule a follow-up inspection to test the paint for lead. Information about specific violations is available at www.nyc.gov/hpd."
+  },
+  {
+    "label": "Initial complaint · Open",
+    "description": "More than one complaint was received for this building-wide condition. This complaint status is for the initial complaint.The following complaint conditions are still open. HPD may attempt to contact you to verify the correction of the condition or may conduct an inspection."
+  },
+  {
+    "label": "Inspection incomplete",
+    "description": "The Department of Housing Preservation and Development was at the building but did not have enough time to inspect the following conditions. If you have not already been contacted, please call the Department of Housing Preservation and Development at 212-863-8603 with your complaint number to schedule a follow-up inspection."
+  },
+  {
+    "label": "Initial complaint · Occupant confirmed service restored",
+    "description": "More than one complaint was received for this building-wide condition.This complaint status is for the initial complaint.HPD responded to a complaint of no heat or hot water in the building. An occupant of the building confirmed heat and hot water had been restored when the Inspector attempted to conduct the inspection or contacted you at the phone number associated with the complaint. The complaint has been closed. Please submit a new service request with 311 if the condition still exists."
+  },
+  {
+    "label": "Possible lead paint",
+    "description": "The Department of Housing Preservation and Development conducted an inspection for the following conditions and identified potential lead-based paint conditions. HPD will attempt to contact you to schedule a follow-up inspection to test the paint for lead."
+  },
+  {
+    "label": "Initial complaint · Previously cited",
+    "description": "More than one complaint was received for this building-wide condition.This complaint status is for the initial complaint.The Department of Housing Preservation and Development inspected the following conditions. Violations were previously issued for these conditions. Information about specific violations is available at www.nyc.gov/hpd."
+  },
+  {
+    "label": "Initial complaint · Unable to gain access",
+    "description": "More than one complaint was received for this building-wide condition.This complaint status is for the initial complaint.The Department of Housing Preservation and Development was not able to gain access to your apartment or others in the building to inspect for a lack of heat or hot water. The complaint has been closed. If the condition still exists, please file a new complaint."
+  },
+  {
+    "label": "Initial complaint · Violations issued",
+    "description": "More than one complaint was received for this building-wide condition.This complaint status is for the initial complaint.HPD inspected this condition so the complaint has been closed. Violations were issued. The law provides the property owner time to correct the condition(s).  Violation descriptions and the dates for the property owner to correct any violations are available at HPDONLINE.  If the owner has not corrected the condition by the date provided, you may wish to bring a case in housing court seeking the correction of these conditions.To find out more about how to start a housing court case, visit HPD's webpage on Housing Court (https://www.nyc.gov/site/hpd/services-and-information/housing-court.page)."
+  },
+  {
+    "label": "Initial complaint · Inspection incomplete",
+    "description": "More than one complaint was received for this building-wide condition.This complaint status is for the initial complaint.HPD attempted to conduct an inspection in response to this complaint, but was unable to complete the inspection. Please submit a new service request with 311 if the condition still exists. For more information on the reason why HPD was unable to inspect, contact HPD at the Tenant Information Messaging Service at 212-863-4951."
+  },
+  {
+    "label": "Initial complaint · Violation issued after inspecting another unit",
+    "description": "More than one complaint was received for this building-wide condition.This complaint status is for the initial complaint.The Department of Housing Preservation and Development was not able to gain access to your apartment to inspect for a lack of heat or hot water. However, HPD was able to verify that heat or hot water was inadequate by inspecting another apartment and a violation was issued. Information about specific violations is available at www.nyc.gov/hpd."
+  },
+  {
+    "label": "Initial complaint · Inspected · No violation found",
+    "description": "More than one complaint was received for this building-wide condition.This complaint status is for the initial complaint.HPD conducted an inspection of this complaint. The conditions observed by the inspector did not violate the housing laws enforced by HPD. The complaint has been closed."
+  }
+]

@@ -21,7 +21,7 @@ export const hpdSources = [
 ]
 
 /** Full bounded extracts avoid dropping rows that share an event timestamp. */
-export function hpdSlices(years = 1) {
+export function hpdSlices(years = 1, includeOutcomes = false) {
   if (![1, 3, 4, 5].includes(years)) throw new Error("HPD years must be 1, 3, 4 or 5")
   const dates = Array.from({ length: years }, (_, i) => {
     const year = Number(hpdPeriod.toExclusive.slice(0, 4)) - years + i
@@ -34,7 +34,9 @@ export function hpdSlices(years = 1) {
       fields:
         years > 1 && source.dataset === "wvxf-dwi5"
           ? `${source.fields},originalcorrectbydate,newcorrectbydate,originalcertifybydate,newcertifybydate,certifieddate`
-          : source.fields,
+          : includeOutcomes && source.dataset === "ygpa-z7cr"
+            ? `${source.fields},problem_status_date,status_description`
+            : source.fields,
       start,
       end: dates[i + 1]!,
       file: `${source.dataset}-${start}.csv`,

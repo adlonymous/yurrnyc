@@ -4,6 +4,7 @@ import { join } from "node:path"
 import { parse } from "csv-parse/sync"
 import type { Miniflare } from "miniflare"
 import type { HpdEvent } from "../apps/api/src/hpd-events.ts"
+import templates from "../apps/api/src/hpd-status-templates-v4.json" with { type: "json" }
 import { validInspectionDate } from "../apps/api/src/inspection-grid.ts"
 import { hpdPeriod, hpdSlices } from "./hpd-sources.ts"
 
@@ -18,8 +19,19 @@ export async function importHpdHistory(runtime: Miniflare, directory: string) {
   const files: FileInfo[] = JSON.parse(readFileSync(join(directory, "manifest.json"), "utf8"))
   const years = (files.length - 1) / 8
   if (![1, 3, 4, 5].includes(years)) throw new Error("HPD source manifest incomplete")
-  const slices = hpdSlices(years)
-  const transformVersion = years === 1 ? 2 : 3
+  const firstProblem = files[1]!
+  if (firstProblem.file !== hpdSlices(years)[1]!.file)
+    throw new Error("HPD source manifest out of order")
+  const outcomes =
+    years > 1 &&
+    readFileSync(join(directory, firstProblem.file))
+      .subarray(0, 512)
+      .toString()
+      .split("\n")[0]!
+      .includes("status_description")
+  const slices = hpdSlices(years, outcomes)
+  const transformVersion = years === 1 ? 2 : outcomes ? 4 : 3
+  const templateIds = new Map(templates.map(({ description }, index) => [description, index]))
   const snapshotId = digest(JSON.stringify({ transformVersion, files }))
   if (
     await db.prepare("SELECT snapshot FROM hpd_releases WHERE snapshot=?").bind(snapshotId).first()
@@ -47,6 +59,14 @@ export async function importHpdHistory(runtime: Miniflare, directory: string) {
     const rows: string[][] = parse(bytes)
     if (rows.shift()?.join(",") !== slice.fields || rows.length !== file.rows || rows.length === 0)
       throw new Error(`HPD schema or count mismatch: ${file.file}`)
+    if (outcomes && slice.date === "received_date") {
+      for (const row of rows) {
+        if (row[12] && !templateIds.has(row[12]))
+          throw new Error(`Unreviewed HPD status template in ${file.file}`)
+        if (row[11] && !validInspectionDate(row[11].slice(0, 10)))
+          throw new Error(`Invalid HPD problem status date in ${file.file}`)
+      }
+    }
     await bucket.put(`hpd/${snapshotId}/${file.file}`, bytes, { sha256: file.sha256 })
     if (!slice.date) {
       const buildings = []
@@ -108,6 +128,10 @@ export async function importHpdHistory(runtime: Miniflare, directory: string) {
           duplicate: flag === "Y",
           problemStatus: row[9]!,
           complaintStatus: row[10]!,
+          ...(outcomes && {
+            problemStatusDate: row[11] || null,
+            statusTemplate: templateIds.get(row[12]!) ?? null,
+          }),
         }
         stats.problems++
       } else {
@@ -124,7 +148,7 @@ export async function importHpdHistory(runtime: Miniflare, directory: string) {
           violationStatus,
           currentStatus: row[7]!,
           statusDate: row[8]!,
-          ...(transformVersion === 3 && {
+          ...(transformVersion >= 3 && {
             originalCorrectByDate: row[9] || null,
             newCorrectByDate: row[10] || null,
             originalCertifyByDate: row[11] || null,

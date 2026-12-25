@@ -106,7 +106,7 @@
                 <i data-lucide="maximize-2"></i><i data-lucide="minimize-2"></i>
               </button>
             </div>
-            <div class="selected"><i data-lucide="map-pin"></i><span id="identity"></span></div>
+            <div id="district"></div>
             <div id="lot-summary"></div>
             <div class="station-actions">
               <div id="shortlist"></div>
@@ -114,20 +114,29 @@
             </div>
           </section>
           <section>
-            <h2>
-              Building record
-              <button id="all-hpd">All records <i data-lucide="arrow-right"></i></button>
-            </h2>
-            <div id="housing"></div>
+            <h2>Nearby <span>Within 500 m</span></h2>
+            <div id="places"></div>
+            <p class="place-credit">
+              Straight-line distances · MTA and
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer"
+                >© OpenStreetMap contributors</a
+              >
+            </p>
           </section>
           <section>
-            <h2>Nearby activity <button id="visibility">Hide all</button></h2>
+            <h2>
+              Building issues
+              <span id="issue-period"></span>
+            </h2>
+            <div id="housing"></div>
+            <button id="all-hpd">All building records <i data-lucide="arrow-right"></i></button>
+          </section>
+          <section>
+            <h2>Neighborhood conditions <button id="visibility">Hide all</button></h2>
             <div id="radius" role="group" aria-label="Search radius">
               <button>100 m</button><button aria-pressed="true">250 m</button><button>500 m</button>
             </div>
-            <div class="columns">
-              <span>Toggle layers</span><span>Monthly</span><span>Total</span>
-            </div>
+            <p id="condition-period"></p>
             <div id="layers"></div>
             <p>
               Multiple reports can describe one incident. Inspections alone don’t confirm rodents.
@@ -135,6 +144,7 @@
           </section>
           <section>
             <h2>Building details</h2>
+            <p id="identity"></p>
             <div id="properties"></div>
             <div id="trends"></div>
           </section>
@@ -146,6 +156,12 @@
             <details id="sources">
               <summary>Sources & changes</summary>
               <div id="coverage"></div>
+              <p>
+                Neighborhood:
+                <a href="https://data.cityofnewyork.us/d/9nt8-h7nd" target="_blank" rel="noreferrer"
+                  >NYC Planning 2020 Neighborhood Tabulation Areas</a
+                >. Statistical boundaries may differ from local names.
+              </p>
               <p>
                 Independent project. Sources may be incomplete or revised. No agency endorsement.
               </p>

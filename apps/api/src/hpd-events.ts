@@ -13,6 +13,9 @@ export type HpdEvent = {
       duplicate: boolean
       problemStatus: string
       complaintStatus: string
+      /** NYC local status date. Older releases lack per-problem outcome details. */
+      problemStatusDate?: string | null
+      outcome?: { label: string; description: string } | null
     }
   | {
       kind: "violation"

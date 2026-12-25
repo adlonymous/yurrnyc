@@ -106,6 +106,8 @@ it("denies API, health, HTML and map assets before dispatch and fails closed on 
     for (const credential of ["", "a".repeat(64)])
       expect((await run(path, credential)).status).toBe(403)
   }
+  for (const path of ["/hpd-history/manifest.json", "/hpd-history/17.bin"])
+    expect((await run(path, key)).status).toBe(404)
   expect(app).not.toHaveBeenCalled()
   expect(limit).not.toHaveBeenCalled()
   expect((await run("/", key)).headers.get("Cache-Control")).toBe("private, no-store")

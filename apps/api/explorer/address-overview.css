@@ -1,0 +1,152 @@
+#district {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+#panel .station .address-title h1 {
+  font-size: clamp(21px, 6.6vw, 26px);
+  margin-bottom: 4px;
+}
+#panel h2 span {
+  margin-left: auto;
+  letter-spacing: 0;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 450;
+}
+#panel h2 {
+  flex-wrap: wrap;
+}
+#places details {
+  padding: 0;
+  color: var(--ink);
+  font-size: 14px;
+}
+#places summary {
+  padding: 9px 0;
+  list-style: none;
+  cursor: pointer;
+}
+#places summary::-webkit-details-marker {
+  display: none;
+}
+#places strong {
+  width: 100%;
+  font:
+    750 16px Archivo,
+    Arial,
+    sans-serif;
+  gap: 9px;
+  letter-spacing: -0.01em;
+}
+#places strong svg {
+  width: 20px;
+  height: 20px;
+  color: inherit;
+  flex: none;
+  margin: 0;
+}
+#places strong svg:last-child {
+  margin-left: auto;
+  width: 16px;
+}
+#places details[open] strong svg:last-child {
+  transform: rotate(90deg);
+}
+#places details[open] summary .place-row {
+  display: none;
+}
+#places summary:hover strong,
+#places button:hover,
+#all-hpd:hover,
+#housing .summary-period:hover {
+  color: var(--link);
+}
+#places p {
+  margin: 4px 0 4px 29px;
+}
+#places .place-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  line-height: 1.4;
+  text-align: left;
+  margin: 4px 0 0 29px;
+  flex-wrap: wrap;
+}
+#places .place-row span {
+  flex: 1 1 90px;
+  overflow-wrap: anywhere;
+}
+#places .place-row b {
+  margin-left: auto;
+  white-space: nowrap;
+}
+#places .place-row i {
+  border-radius: 50%;
+  min-width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  color: white;
+  font: 800 12px Archivo;
+}
+#places .place-results {
+  max-height: 300px;
+  overflow: auto;
+  padding-bottom: 10px;
+}
+#places .place-results button {
+  width: calc(100% - 29px);
+  border-top: 1px solid var(--line);
+  padding: 7px 0;
+}
+#places .place-results small {
+  flex-basis: 100%;
+  font: 400 12px/1.4 Archivo;
+  letter-spacing: 0;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+#panel .place-credit {
+  font-size: 12px;
+  margin: 8px 0 0;
+}
+#panel .place-credit a {
+  color: inherit;
+}
+#panel #housing .summary-period {
+  font-size: 13px;
+  color: var(--muted);
+  text-align: left;
+  min-height: 26px;
+  margin: -5px 0 6px;
+}
+#panel .renter-summary {
+  border-top: 1px solid var(--line);
+  margin: 0;
+}
+#panel .renter-summary .bullet,
+#panel #layers .bullet {
+  width: 21px;
+  height: 21px;
+  font-size: 13px;
+}
+#panel #layers button {
+  grid-template-columns: 1fr auto;
+  height: auto;
+  min-height: 40px;
+}
+#all-hpd {
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 650;
+  min-height: 34px;
+}
+#all-hpd svg {
+  width: 16px;
+}
+#panel #condition-period {
+  margin: 10px 0 5px;
+}

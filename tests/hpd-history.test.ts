@@ -46,8 +46,8 @@ const request = (body: unknown) =>
     method: "POST",
     body: JSON.stringify(body),
   })
-function fixture(status: string, years = 1, violationsPerSlice = 1) {
-  const files = hpdSlices(years).map((slice, i) => {
+function fixture(status: string, years = 1, violationsPerSlice = 1, description?: string) {
+  const files = hpdSlices(years, description !== undefined).map((slice, i) => {
     const date = `${slice.start}T00:00:00.000`
     const records = !slice.date
       ? ["11,1000001,Active", "22,1000002,Active", "33,1000002,Inactive"]
@@ -64,6 +64,10 @@ function fixture(status: string, years = 1, violationsPerSlice = 1) {
             (_, j) =>
               `${i * violationsPerSlice + j},11,1000001,${date},C,510,${status},TEST,${date}${years === 1 ? "" : `,${date},,${date},,${status === "Close" ? date : ""}`}`,
           )
+    if (description !== undefined && slice.date === "received_date")
+      records.forEach(
+        (row, index) => (records[index] = row + (index === 1 ? `,${date},"${description}"` : `,,`)),
+      )
     const csv = [slice.fields, ...records].join("\n")
     writeFileSync(join(dir, slice.file), csv)
     return {
@@ -263,4 +267,28 @@ it("keeps winter counts and pinned correction evidence across page boundaries", 
   })
   expect(second.nextCursor).toBeNull()
   expect((await request({ ...page, period: hpdPeriod })).status).toBe(400)
+})
+
+it("pins reviewed HPD wording and leaves absent outcomes unknown", async () => {
+  const legacy = (await (await request(input)).json()) as { query: object }
+  fixture("Open", 3, 1, "unknown text")
+  await expect(importHpdHistory(runtime, dir)).rejects.toThrow("Unreviewed HPD status")
+  const description =
+    "HPD conducted an inspection of this complaint. The conditions observed by the inspector did not violate the housing laws enforced by HPD. The complaint has been closed."
+  fixture("Open", 3, 1, description)
+  const snapshotId = await importHpdHistory(runtime, dir)
+  const result = (await (await request({ ...input, snapshotId })).json()) as {
+    evidence: HpdEvent[]
+  }
+  expect(result).toMatchObject({ snapshot: { transformVersion: 4 } })
+  const problems = result.evidence.filter((e) => e.kind === "problem")
+  expect(problems.find((e) => e.duplicate)).toMatchObject({
+    problemStatusDate: expect.stringMatching(/^2026-/),
+    outcome: { description, label: "Inspected · No violation found" },
+  })
+  expect(problems.find((e) => !e.duplicate)).toMatchObject({
+    problemStatusDate: null,
+    outcome: null,
+  })
+  expect(await (await request(legacy.query)).json()).toEqual(legacy)
 })

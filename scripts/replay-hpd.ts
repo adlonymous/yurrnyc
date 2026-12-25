@@ -122,6 +122,9 @@ try {
                   e.duplicate ? "Y" : "N",
                   e.problemStatus,
                   e.complaintStatus,
+                  ...("problemStatusDate" in e
+                    ? [e.problemStatusDate ?? "", e.outcome?.description ?? ""]
+                    : []),
                 ]
               : [
                   e.bin,

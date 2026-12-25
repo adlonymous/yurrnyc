@@ -30,6 +30,7 @@ export async function handleStagingRequest(
       difference |= byte ^ parseInt(expected.slice(index * 2, index * 2 + 2), 16)
     if (difference !== 0) return deny(403)
     const path = new URL(request.url).pathname
+    if (path.startsWith("/hpd-history/")) return deny(404)
     const api = path === "/health" || path.startsWith("/v1/")
     const limit = api && !path.startsWith("/v1/map/") ? env.API_LIMIT : env.ASSET_LIMIT
     if (!(await limit.limit({ key: "private-staging" })).success) return deny(429)

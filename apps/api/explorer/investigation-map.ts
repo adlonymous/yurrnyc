@@ -61,10 +61,12 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
   })
   const overlays = L.layerGroup().addTo(map)
   let bounds: L.LatLngBounds | undefined
-  let credited = false
-  function clearCredit() {
-    if (credited) map.attributionControl.removeAttribution(osmCredit)
-    credited = false
+  const credited = new Set<string>()
+  function clearCredit(name?: string) {
+    const hadCredit = credited.size > 0
+    if (name) credited.delete(name)
+    else credited.clear()
+    if (hadCredit && !credited.size) map.attributionControl.removeAttribution(osmCredit)
   }
   return {
     view() {
@@ -145,7 +147,7 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
       return {
         clear() {
           group.clearLayers()
-          if (name === "amenities") clearCredit()
+          clearCredit(name)
         },
         add({ at, color, radius, weight, popup }) {
           L.circleMarker([at.latitude, at.longitude], {
@@ -157,9 +159,9 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
           })
             .bindPopup(popup, { autoPan: name !== "city" })
             .addTo(group)
-          if (name === "amenities" && !credited) {
-            map.attributionControl.addAttribution(osmCredit)
-            credited = true
+          if (name === "amenities" || (name.startsWith("places-") && name !== "places-Subway")) {
+            if (!credited.size) map.attributionControl.addAttribution(osmCredit)
+            credited.add(name)
           }
         },
       }

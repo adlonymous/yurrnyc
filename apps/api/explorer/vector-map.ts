@@ -293,7 +293,11 @@ export async function vectorMap(
       frame = 0
       displayed = Array.from(groups.values()).flat()
       revision++
-      osm.hidden = !groups.get("amenities")?.length
+      osm.hidden = ![...groups].some(
+        ([key, points]) =>
+          (key === "amenities" || (key.startsWith("places-") && key !== "places-Subway")) &&
+          points.length,
+      )
       map.getSource<GeoJSONSource>("reports")!.setData({
         type: "FeatureCollection",
         features: displayed.map(({ at, color, radius, weight }, id) => ({
