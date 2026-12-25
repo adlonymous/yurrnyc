@@ -56,21 +56,26 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
   L.control.scale({ imperial: false }).addTo(map)
   new ResizeObserver(() => map.invalidateSize()).observe(map.getContainer())
   const notice = document.getElementById("notice")!
-  let surface: L.ImageOverlay | undefined
+  let surface: CityHeatmap | undefined
   let inspect: ((at: Position) => HTMLElement | undefined) | undefined
-  void drawBasemap(map, notice, (bin, at) => {
-    const info = inspect?.({ latitude: at.lat, longitude: at.lng })
-    if (!info && !bin) return
-    const content = document.createElement("div")
-    content.className = "building-choices"
-    const body = document.createElement("div")
-    if (info) body.append(info)
-    if (bin) {
-      body.append(content)
-      choices(bin, content)
-    }
-    map.openPopup(body, at, { minWidth: Math.min(245, map.getSize().x - 66) })
-  }).catch(() => {
+  void drawBasemap(
+    map,
+    notice,
+    () => surface,
+    (bin, at) => {
+      const info = inspect?.({ latitude: at.lat, longitude: at.lng })
+      if (!info && !bin) return
+      const content = document.createElement("div")
+      content.className = "building-choices"
+      const body = document.createElement("div")
+      if (info) body.append(info)
+      if (bin) {
+        body.append(content)
+        choices(bin, content)
+      }
+      map.openPopup(body, at, { minWidth: Math.min(245, map.getSize().x - 66) })
+    },
+  ).catch(() => {
     notice.hidden = false
   })
   const overlays = L.layerGroup().addTo(map)
@@ -88,19 +93,10 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
   return {
     heatmap(next, listener) {
       if (surface) map.closePopup()
-      surface?.remove()
-      surface = undefined
       inspect = listener
-      if (!next) return
-      const [west, south, east, north] = next.bounds
-      surface = L.imageOverlay(
-        next.canvas.toDataURL(),
-        [
-          [south, west],
-          [north, east],
-        ],
-        { className: "city-heatmap", interactive: false, pane: "tilePane", zIndex: 150 },
-      ).addTo(map)
+      if (surface === next) return
+      surface = next
+      map.fire("heatmapchange")
     },
     view() {
       const { lat, lng } = map.getCenter(),

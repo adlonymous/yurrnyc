@@ -47,7 +47,7 @@ test("city layers follow the viewport and survive investigation, close and reloa
   await expect(layer).toHaveValue("noise")
   await layer.selectOption("sanitation")
   await expect(page).toHaveURL(/overlays=street_conditions%2Cnoise%2Csanitation/)
-  await expect(page.locator(".city-heatmap")).toBeVisible()
+  await expect(layer).toBeVisible()
   const field = page.getByLabel("Street address and borough")
   await field.fill("2860 Grand Concourse, Bronx")
   await field.press("Enter")
@@ -60,7 +60,7 @@ test("city layers follow the viewport and survive investigation, close and reloa
   await expect(layer).toBeVisible()
   await expect(layer).toHaveValue("sanitation")
   await page.getByLabel("YurrNYC home").click()
-  await expect(page.locator(".city-heatmap")).toHaveCount(0)
+  await expect(layer).toBeHidden()
   expect(errors).toEqual([])
 })
 
@@ -90,13 +90,16 @@ for (const vector of [false, true]) {
           const ctx = document.createElement("canvas").getContext("2d")!
           ctx.drawImage(image, 0, 0)
           const pixels = ctx.getImageData(0, 0, 80, 80).data
-          let purple = 0
-          for (let i = 0; i < pixels.length; i += 4)
+          let purple = 0,
+            white = 0
+          for (let i = 0; i < pixels.length; i += 4) {
             if (pixels[i]! > pixels[i + 1]! + 15 && pixels[i + 2]! > pixels[i]!) purple++
-          return purple
+            if (Math.min(pixels[i]!, pixels[i + 1]!, pixels[i + 2]!) > 245) white++
+          }
+          return { heatmap: purple > 2000, streets: white > 50 }
         }, sample.toString("base64"))
       })
-      .toBeGreaterThan(2000)
+      .toEqual({ heatmap: true, streets: true })
     await page.mouse.click(x, y)
     const popup = page.locator(".city-popup")
     await expect(popup).toContainText("Noise · 92 / 100")

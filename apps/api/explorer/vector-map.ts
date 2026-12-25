@@ -137,8 +137,13 @@ function style(release: string): StyleSpecification {
         type: "symbol",
         source: "nyc",
         "source-layer": "road",
-        minzoom: 13,
-        filter: ["all", [">=", ["get", "width"], 18], ["!=", ["get", "name"], "CONNECTOR"]],
+        minzoom: 12,
+        filter: [
+          "all",
+          [">=", ["get", "width"], ["step", ["zoom"], 65, 13, 18]],
+          ["!=", ["get", "name"], "CONNECTOR"],
+          ["!", ["in", "RAMP", ["get", "name"]]],
+        ],
         layout: {
           "symbol-placement": "line",
           "symbol-spacing": 240,
@@ -356,6 +361,26 @@ export async function vectorMap(
   let inspect: ((at: Position) => HTMLElement | undefined) | undefined
   function paintHeat() {
     if (!loaded) return
+    map.setPaintProperty(
+      "curb",
+      "line-opacity",
+      heat ? ["interpolate", ["linear"], ["zoom"], 12, 0.15, 14, 1] : 1,
+    )
+    map.setPaintProperty(
+      "street",
+      "line-opacity",
+      heat
+        ? [
+            "interpolate",
+            ["linear"],
+            ["zoom"],
+            12,
+            ["case", [">=", ["get", "width"], 55], 0.88, 0.46],
+            13,
+            1,
+          ]
+        : 1,
+    )
     if (map.getLayer("city-heatmap")) map.removeLayer("city-heatmap")
     if (map.getSource("city-heatmap")) map.removeSource("city-heatmap")
     if (!heat) return
@@ -378,7 +403,7 @@ export async function vectorMap(
         source: "city-heatmap",
         paint: { "raster-fade-duration": 0 },
       },
-      "selected-outline",
+      "curb",
     )
   }
   map.once("load", () => {

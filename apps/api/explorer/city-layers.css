@@ -187,9 +187,6 @@ main:not(.home) #locate {
 #layer-picker:not([hidden]) ~ .map-controls #heat-legend {
   display: none;
 }
-#map .city-heatmap {
-  pointer-events: none;
-}
 .city-popup {
   line-height: 1.4;
 }

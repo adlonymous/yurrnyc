@@ -1,4 +1,5 @@
 import * as L from "leaflet"
+import type { CityHeatmap } from "./city-heatmap"
 
 type Coord = [number, number]
 type Feature = [
@@ -40,6 +41,7 @@ async function index(name: string) {
 export async function drawBasemap(
   map: L.Map,
   notice: HTMLElement,
+  heatmap: () => CityHeatmap | undefined,
   selectBuilding: (bin: string | undefined, at: L.LatLng) => void,
 ) {
   const detail = L.DomUtil.create("canvas", "city", map.getPane("tilePane"))
@@ -338,7 +340,16 @@ export async function drawBasemap(
     ctx.translate(reference.x * scale - origin.x, reference.y * scale - origin.y)
     ctx.scale(scale, scale)
     if (!covered) for (const path of coastline) ctx.fill(path, "evenodd")
+    const heat = heatmap()
+    function drawHeatmap() {
+      if (!heat) return
+      const [west, south, east, north] = heat.bounds
+      const nw = map.project([north, west], 16).subtract(reference)
+      const se = map.project([south, east], 16).subtract(reference)
+      ctx.drawImage(heat.canvas, nw.x, nw.y, se.x - nw.x, se.y - nw.y)
+    }
     if (quick && delta) {
+      if (!covered) drawHeatmap()
       drawOutlines(ctx, missingStreets, scale)
       ctx.restore()
       ctx.drawImage(
@@ -399,6 +410,7 @@ export async function drawBasemap(
           labels.push({ name, ...box.getCenter(), angle: 0, priority: 200, park: true })
       }
     }
+    drawHeatmap()
     ctx.lineCap = "round"
     ctx.lineJoin = "round"
     drawOutlines(ctx, missingStreets, scale)
@@ -407,6 +419,10 @@ export async function drawBasemap(
       for (const [, kind, name, w, shape] of features.values()) {
         if (kind !== "road") continue
         const line = shape[0]!
+        if (heat && zoom < 15)
+          ctx.globalAlpha = edge
+            ? Math.min(1, 0.15 + 0.425 * (zoom - 13))
+            : Math.min(1, (w >= 55 ? 0.88 : 0.46) + 0.54 * (zoom - 13))
         ctx.lineWidth = (Math.max(1.3, Math.min(w * 0.21, 18) * scale) + (edge ? 1.4 : 0)) / scale
         ctx.stroke(projectPath(shape, false))
         if (edge || !name || w < 18 || name === "CONNECTOR" || name.includes("RAMP")) continue
@@ -485,7 +501,7 @@ export async function drawBasemap(
     moving = false
     if (needsDetail) schedule()
   })
-  map.on("buildingchange resize", schedule)
+  map.on("buildingchange heatmapchange resize", schedule)
   map.on("viewreset", () => {
     if (!scaled && painted && paintedZoom === map.getZoom()) {
       const offset = painted.subtract(map.project(map.getCenter()))
