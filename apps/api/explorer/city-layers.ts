@@ -10,6 +10,7 @@ import {
 import type { InvestigationMap, MapView, Position } from "./investigation-map"
 import { blendHeatmaps, cityHeatmap, heatmapLand, type CityHeatmap } from "./city-heatmap"
 import { isFootprintLayer, setupFootprintLayer } from "./hpd-footprint-layer"
+import { marketPicker, zipMarketLayer } from "./zillow-market-layer"
 
 const inventories = new Set<MapLayer>(["transit", "recreation", "amenities", "parking"])
 const root = "/nyc/layers"
@@ -56,6 +57,8 @@ export function setupCityLayers(
   const second = el("heat-second") as HTMLSelectElement
   const pair = el("heat-pair")
   const selected = new Set<MapLayer>()
+  const market = marketPicker(refresh)
+  const marketLegend = el("market-legend")
   const heatIds = () => [...selected].filter((id) => !isFootprintLayer(id))
   const updateHousing = setupFootprintLayer(map, dates, selected, refresh)
   const controls = new Map<MapLayer, HTMLButtonElement>()
@@ -104,6 +107,7 @@ export function setupCityLayers(
     if (e.target instanceof Node && !el("map-tools").contains(e.target)) show(false)
   })
   el("clear-layers").onclick = () => {
+    market.value = ""
     selected.clear()
     refresh()
   }
@@ -127,6 +131,7 @@ export function setupCityLayers(
       preview.setAttribute("aria-hidden", "true")
       option.append(preview, label)
       option.onclick = () => {
+        if (!isFootprintLayer(id) && !selected.has(id)) market.value = ""
         if (selected.has(id)) selected.delete(id)
         else selected.add(id)
         refresh()
@@ -136,6 +141,14 @@ export function setupCityLayers(
     }
     el("city-options").append(text("h3", name), options)
   }
+  el("city-options").append(
+    text("h3", "Housing market by ZIP"),
+    market,
+    text(
+      "p",
+      "Zillow Research · November 2026. ZIP shading pauses heatmaps. Turn it off to restore them.",
+    ),
+  )
   async function read<T extends LayerCell | LayerPoint>(path: string, signal: AbortSignal) {
     const previous = cache.get(path)
     if (previous) return previous as T[]
@@ -149,6 +162,16 @@ export function setupCityLayers(
     return rows
   }
   async function draw(signal: AbortSignal) {
+    if (market.value) {
+      const layer = await zipMarketLayer(market.value)
+      signal.throwIfAborted()
+      map.heatmap(layer.surface, layer.inspect)
+      marketLegend.querySelector("b")!.textContent = layer.label
+      el("market-date").textContent = `Zillow · ${layer.month}`
+      marketLegend.hidden = false
+      status.textContent = ""
+      return
+    }
     if (!index) {
       const response = await fetch(`${root}/index.json`, { signal })
       if (!response.ok) throw new Error("Map layer inventory unavailable")
@@ -283,7 +306,7 @@ export function setupCityLayers(
   function schedule() {
     clearTimeout(timer)
     controller?.abort()
-    if (!heatIds().length) return
+    if (!heatIds().length && !market.value) return
     const { signal } = (controller = new AbortController())
     timer = window.setTimeout(() => {
       status.textContent = "Loading layers…"
@@ -308,12 +331,14 @@ export function setupCityLayers(
     for (const [id, option] of controls)
       option.setAttribute("aria-pressed", String(selected.has(id)))
     el("layer-credit").hidden = !selected.has("amenities")
-    el("layer-count").textContent = selected.size ? String(selected.size) : ""
-    const heatKey = `${dates.value}:${ids.join(",")}`
+    const count = selected.size + Number(!!market.value)
+    el("layer-count").textContent = count ? String(count) : ""
+    const heatKey = market.value || `${dates.value}:${ids.join(",")}`
     if (legend.dataset.selection !== heatKey) {
       legend.dataset.selection = heatKey
       map.heatmap()
       legend.hidden = true
+      marketLegend.hidden = true
       status.textContent = ""
       schedule()
     }
@@ -322,8 +347,11 @@ export function setupCityLayers(
   map.onMove(changed)
   return {
     selected,
+    market,
     refresh,
-    restore(value: string | null) {
+    restore(value: string | null, measure: string | null) {
+      market.value = measure ?? ""
+      if (!market.value) market.value = ""
       selected.clear()
       for (const id of value?.split(",") ?? [])
         if (Object.hasOwn(mapLayers, id)) selected.add(id as MapLayer)

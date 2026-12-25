@@ -133,6 +133,7 @@ main:not(.home) #locate {
   gap: 10px;
   align-items: end;
 }
+#market-legend,
 #hpd-legend,
 #heat-legend {
   pointer-events: auto;
@@ -239,6 +240,54 @@ main:not(.home) #locate {
     color-mix(in srgb, var(--heat) 80%, black)
   );
 }
+#market-measure {
+  width: 100%;
+  min-height: 40px;
+  color: var(--ink);
+  background: white;
+  font: inherit;
+  padding: 6px;
+}
+#market-legend b,
+.market-summary b {
+  display: block;
+  font-size: 15px;
+  color: var(--ink);
+}
+#market-legend b::after {
+  content: "";
+  display: block;
+  height: 10px;
+  margin: 7px 0 4px;
+  background: linear-gradient(to right, #e1f6f0, #07596b);
+}
+.market-summary {
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.market-summary div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+.market-summary strong {
+  font-size: 17px;
+  width: auto;
+}
+.market-summary small {
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 500;
+  display: block;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.market-summary a {
+  color: #07596b;
+  text-decoration: underline;
+}
+#layer-picker:not([hidden]) ~ .map-controls #market-legend,
 #layer-picker:not([hidden]) ~ .map-controls #hpd-legend,
 #layer-picker:not([hidden]) ~ .map-controls #heat-legend {
   display: none;
@@ -286,6 +335,8 @@ main:not(.home) #locate {
   z-index: 600;
 }
 @media (max-width: 780px) {
+  article:has(#map .market-summary) :is(#map-tools, #locate, #center),
+  #map:has(.market-summary) :is(.leaflet-control-zoom, .maplibregl-ctrl-top-right),
   article:has(.hpd-map-summary) :is(#map-tools, #locate, #center) {
     visibility: hidden;
   }
@@ -304,6 +355,7 @@ main:not(.home) #locate {
     align-self: end;
   }
   #hpd-legend,
+  #market-legend,
   #heat-legend,
   #layer-status {
     grid-column: 2;

@@ -143,6 +143,7 @@
               Multiple reports can describe one incident. Inspections alone don’t confirm rodents.
             </p>
           </section>
+          <section id="address-market" aria-label="Housing market by ZIP" hidden></section>
           <section>
             <h2>Building details</h2>
             <p id="identity"></p>
@@ -239,6 +240,11 @@
               <i data-lucide="layers"></i>Layers<span id="layer-count"></span>
             </button>
             <span id="layer-status" aria-live="polite"></span>
+            <div id="market-legend" hidden>
+              <b></b>
+              <div class="hpd-scale">1 <span>NYC ZIP rank</span> 100</div>
+              <span id="market-date"></span><br />Approx. Census areas · Tap for values
+            </div>
             <div id="hpd-legend" hidden>
               <select id="hpd-measure" aria-label="Building shading"></select>
               <div id="hpd-ramp" hidden></div>

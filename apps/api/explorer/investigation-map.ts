@@ -1,7 +1,7 @@
 import * as L from "leaflet"
 import { drawBasemap } from "./basemap"
 import { setupMapZoom } from "./map-zoom"
-import type { CityHeatmap } from "./city-heatmap"
+import type { CitySurface } from "./city-heatmap"
 import type { FootprintLayer } from "./hpd-footprint-layer"
 
 /** Positions from investigation APIs use named coordinates; renderers own axis ordering. */
@@ -19,7 +19,7 @@ export type MapEvidence = {
 export type BuildingChoices = (bin: string, content: HTMLElement) => void
 export type InvestigationMap = {
   footprints(layer?: FootprintLayer): void
-  heatmap(surface?: CityHeatmap, inspect?: (at: Position) => HTMLElement | undefined): void
+  heatmap(surface?: CitySurface, inspect?: (at: Position) => HTMLElement | undefined): void
   view(): MapView & { north: number; south: number; east: number; west: number }
   move(view: MapView): void
   onMove(listener: () => void): void
@@ -58,7 +58,7 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
   L.control.scale({ imperial: false }).addTo(map)
   new ResizeObserver(() => map.invalidateSize()).observe(map.getContainer())
   const notice = document.getElementById("notice")!
-  let surface: CityHeatmap | undefined
+  let surface: CitySurface | undefined
   let housing: FootprintLayer | undefined
   let inspect: ((at: Position) => HTMLElement | undefined) | undefined
   void drawBasemap(

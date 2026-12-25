@@ -13,7 +13,7 @@ import { PMTiles, Protocol, type Source } from "pmtiles"
 import { vectorPartSize } from "../src/vector-map"
 import type { BuildingChoices, InvestigationMap, MapEvidence, Position } from "./investigation-map"
 import { homeView } from "./investigation-map"
-import { heatmapRoads, type CityHeatmap } from "./city-heatmap"
+import { heatmapRoads, type CitySurface } from "./city-heatmap"
 import type { FootprintLayer } from "./hpd-footprint-layer"
 
 // Tippecanoe produces a single logical archive. Staging stores it in immutable
@@ -369,7 +369,7 @@ export async function vectorMap(
         : [],
     })
   }
-  let heat: CityHeatmap | undefined
+  let heat: CitySurface | undefined
   let housing: FootprintLayer | undefined
   const paintedBins = new Set<string>()
   // Apply colors only to loaded footprints after camera movement and tile loading settle.
@@ -426,6 +426,34 @@ export async function vectorMap(
     if (map.getLayer("city-heatmap")) map.removeLayer("city-heatmap")
     if (map.getSource("city-heatmap")) map.removeSource("city-heatmap")
     if (!heat) return
+    if ("polygons" in heat) {
+      map.addSource("city-heatmap", {
+        type: "geojson",
+        tolerance: 0,
+        data: {
+          type: "FeatureCollection",
+          features: heat.polygons.map(({ rings, color }) => ({
+            type: "Feature",
+            properties: { color },
+            geometry: { type: "Polygon", coordinates: rings },
+          })),
+        },
+      })
+      map.addLayer(
+        {
+          id: "city-heatmap",
+          source: "city-heatmap",
+          type: "fill",
+          paint: {
+            "fill-color": ["get", "color"],
+            "fill-outline-color": "#155366",
+            "fill-opacity": 0.76,
+          },
+        },
+        "hpd-footprints",
+      )
+      return
+    }
     const [w, s, e, n] = heat.bounds
     map.addSource("city-heatmap", {
       type: "canvas",

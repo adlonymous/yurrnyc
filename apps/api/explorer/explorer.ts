@@ -8,6 +8,7 @@ import {
 } from "./investigation-map"
 import { setupCityLayers, parseMapView, mapCoordinates } from "./city-layers"
 import { mapLayers } from "../src/map-layers"
+import { showAddressMarket } from "./zillow-market-layer"
 import {
   createIcons,
   Search,
@@ -513,10 +514,12 @@ function syncMap() {
   const params = new URLSearchParams({
     view,
     overlays: [...city.selected].join(","),
+    ...(city.market.value ? { market: city.market.value } : {}),
     date: dates.value,
   })
   const clean =
     !city.selected.size &&
+    !city.market.value &&
     dates.selectedIndex === 0 &&
     current.zoom === homeView.zoom &&
     Math.abs(current.latitude - homeView.latitude) < 0.0001 &&
@@ -556,6 +559,7 @@ home.onclick = (e) => {
   e.preventDefault()
   dates.selectedIndex = 0
   city.selected.clear()
+  city.market.value = ""
   el("layer-picker").hidden = true
   el("open-picker").setAttribute("aria-expanded", "false")
   showMap(homeView)
@@ -601,6 +605,7 @@ function syncView() {
       hidden: [...hidden].sort().join(","),
       layers: [...enabled].sort().join(","),
       ...(city.selected.size ? { overlays: [...city.selected].join(",") } : {}),
+      ...(city.market.value ? { market: city.market.value } : {}),
       ...Object.fromEntries(Object.entries(snapshots).sort()),
     })
   history.replaceState(null, "", hash)
@@ -635,7 +640,7 @@ function restore(hash: string) {
     dates.value = [...dates.options].some((o) => o.value === params.get("date"))
       ? params.get("date")!
       : dates.options[0]!.value
-    city.restore(params.get("overlays"))
+    city.restore(params.get("overlays"), params.get("market"))
     showMap(parseMapView(params.get("view")) ?? homeView)
     restoring = false
     syncMap()
@@ -673,7 +678,7 @@ function restore(hash: string) {
   }
   dates.value = date
   restoring = true
-  city.restore(params.get("overlays"))
+  city.restore(params.get("overlays"), params.get("market"))
   restoring = false
   setRadius(meters)
   hidden.clear()
@@ -872,6 +877,7 @@ async function explore() {
   const district = el("district")
   district.textContent = `${borough?.trim() ?? ""}, NY ${zip ?? ""}`
   void showNeighborhood(district, location, borough?.trim() ?? "", signal)
+  void showAddressMarket(el("address-market"), zip, signal)
   el("identity").textContent = `BIN ${bin}`
   if (first.resolution.alias) el("identity").append(" · Approximate building location")
   el("places").replaceChildren()

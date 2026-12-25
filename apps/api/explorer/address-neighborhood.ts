@@ -9,6 +9,17 @@ let boundaries: Promise<Area[]> | undefined
 
 /** Lookup the address point in NYC DCP's 2020 statistical areas, including polygon holes. */
 export function addressNeighborhood(areas: Area[], x: number, y: number, borough: string) {
+  return areas.find(
+    (area) => area.borough.toLowerCase() === borough.toLowerCase() && containsMapPoint(area, x, y),
+  )?.name
+}
+
+/** Test longitude and latitude against one polygon with holes. */
+export function containsMapPoint(
+  { bounds: [west, south, east, north], rings }: Pick<Area, "bounds" | "rings">,
+  x: number,
+  y: number,
+) {
   function inside(ring: Ring) {
     let hit = false
     let [a, b] = ring.at(-1)!
@@ -19,16 +30,14 @@ export function addressNeighborhood(areas: Area[], x: number, y: number, borough
     }
     return hit
   }
-  return areas.find(
-    ({ bounds: [west, south, east, north], rings, borough: name }) =>
-      name.toLowerCase() === borough.toLowerCase() &&
-      x >= west &&
-      x <= east &&
-      y >= south &&
-      y <= north &&
-      inside(rings[0]!) &&
-      !rings.slice(1).some(inside),
-  )?.name
+  return (
+    x >= west &&
+    x <= east &&
+    y >= south &&
+    y <= north &&
+    inside(rings[0]!) &&
+    !rings.slice(1).some(inside)
+  )
 }
 
 /** Share a local boundary load across searches; retain borough and ZIP on failure. */

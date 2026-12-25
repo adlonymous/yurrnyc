@@ -1,5 +1,5 @@
 import * as L from "leaflet"
-import { heatmapRoads, type CityHeatmap } from "./city-heatmap"
+import { heatmapRoads, type CitySurface } from "./city-heatmap"
 import type { FootprintLayer } from "./hpd-footprint-layer"
 
 type Coord = [number, number]
@@ -42,7 +42,7 @@ async function index(name: string) {
 export async function drawBasemap(
   map: L.Map,
   notice: HTMLElement,
-  heatmap: () => CityHeatmap | undefined,
+  heatmap: () => CitySurface | undefined,
   footprints: () => FootprintLayer | undefined,
   selectBuilding: (bin: string | undefined, at: L.LatLng) => void,
 ) {
@@ -345,6 +345,31 @@ export async function drawBasemap(
     const heat = heatmap()
     function drawHeatmap() {
       if (!heat) return
+      if ("polygons" in heat) {
+        ctx.save()
+        ctx.globalAlpha = 0.76
+        ctx.lineWidth = 1 / scale
+        ctx.strokeStyle = "#155366"
+        for (const {
+          rings,
+          color,
+          bounds: [w, s, e, n],
+        } of heat.polygons) {
+          if (
+            w > bounds.getEast() ||
+            s > bounds.getNorth() ||
+            e < bounds.getWest() ||
+            n < bounds.getSouth()
+          )
+            continue
+          const path = projectPath(rings)
+          ctx.fillStyle = color
+          ctx.fill(path, "evenodd")
+          ctx.stroke(path)
+        }
+        ctx.restore()
+        return
+      }
       const [west, south, east, north] = heat.bounds
       const nw = map.project([north, west], 16).subtract(reference)
       const se = map.project([south, east], 16).subtract(reference)

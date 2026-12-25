@@ -83,3 +83,11 @@ NODE_OPTIONS=--max-old-space-size=12000 pnpm dev
 ```
 
 Wait for the listening message after all imports. Miniflare binds its port before ingest completes. Run `CITYWIDE=1 SMOKE_URL=http://127.0.0.1:8787 pnpm exec playwright test` for the full renter workflow. The browser follows all HPD, 311 and inspection pages before showing counts. Dense locations can take longer, especially at 500 meters. Changing dates or radius keeps the selected address and release IDs; a new address submission requests current releases. The browser cancels superseded queries. Hosted delivery and load testing remain pending.
+
+## Zillow Research housing market
+
+Run `pnpm build:zillow` from the repository root before previewing. To replay the December 25, 2026 download, set `ZILLOW_INPUTS` to a directory containing `zillow-rent-full.csv`, `zillow-home-full.csv` and `zillow-zcta.geojson`. The [builder](../scripts/build-zillow-market.ts) checks all three SHA-256 pins and writes two compressed assets under `apps/api/dist/public/nyc`. Archive inputs locally: Zillow revises the original URLs. Review usage rights before public redistribution. Test with `ZILLOW_MARKET=1` alongside citywide data, city layers and both renderers.
+
+**Layers → Housing market by ZIP** shows November 2026 [Zillow Research](https://www.zillow.com/research/data/) smoothed all-home ZORI (typical monthly market asking rent) or seasonally adjusted smoothed mid-tier ZHVI (typical home value), plus annual changes from November 2025. The report date filter is independent. These ZIP estimates cannot establish apartment prices, signed leases, sale prices or dollars per square foot.
+
+ZIP shading temporarily replaces heatmaps; HPD footprints remain independent. Each published NYC ZIP has equal weight in its measure's 1–100 midpoint rank. Rent covers 152 ZIPs, home values 177, annual changes 128 and 174 respectively. Blank areas have no mapped observation. Census 2020 ZIP Code Tabulation Areas approximate postal ZIPs; 10118 has no matching polygon. Address details use the resolved postal ZIP directly. Shared links select a measure against the installed market release.
