@@ -7,8 +7,8 @@ import {
   type MapLayer,
   type LayerInventory,
 } from "../src/map-layers"
-import type { InvestigationMap, MapView } from "./investigation-map"
-import { cityHeatmap, heatmapLand } from "./city-heatmap"
+import type { InvestigationMap, MapView, Position } from "./investigation-map"
+import { blendHeatmaps, cityHeatmap, heatmapLand, type CityHeatmap } from "./city-heatmap"
 
 const inventories = new Set<MapLayer>(["transit", "recreation", "amenities", "parking"])
 const root = "/nyc/layers"
@@ -52,6 +52,8 @@ export function setupCityLayers(
 ) {
   const legend = el("heat-legend")
   const switcher = el("heat-layer") as HTMLSelectElement
+  const second = el("heat-second") as HTMLSelectElement
+  const pair = el("heat-pair")
   const selected = new Set<MapLayer>()
   const controls = new Map<MapLayer, HTMLButtonElement>()
   const picker = el("layer-picker")
@@ -67,11 +69,18 @@ export function setupCityLayers(
   let index: LayerInventory | undefined
   let controller: AbortController | undefined
   let timer: number | undefined
-  switcher.onchange = () => {
-    const id = switcher.value as MapLayer
-    if (selected.delete(id)) selected.add(id)
+  function switchAxis(control: HTMLSelectElement, offset: number) {
+    const ids = [...selected]
+    const from = ids.indexOf(control.value as MapLayer),
+      to = ids.length - offset
+    if (from < 0 || from === to) return
+    ;[ids[from], ids[to]] = [ids[to]!, ids[from]!]
+    selected.clear()
+    for (const id of ids) selected.add(id)
     refresh()
   }
+  switcher.onchange = () => switchAxis(switcher, 2)
+  second.onchange = () => switchAxis(second, 1)
   function show(open: boolean) {
     if (open) intro.hidden = true
     picker.hidden = !open
@@ -143,42 +152,53 @@ export function setupCityLayers(
       index = (await response.json()) as LayerInventory
     }
     signal.throwIfAborted()
-    const id = [...selected].at(-1)!
-    const [label, color] = mapLayers[id]
-    const inventory = index[id]
+    const ids = [...selected].slice(-2)
     const start = dates.value
-    const fixed = inventories.has(id)
-    if (id === "incidents" && start > "2026-09-30") {
+    if (ids.includes("incidents") && start > "2026-09-30") {
       status.textContent = "No NYPD coverage for these dates. Latest data: Sep 2026."
       return
     }
     const [rows, land] = await Promise.all([
-      read<LayerCell>(`${id}/overview`, signal),
+      Promise.all(ids.map((id) => read<LayerCell>(`${id}/overview`, signal))),
       heatmapLand(signal),
     ])
     signal.throwIfAborted()
-    const surface = cityHeatmap(rows, fixed ? 0 : Number(start.slice(5, 7)) % 12, color, land)
-    map.heatmap(surface, (at) => {
+    const surfaces = ids.map((id, i) =>
+      cityHeatmap(
+        rows[i]!,
+        inventories.has(id) ? 0 : Number(start.slice(5, 7)) % 12,
+        mapLayers[id][1],
+        land,
+      ),
+    )
+    const surface = surfaces[0]!
+    if (surfaces[1]) blendHeatmaps(surface, surfaces[1], pair.querySelector("canvas")!)
+    const catalog = index
+    function evidence(id: MapLayer, surface: CityHeatmap, at: Position, axis: number) {
+      const [label, color] = mapLayers[id]
+      const fixed = inventories.has(id)
+      const inventory = catalog[id]
       const result = surface.inspect(at)
       if (!result) return
       const { score, cells } = result
       const box = document.createElement("div")
-      box.className = "city-popup"
+      if (ids.length === 1) box.className = "city-popup"
       const heading = text("b", `${label} · ${score ? `${score} / 100` : "Unranked"}`)
-      heading.style.color = color
+      heading.style.color = ids.length === 1 ? color : axis === 0 ? "#743299" : "#006353"
       box.append(heading)
       if (!score) {
         box.append(text("p", "No nearby records in this layer for the selected period."))
         return box
       }
       const count = cells.reduce((n, c) => n + c.count, 0)
-      box.append(
-        text(
-          "p",
-          "NYC percentile by record density. Nearby records carry more weight. Only areas with data are ranked.",
-        ),
-        text("p", inventory.note),
-      )
+      if (ids.length === 1)
+        box.append(
+          text(
+            "p",
+            "NYC percentile by record density. Nearby records carry more weight. Only areas with data are ranked.",
+          ),
+        )
+      box.append(text("p", inventory.note))
       const more = document.createElement("button")
       more.textContent = `View ${count.toLocaleString("en-US")} contributing ${count === 1 ? "record" : "records"} →`
       box.append(more)
@@ -229,14 +249,32 @@ export function setupCityLayers(
         }
       }
       return box
+    }
+    map.heatmap(surface, (at) => {
+      const first = evidence(ids[0]!, surface, at, 0)
+      if (!first || !surfaces[1]) return first
+      const other = evidence(ids[1]!, surfaces[1], at, 1)!
+      const box = document.createElement("div")
+      box.className = "city-popup"
+      box.append(
+        first.querySelector("b")!,
+        other.querySelector("b")!,
+        text("p", "NYC record density ranks · Each layer is ranked separately."),
+      )
+      for (const [i, body] of [first, other].entries()) {
+        const details = document.createElement("details")
+        details.append(text("summary", `${mapLayers[ids[i]!][0]} records`), body)
+        box.append(details)
+      }
+      return box
     })
     status.textContent = ""
-    el("heat-note").textContent = fixed
-      ? "Inventory · Dates don’t apply"
-      : id === "incidents"
-        ? "NYPD through Sep 2026"
-        : "NYC record density"
-    legend.style.setProperty("--heat", color)
+    const notes = []
+    if (ids.some((id) => inventories.has(id))) notes.push("Inventories ignore dates")
+    if (ids.includes("incidents")) notes.push("NYPD through Sep 2026")
+    el("heat-note").textContent =
+      notes.join(" · ") || (ids.length === 1 ? "NYC record density" : "Tap for both ranks")
+    legend.style.setProperty("--heat", mapLayers[ids[0]!][1])
     legend.hidden = false
   }
   function schedule() {
@@ -257,9 +295,15 @@ export function setupCityLayers(
   function refresh() {
     map.heatmap()
     legend.hidden = true
-    switcher.replaceChildren(...[...selected].map((id) => new Option(mapLayers[id][0], id)))
-    switcher.selectedIndex = selected.size - 1
-    switcher.disabled = selected.size <= 1
+    pair.hidden = selected.size < 2
+    for (const control of [switcher, second]) {
+      const arrow = pair.hidden ? "" : control === second ? "↑ " : "→ "
+      control.replaceChildren(
+        ...[...selected].map((id) => new Option(arrow + mapLayers[id][0], id)),
+      )
+      control.selectedIndex = selected.size - (control === second || pair.hidden ? 1 : 2)
+      control.disabled = selected.size <= 2
+    }
     for (const [id, option] of controls)
       option.setAttribute("aria-pressed", String(selected.has(id)))
     el("layer-credit").hidden = !selected.has("amenities")

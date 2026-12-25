@@ -29,6 +29,7 @@ type Cell = { x: number; y: number; count: number; row: number; col: number }
 /** The shaded surface and click inspection share the exact same contributing cells. */
 export type CityHeatmap = {
   canvas: HTMLCanvasElement
+  scores: Uint8Array
   bounds: [number, number, number, number]
   inspect: (at: Position) => { score: number; cells: Cell[] } | undefined
 }
@@ -128,6 +129,7 @@ export function cityHeatmap(
   ctx.putImageData(image, 0, 0)
   return {
     canvas,
+    scores,
     bounds: [west, south, east, north],
     inspect({ latitude, longitude }) {
       const x = Math.floor(xFor(longitude)),
@@ -139,4 +141,36 @@ export function cityHeatmap(
       }
     },
   }
+}
+
+/** Interpolate the four comparison colors using independent horizontal and vertical ranks. */
+export function heatmapBlendColor(x: number, y: number) {
+  const a = x / 100,
+    b = y / 100
+  return [245, 243, 239].map((base, k) =>
+    Math.round(
+      (1 - b) * (base * (1 - a) + [143, 74, 192][k]! * a) +
+        b * ([15, 159, 123][k]! * (1 - a) + [34, 32, 86][k]! * a),
+    ),
+  )
+}
+
+/** Use the same color table for the map and legend. Zero on either axis means unranked. */
+export function blendHeatmaps(first: CityHeatmap, second: CityHeatmap, legend: HTMLCanvasElement) {
+  const ctx = legend.getContext("2d")!
+  const key = ctx.createImageData(100, 100)
+  for (let y = 1; y <= 100; y++)
+    for (let x = 1; x <= 100; x++)
+      key.data.set([...heatmapBlendColor(x, y), 212], 4 * ((100 - y) * 100 + x - 1))
+  ctx.putImageData(key, 0, 0)
+  const palette = new Uint32Array(key.data.buffer)
+  const map = first.canvas.getContext("2d")!
+  const image = map.createImageData(width, height)
+  const pixels = new Uint32Array(image.data.buffer)
+  for (let i = 0; i < pixels.length; i++) {
+    const a = first.scores[i]!,
+      b = second.scores[i]!
+    if (a && b) pixels[i] = palette[(100 - b) * 100 + a - 1]!
+  }
+  map.putImageData(image, 0, 0)
 }

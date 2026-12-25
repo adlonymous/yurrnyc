@@ -42,11 +42,12 @@ test("city layers follow the viewport and survive investigation, close and reloa
     await page.getByRole("button", { name, exact: true }).click()
   }
   await page.keyboard.press("Escape")
-  const layer = page.getByLabel("Displayed heatmap")
+  const layer = page.getByLabel("Vertical heatmap")
   await expect(layer).toBeVisible()
   await expect(layer).toHaveValue("noise")
+  await expect(page.getByLabel("Displayed heatmap")).toHaveValue("street_conditions")
   await layer.selectOption("sanitation")
-  await expect(page).toHaveURL(/overlays=street_conditions%2Cnoise%2Csanitation/)
+  await expect(page).toHaveURL(/overlays=noise%2Cstreet_conditions%2Csanitation/)
   await expect(layer).toBeVisible()
   const field = page.getByLabel("Street address and borough")
   await field.fill("2860 Grand Concourse, Bronx")
@@ -65,6 +66,27 @@ test("city layers follow the viewport and survive investigation, close and reloa
 })
 
 for (const vector of [false, true]) {
+  test(`Blended ranks and separate evidence on ${vector ? "MapLibre" : "Leaflet"}`, async ({
+    page,
+  }) => {
+    test.skip(!process.env.CITY_LAYERS || (vector && !process.env.VECTOR_MAP))
+    await page.setViewportSize({ width: vector ? 1060 : 360, height: 710 })
+    await page.goto(
+      `/${vector ? "?map=vector" : ""}#view=40.663,-73.958,${vector ? 12 : 13}&overlays=noise,sanitation`,
+      { waitUntil: "networkidle" },
+    )
+    await expect(page.locator("#heat-pair canvas")).toBeVisible()
+    const bounds = (await page.locator("#map").boundingBox())!
+    await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
+    const popup = page.locator(".city-popup")
+    await expect(popup.locator("b")).toHaveText(["Noise · 81 / 100", "Sanitation · 91 / 100"])
+    for (const details of await popup.locator("details").all()) {
+      await details.locator("summary").click()
+      await details.getByRole("button", { name: /contributing records/ }).click()
+      await expect(details).toContainText("records in grid cells")
+      await details.locator("summary").click()
+    }
+  })
   test(`Noise heatmap shows its NYC rank and matching records on ${vector ? "MapLibre" : "Leaflet"}`, async ({
     page,
   }) => {

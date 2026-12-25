@@ -1,6 +1,8 @@
 # Local map explorer
 
-Open `http://127.0.0.1:8787/` after import. The map starts without a selected address. Select citywide datasets in **Layers** and switch between them in the legend. The last selected layer supplies the shading. Click a shaded area for its rank and contributing records. **Copy map link** shares the visible area, layers and dates, including your map center if you used location. Map overlays use the current release.
+Open `http://127.0.0.1:8787/` after import. The map starts without a selected address. Select citywide datasets in **Layers**. **Copy map link** shares the visible area, layers and dates, including your map center if you used location. Map overlays use the current release.
+
+The last two selections form a continuous blend. Purple increases to the right on the legend, green increases upward, and navy indicates high ranks on both axes. Each layer keeps its own 1–100 rank. Areas without both ranks stay unshaded. Click to see individual ranks and contributing records. With additional selections, change either axis in the legend. The link preserves the pair and its order.
 
 Each layer ranks its own record density. The overview sums counts for the selected months in 1/400° grid cells. Counts contribute from cell centers up to approximately 500 m away with weight `(1 − (distance / 500 m)²)⁴`. Distances use Web Mercator at 40.7° latitude. The 1–100 scale compares positive density samples on NYC land, independent of the viewport and zoom. Blank areas have no contributing data. A rank describes record concentration; it does not measure risk, service quality, or rates per person or housing unit. The evidence list includes every record in the contributing cells, before weighting.
 
