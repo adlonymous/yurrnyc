@@ -11,7 +11,7 @@ type LayerPolicy =
         | "requests"
         | "authorizations"
         | "posted-signs"
-        | "protected-lanes"
+        | "bike-lanes"
         | "bus-lanes"
         | "metered-curbs"
     }
@@ -28,7 +28,7 @@ type LayerPolicy =
 
 /** Target map layer policy v1. Existing density tiles require migration before rendering by geometry. */
 export const mapLayerPolicy = {
-  bikeLanes: { geometry: "street", measure: "protected-lanes" },
+  bikeLanes: { geometry: "street", measure: "bike-lanes" },
   busLanes: { geometry: "street", measure: "bus-lanes" },
   meterZones: { geometry: "street", measure: "metered-curbs" },
   citiBike: { geometry: "destination", measure: "bike-share" },

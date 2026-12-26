@@ -284,7 +284,7 @@ export function setupCityLayers(
       el("city-options").append(
         text(
           "p",
-          "Tap a stop, station or entrance for scheduled departures. Bike shows protected lanes and Citi Bike docks.",
+          "Bus shows routes and dedicated lanes. Bike shows protected and painted lanes plus Citi Bike docks. Tap a stop or station for departures.",
         ),
       )
     }

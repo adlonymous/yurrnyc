@@ -99,6 +99,7 @@ for (const vector of [false, true])
     for (const [id, center, expected] of [
       ["basketball", "40.5195274,-74.1862863", "Basketball court"],
       ["bikeLanes", "40.731451,-73.982485", "Protected"],
+      ["bikeLanes", "40.678162,-73.996129", "Painted bike lane"],
       ["meterZones", "40.707649,-74.008276", "Commercial"],
       ["bus", "40.674453,-73.969832", "Bus Lane"],
       ["bikeLanes", "40.851788,-73.916418", "7 open docks"],
@@ -110,6 +111,12 @@ for (const vector of [false, true])
         waitUntil: "networkidle",
       })
       const map = (await page.locator("#map").boundingBox())!
+      if (id === "bus") await expect(page.locator(".lane-key")).toContainText("Dedicated bus lane")
+      if (id === "bikeLanes")
+        await expect(page.locator(".lane-key span")).toHaveText([
+          "Protected bike lane",
+          "Painted bike lane",
+        ])
       await expect(async () => {
         await page.mouse.click(map.x + map.width / 2, map.y + map.height / 2)
         await expect(page.locator(".transport-popup")).toContainText(expected, { timeout: 700 })

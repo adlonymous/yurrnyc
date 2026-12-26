@@ -1,7 +1,7 @@
 /** Independent destination and street overlays built by build:mobility. */
 export const mobilityLayers = {
-  bikeLanes: ["Protected bike lanes", "#00784d", "BL"],
-  busLanes: ["Bus lanes", "#c32233", "BUS"],
+  bikeLanes: ["Bike lanes", "#00784d", "BL"],
+  busLanes: ["Dedicated bus lanes", "#c32233", "BUS"],
   citiBike: ["Citi Bike", "#006ac1", "CB"],
   meterZones: ["Metered parking", "#6c429a", "$"],
   basketball: ["Basketball", "#ba4508", "BK"],

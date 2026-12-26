@@ -558,6 +558,26 @@ main:not(.home) #locate {
   max-width: min(320px, 80vw);
   line-height: 1.35;
 }
+.lane-key {
+  display: flex;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  font-weight: 650;
+  font-size: 12px;
+  padding: 3px 0;
+}
+.lane-key span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.lane-key span::before {
+  content: "";
+  width: 17px;
+  height: 4px;
+  background: var(--lane);
+  border-radius: 2px;
+}
 .city-layer-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

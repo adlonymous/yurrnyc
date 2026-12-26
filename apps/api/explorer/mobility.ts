@@ -3,7 +3,20 @@ import { mapLayerPolicy } from "../src/map-layer-policy"
 import type { InvestigationMap } from "./investigation-map"
 
 type Overlay = keyof typeof mobilityLayers | "recreation"
-type Line = [[number, number][], string, string]
+type Line = [[number, number][], string, string, "Bus" | "Protected" | "Painted" | null]
+const paintedLaneColor = "#138cae"
+
+function laneKey(entries: [string, string][]) {
+  const key = document.createElement("div")
+  key.className = "lane-key"
+  for (const [label, color] of entries) {
+    const entry = document.createElement("span")
+    entry.style.setProperty("--lane", color)
+    entry.textContent = label
+    key.append(entry)
+  }
+  return key
+}
 type Place = [number, number, string, string, string[]]
 type Station = [number, number, string, string]
 type DockReport = {
@@ -155,7 +168,22 @@ export function setupMobility(
     if (selected.has("meterZones") && zoom < 15) messages.push("Zoom in for metered parking")
     if (selected.has("citiBike"))
       messages.push("Citi Bike: blue = open docks, red = full, gray = unknown")
-    status.textContent = messages.join(" · ")
+    status.replaceChildren()
+    if (ids.includes("busLanes"))
+      status.append(
+        laneKey([
+          ["Bus route", mapLayers.busRoutes[1]],
+          ["Dedicated bus lane", mapLayers.busLanes[1]],
+        ]),
+      )
+    if (ids.includes("bikeLanes"))
+      status.append(
+        laneKey([
+          ["Protected bike lane", mapLayers.bikeLanes[1]],
+          ["Painted bike lane", paintedLaneColor],
+        ]),
+      )
+    if (messages.length) status.append(messages.join(" · "))
     const visible = (lat: number, lon: number) =>
       lat >= south && lat <= north && lon >= west && lon <= east
     const datasets = new Set(ids.map(mobilityDataset))
@@ -168,7 +196,7 @@ export function setupMobility(
           if (id === "bikeLanes" || id === "busLanes" || id === "meterZones") {
             const lines = await mobilityFile<Line[]>(file)
             if (current !== generation) return
-            for (const [path, name, ref] of lines) {
+            for (const [path, name, ref, lane] of lines) {
               if (
                 path.every(([lat]) => lat < south) ||
                 path.every(([lat]) => lat > north) ||
@@ -180,12 +208,19 @@ export function setupMobility(
               group.add({
                 at: line[Math.floor(line.length / 2)]!,
                 line,
-                color,
+                color: lane === "Painted" ? paintedLaneColor : color,
                 radius: 0,
-                weight: zoom < 15 ? 2 : 4,
+                weight:
+                  lane === "Bus" || lane === "Protected"
+                    ? zoom < 15
+                      ? 3.5
+                      : 5
+                    : zoom < 15
+                      ? 2
+                      : 4,
                 popup: () =>
                   details(
-                    label,
+                    id === "bikeLanes" && lane ? `${lane} bike lane` : label,
                     [
                       name,
                       id === "meterZones" ? "Check posted signs. No occupancy data." : "NYC DOT",
@@ -236,7 +271,7 @@ export function setupMobility(
         } catch {
           if (current === generation) {
             previous = "retry"
-            status.textContent += ` ${mapLayers[id][0]} unavailable`
+            status.append(` ${mapLayers[id][0]} unavailable`)
           }
         }
       }),

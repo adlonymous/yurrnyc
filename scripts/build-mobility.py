@@ -57,12 +57,12 @@ for dataset, name, note in [
     (
         "mzxg-pwib",
         "bikeLanes",
-        "NYC DOT · Current segments marked Protected in at least one direction, including off-street paths.",
+        "NYC DOT · Current protected and painted lanes in at least one direction, including protected paths. Protected takes precedence on mixed segments.",
     ),
     (
         "ycrg-ses3",
         "busLanes",
-        "NYC DOT · Local street bus lanes. Includes shared lanes and limited hours.",
+        "NYC DOT · Segments classified as Bus Lane. Hours vary. Shared and unclassified segments excluded.",
     ),
     (
         "e7yp-wx55",
@@ -80,22 +80,40 @@ for dataset, name, note in [
     if len(records) >= 50000:
         raise ValueError(f"Potentially truncated DOT inventory: {dataset}")
     for r in records:
+        lane = None
         if name == "bikeLanes":
-            if r["status"] != "Current" or "Protected" not in (
-                r.get("ft_facilit"),
-                r.get("tf_facilit"),
-            ):
+            facilities = [r.get("ft_facilit"), r.get("tf_facilit")]
+            painted = {
+                "Conventional",
+                "Conventional Buffered",
+                "Curbside",
+                "Curbside Buffered",
+            }
+            if r["status"] != "Current":
+                continue
+            if "Protected" in facilities:
+                lane = "Protected"
+            elif painted.intersection(facilities):
+                lane = "Painted"
+            else:
                 continue
             title = label(
                 r.get("street"),
                 "Off-street" if r.get("onoffst") == "OFF" else "On-street",
                 r.get("fromstreet"),
                 r.get("tostreet"),
-                "Protected both ways"
-                if r.get("ft_facilit") == r.get("tf_facilit")
-                else "Protected in one direction",
+                f"{lane} both ways"
+                if all(
+                    f == "Protected" if lane == "Protected" else f in painted
+                    for f in facilities
+                )
+                else f"{lane} in one direction",
+                *dict.fromkeys(f for f in facilities if f and f != "Protected"),
             )
         elif name == "busLanes":
+            if r.get("lane_type1") != "Bus Lane":
+                continue
+            lane = "Bus"
             title = label(
                 r.get("street"),
                 r.get("lane_type1"),
@@ -126,6 +144,7 @@ for dataset, name, note in [
                     [[round(y, 6), round(x, 6)] for x, y in line],
                     title,
                     label(dataset, r.get("segmentid") or r.get("pay_by_cel")),
+                    lane,
                 ]
             )
     save(name, rows, note)
