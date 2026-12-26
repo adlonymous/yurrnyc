@@ -449,7 +449,9 @@ export async function vectorMap(
     if (frame || !loaded) return
     frame = requestAnimationFrame(() => {
       frame = 0
-      displayed = Array.from(groups.values()).flat()
+      displayed = Array.from(groups, ([name, points]) =>
+        focusedBus && name === "nearby-bus" ? [] : points,
+      ).flat()
       revision++
       osm.hidden = ![...groups].some(
         ([key, points]) =>

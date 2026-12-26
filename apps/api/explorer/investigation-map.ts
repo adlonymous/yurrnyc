@@ -339,6 +339,7 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
             return
           }
           const dot = L.circleMarker([at.latitude, at.longitude], {
+            className: name === "nearby-bus" ? "nearby-bus" : "",
             bubblingMouseEvents: false,
             radius,
             weight,

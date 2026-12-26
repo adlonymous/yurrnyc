@@ -99,7 +99,11 @@ function details(title: string, lines: string[], source: string) {
 }
 
 /** Keep overlay points independent from heatmap axes and address investigation markers. */
-export function setupMobility(map: InvestigationMap, selected: Set<MapLayer>) {
+export function setupMobility(
+  map: InvestigationMap,
+  selected: Set<MapLayer>,
+  focusedBusRoutes: ReadonlySet<string>,
+) {
   const group = map.group("city:mobility")
   const status = document.getElementById("mobility-status")!
   let generation = 0,
@@ -129,7 +133,9 @@ export function setupMobility(map: InvestigationMap, selected: Set<MapLayer>) {
     }
   }
   async function update() {
-    const ids = [...selected].filter(isMobility)
+    const ids = [...selected]
+      .filter(isMobility)
+      .filter((id) => id !== "busLanes" || !focusedBusRoutes.size)
     const { north, south, east, west, zoom } = map.view()
     const key = ids.length ? [...ids, north, south, east, west, zoom].join(":") : ""
     if (key === previous) return

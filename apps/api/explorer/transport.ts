@@ -155,7 +155,11 @@ function details(id: Transport, items: Row[], note: string) {
   return box
 }
 /** Load parking detail only at street zoom. Ignore stale viewport responses. */
-export function setupTransport(map: InvestigationMap, selected: Set<MapLayer>) {
+export function setupTransport(
+  map: InvestigationMap,
+  selected: Set<MapLayer>,
+  focusedBusRoutes: ReadonlySet<string>,
+) {
   const group = map.group("city")
   const status = document.getElementById("transport-status")!
   const active = new Map<RouteLayer, symbol>()
@@ -181,11 +185,6 @@ export function setupTransport(map: InvestigationMap, selected: Set<MapLayer>) {
   }
   let generation = 0,
     previous = ""
-  let focusedBusRoutes = new Set<string>()
-  map.onBusFocus((services) => {
-    focusedBusRoutes = new Set(services)
-    void update()
-  })
   async function update() {
     updateRoutes()
     const transport = [...selected].filter(isTransport)
@@ -256,7 +255,7 @@ export function setupTransport(map: InvestigationMap, selected: Set<MapLayer>) {
                   focusedBusRoutes.has(service),
                 ),
               )
-            if (id === "bus" && !selected.has("bus") && !connected) continue
+            if (id === "bus" && focusedBusRoutes.size && !connected) continue
             if (station) {
               // Keep the first station's real position and include nearby platforms in its popup.
               const { x, y } = map.screenPoint(at)

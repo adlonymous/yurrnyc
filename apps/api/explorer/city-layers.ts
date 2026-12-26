@@ -143,8 +143,15 @@ export function setupCityLayers(
   }
   const marketLegend = el("market-legend")
   const components = new Set<MapLayer>()
-  const updateTransport = setupTransport(map, components)
-  const updateMobility = setupMobility(map, components)
+  const focusedBusRoutes = new Set<string>()
+  const updateTransport = setupTransport(map, components, focusedBusRoutes)
+  const updateMobility = setupMobility(map, components, focusedBusRoutes)
+  map.onBusFocus((services) => {
+    focusedBusRoutes.clear()
+    for (const service of services) focusedBusRoutes.add(service)
+    void updateTransport()
+    void updateMobility()
+  })
   const crime = document.createElement("select")
   crime.add(new Option("All reported offenses", ""))
   let offense = ""

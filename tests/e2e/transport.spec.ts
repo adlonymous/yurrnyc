@@ -7,11 +7,19 @@ for (const vector of [false, true]) {
     for (const [center, layers, services] of [
       ["40.649458,-73.9633573", "transit", "B · Q"],
       ["40.872562,-73.888156", "bus", "Bx25 · Bx26"],
+      ["40.642462,-73.961532", "bus", "B103"],
     ] as const) {
       await page.goto(`/${vector ? "?map=vector" : ""}#view=${center},15&overlays=${layers}`, {
         waitUntil: "networkidle",
       })
       const box = (await page.locator("#map").boundingBox())!
+      const lanes = page.locator('.leaflet-mobility-lines-pane path[stroke="#c32233"]')
+      const ordinaryStops = page.locator('.leaflet-overlay-pane path[fill="#a33700"]')
+      const checkB103 = !vector && services === "B103"
+      if (checkB103) {
+        await expect(lanes.first()).toBeVisible()
+        await expect(ordinaryStops.first()).toBeVisible()
+      }
       await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
       await expect(page.locator(".route-focus")).toHaveText(`Highlighted: ${services}`)
       await expect(page.locator("#map.bus-stop-focus")).toHaveCount(layers === "bus" ? 1 : 0)
@@ -24,6 +32,8 @@ for (const vector of [false, true]) {
         await expect(page.locator(".leaflet-tile-pane")).toHaveCSS("opacity", "1")
         await expect(page.locator(".leaflet-subwayRoutes-pane")).toHaveCSS("opacity", "1")
         await expect.poll(() => connected.count()).toBeGreaterThan(1)
+        await expect(ordinaryStops).toHaveCount(0)
+        await expect(lanes).toHaveCount(0)
       }
       if (!vector) await expect(pane).toBeVisible()
       await page.locator(".maplibregl-popup-close-button,.leaflet-popup-close-button").click()
@@ -31,6 +41,10 @@ for (const vector of [false, true]) {
       await expect(page.locator("#map.bus-stop-focus")).toHaveCount(0)
       await expect(pane).toHaveCount(0)
       await expect(connected).toHaveCount(0)
+      if (checkB103) {
+        await expect(lanes.first()).toBeVisible()
+        await expect(ordinaryStops.first()).toBeVisible()
+      }
       if (!vector)
         await expect(page.locator(".leaflet-busRoutes-pane")).toHaveCSS("visibility", "visible")
       expect(new URLSearchParams(new URL(page.url()).hash.slice(1)).get("overlays")).toBe(layers)

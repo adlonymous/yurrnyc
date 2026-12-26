@@ -657,6 +657,9 @@ main:not(.home) #locate {
   letter-spacing: normal;
   margin-bottom: 5px;
 }
+#map.bus-stop-focus .nearby-bus {
+  display: none;
+}
 .route-focus {
   display: block;
   margin-top: 6px;
