@@ -637,7 +637,7 @@ main:not(.home) #locate {
   text-transform: none;
   letter-spacing: normal;
 }
-.departures div {
+.departures > div:not(.station-direction) {
   display: grid;
   grid-template-columns: 68px 1fr;
   border-top: 1px solid var(--line);
@@ -675,6 +675,127 @@ main:not(.home) #locate {
 .city-popup button {
   color: var(--link);
   text-align: left;
+}
+#map :is(.maplibregl-popup-content, .leaflet-popup-content-wrapper):has(.subway-popup) {
+  padding: 0;
+  border-radius: 7px;
+  overflow: hidden;
+}
+#map .leaflet-popup-content:has(.subway-popup) {
+  margin: 0;
+  width: min(300px, 85vw) !important;
+}
+#map
+  :is(.maplibregl-popup, .leaflet-popup):has(.subway-popup)
+  :is(.maplibregl-popup-close-button, .leaflet-popup-close-button) {
+  top: 6px;
+  right: 3px;
+  color: white;
+  width: 40px;
+  height: 40px;
+  font:
+    700 22px/40px Archivo,
+    sans-serif;
+  text-align: center;
+  z-index: 2;
+}
+#map .subway-popup {
+  width: min(300px, 85vw);
+  max-height: min(340px, 46dvh);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+.subway-popup .station-kind,
+.subway-popup .routes-ready {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.station-head {
+  position: sticky;
+  top: 0;
+  background: var(--ink);
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 42px 12px 14px;
+  font:
+    780 21px/1.1 Archivo,
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+.station-routes {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  flex: none;
+  max-width: 96px;
+}
+.station-routes span {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  padding: 0 3px;
+  font:
+    800 17px Archivo,
+    sans-serif;
+}
+.entrance-kind {
+  display: block;
+  padding: 10px 14px 0;
+  color: #555;
+}
+.subway-popup .departures {
+  margin: 0;
+  padding: 0 14px;
+  min-height: 140px;
+}
+.station-direction {
+  padding: 13px 0;
+  font-size: 15px;
+  font-weight: 730;
+}
+.station-direction + .station-direction,
+.station-foot {
+  border-top: 1px solid #ddd;
+}
+.station-direction > div:last-child {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 5px;
+}
+.station-direction time:first-child {
+  margin-right: auto;
+  font-size: 18px;
+}
+.station-direction time:not(:first-child) {
+  color: #505050;
+  font-weight: 500;
+  font-size: 14px;
+}
+.station-direction small {
+  display: block;
+  font-size: 11px;
+}
+.station-foot {
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 11px 14px;
+  font-size: 12px;
+  color: #505050;
+}
+#map .station-foot a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .city-popup summary {
   cursor: pointer;

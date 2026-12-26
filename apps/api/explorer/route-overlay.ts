@@ -106,6 +106,7 @@ export function setupRouteFocus(paint: (strokes: RouteOverlay["strokes"]) => voi
         const { strokes } = routeOverlay(layer, { names: network.names, paths }, "")
         paint(strokes.map((stroke) => ({ ...stroke, width: layer === "busRoutes" ? 5 : 6 })))
         note.textContent = `Highlighted: ${services.join(" · ")}`
+        note.classList.add("routes-ready")
       })
       .catch(() => {
         if (revision === generation) note.textContent = "Route geometry unavailable."

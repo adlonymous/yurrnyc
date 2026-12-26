@@ -30,14 +30,55 @@ export function nextDepartures(calendar: Calendar, rows: Timetable, now: Date) {
       }
     }
   }
-  return result.sort((a, b) => a.seconds - b.seconds).slice(0, 6)
+  return result.sort((a, b) => a.seconds - b.seconds)
+}
+
+function departureTime(seconds: number) {
+  const time = document.createElement("time")
+  const hour = Math.floor(seconds / 3600) % 24
+  time.textContent = `${hour % 12 || 12}:${String(Math.floor(seconds / 60) % 60).padStart(2, "0")} ${hour < 12 ? "AM" : "PM"}`
+  return time
+}
+
+function renderSubwayTimes(panel: HTMLElement, times: ReturnType<typeof nextDepartures>) {
+  const groups = new Map<string, number[]>()
+  for (const { destination, seconds } of times) {
+    const group = groups.get(destination) ?? []
+    if (group.length < 3) group.push(seconds)
+    groups.set(destination, group)
+  }
+  const rows = document.createDocumentFragment()
+  const badges = panel.parentElement!.querySelectorAll(".station-routes span")
+  for (const [destination, seconds] of groups) {
+    const row = document.createElement("div")
+    row.className = "station-direction"
+    const label = document.createElement("div")
+    const [route, ...parts] = destination.split(" · ")
+    label.textContent =
+      badges.length === 1 && badges[0]!.textContent === route && parts.length
+        ? parts.join(" · ")
+        : destination
+    const schedule = document.createElement("div")
+    for (const value of seconds) {
+      const time = departureTime(value)
+      if (value >= 86400) {
+        const day = document.createElement("small")
+        day.textContent = "Tomorrow"
+        time.append(day)
+      }
+      schedule.append(time)
+    }
+    row.append(label, schedule)
+    rows.append(row)
+  }
+  panel.replaceChildren(rows)
 }
 
 /** Load just the selected stop's timetable shard when a popup opens. */
 export async function showDepartures(popup: HTMLElement) {
   const panel = popup.querySelector<HTMLElement>(".departures")
   if (!panel) return
-  panel.textContent = "Loading scheduled departures…"
+  if (!panel.childElementCount) panel.textContent = "Loading scheduled departures…"
   try {
     const ids = popup.dataset.stops!.split(",")
     const [calendar, groups] = await Promise.all([
@@ -61,14 +102,13 @@ export async function showDepartures(popup: HTMLElement) {
       panel.textContent = "No scheduled times available for the next 24 hours."
       return
     }
+    if (popup.classList.contains("subway-popup")) return renderSubwayTimes(panel, times)
     const title = document.createElement("strong")
     title.textContent = "Scheduled departures · ET"
     panel.replaceChildren(title)
-    for (const { seconds, destination } of times) {
+    for (const { seconds, destination } of times.slice(0, 6)) {
       const row = document.createElement("div")
-      const time = document.createElement("time")
-      const hour = Math.floor(seconds / 3600) % 24
-      time.textContent = `${hour % 12 || 12}:${String(Math.floor(seconds / 60) % 60).padStart(2, "0")} ${hour < 12 ? "AM" : "PM"}`
+      const time = departureTime(seconds)
       row.append(time, (seconds >= 86400 ? "Tomorrow · " : "") + destination)
       panel.append(row)
     }

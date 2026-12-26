@@ -1,6 +1,22 @@
 import { test, expect } from "@playwright/test"
 
 test.beforeEach(() => test.skip(!process.env.MOBILITY))
+test("Beverley Rd lists three scheduled Q trains in each direction", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 812 })
+  await page.clock.setFixedTime(new Date("2026-12-26T06:25:00Z"))
+  await page.goto("/#view=40.644031,-73.964492,17&overlays=transit", { waitUntil: "networkidle" })
+  const map = (await page.locator("#map").boundingBox())!
+  await page.mouse.click(map.x + map.width / 2, map.y + map.height / 2)
+  const popup = page.locator(".subway-popup")
+  await expect(popup.locator(".station-head")).toContainText("Beverley Rd")
+  await expect(popup.locator(".station-routes")).toHaveText("Q")
+  for (const destination of ["Coney Island", "96 St"]) {
+    await expect(
+      popup.locator(".station-direction").filter({ hasText: destination }).locator("time"),
+    ).toHaveCount(3)
+  }
+  await expect(popup.getByRole("link", { name: /MTA station 45/ })).toBeInViewport()
+})
 test("street work stays at the reported site while the NYPD axis retains its own evidence", async ({
   page,
 }) => {

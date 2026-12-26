@@ -6,7 +6,13 @@ import {
   type MapLayer,
 } from "../src/map-layers"
 import type { InvestigationMap, Position } from "./investigation-map"
-import { loadRouteNetwork, routeOverlay, registerStop, type RouteLayer } from "./route-overlay"
+import {
+  loadRouteNetwork,
+  routeOverlay,
+  registerStop,
+  subwayColor,
+  type RouteLayer,
+} from "./route-overlay"
 import { mobilityFile } from "./mobility"
 
 type Transport = "parking" | "bus" | "transit" | RouteLayer
@@ -68,18 +74,62 @@ export function isTransport(id: MapLayer): id is Transport {
     id === "subwayRoutes"
   )
 }
+function subwayPopup(items: Row[]) {
+  const box = document.createElement("div")
+  box.className = "city-popup transport-popup subway-popup"
+  const head = document.createElement("div")
+  head.className = "station-head"
+  const names = new Set<string>(),
+    routes = new Set<string>()
+  const links = new Map<string, HTMLAnchorElement>()
+  const station = items[0]![4].startsWith("39hk-")
+  const kind = document.createElement("span")
+  kind.className = "station-kind"
+  kind.textContent = station ? "Subway station" : "Subway entrance"
+  box.append(head, kind)
+  for (const [, , , label, source] of items) {
+    const [dataset, key] = source.split(" · ")
+    const id = key!.split(":")[0]!
+    const parts = label.split(" · ")
+    names.add(parts[0]!)
+    for (const route of parts.at(-1)!.split(" ")) routes.add(route)
+    registerStop(box, "transit", key!, label)
+    const link = document.createElement("a")
+    link.href = `https://data.ny.gov/d/${dataset}`
+    link.target = "_blank"
+    link.rel = "noreferrer"
+    link.textContent = `MTA station ${id} ↗`
+    link.title = source
+    links.set(id, link)
+  }
+  const title = document.createElement("div")
+  title.textContent = [...names].join(" / ")
+  const badges = document.createElement("div")
+  badges.className = "station-routes"
+  for (const route of routes) {
+    const badge = document.createElement("span")
+    badge.textContent = route
+    badge.style.backgroundColor = subwayColor(route)
+    if (["N", "Q", "R", "W", "L", "G"].includes(route)) badge.style.color = "#111"
+    badges.append(badge)
+  }
+  head.append(badges, title)
+  if (!station) {
+    kind.className = "entrance-kind"
+    kind.textContent = `Subway entrance · ${items[0]![3].split(" · ")[1]}`
+  }
+  const foot = document.createElement("div")
+  foot.className = "station-foot"
+  foot.append("Scheduled · New York time", ...links.values())
+  box.append(foot)
+  return box
+}
 function details(id: Transport, items: Row[], note: string) {
+  if (id === "transit") return subwayPopup(items)
   const box = document.createElement("div")
   box.className = "city-popup transport-popup"
   const title = document.createElement("b")
-  title.textContent =
-    id === "transit"
-      ? items[0]![4].startsWith("39hk-")
-        ? items.length > 1
-          ? "Subway stations"
-          : "Subway station"
-        : "Subway entrance"
-      : mapLayers[id][0]
+  title.textContent = mapLayers[id][0]
   box.append(title)
   for (const [, , , label, source] of items) {
     const p = document.createElement("p"),
@@ -87,21 +137,14 @@ function details(id: Transport, items: Row[], note: string) {
     link.href = `https://${id === "parking" ? "data.cityofnewyork.us" : "data.ny.gov"}/d/${source.split(" ")[0]}`
     link.target = "_blank"
     link.rel = "noreferrer"
-    link.textContent =
-      id === "transit" ? `MTA station ${source.split(" · ")[1]!.split(":")[0]}` : source
+    link.textContent = source
     link.title = source
     p.append(label, document.createElement("br"), link)
     box.append(p)
   }
-  if (id === "bus" || id === "transit")
+  if (id === "bus")
     for (const [, , , label, source] of items) registerStop(box, id, source.split(" · ")[1]!, label)
-  box.append(
-    id === "parking"
-      ? "NYC DOT · Sign location only. Check posted rules."
-      : id === "transit"
-        ? "MTA · Daytime routes. Check current service and accessibility."
-        : note,
-  )
+  box.append(id === "parking" ? "NYC DOT · Sign location only. Check posted rules." : note)
   return box
 }
 /** Load parking detail only at street zoom. Ignore stale viewport responses. */
