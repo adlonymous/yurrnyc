@@ -13,7 +13,7 @@ import { PMTiles, Protocol, type Source } from "pmtiles"
 import { vectorPartSize } from "../src/vector-map"
 import type { BuildingChoices, InvestigationMap, MapEvidence, Position } from "./investigation-map"
 import { homeView } from "./investigation-map"
-import { inspectRoutes, type RouteLayer, type RouteOverlay } from "./route-overlay"
+import { inspectRoutes, setupRouteFocus, type RouteLayer, type RouteOverlay } from "./route-overlay"
 import { heatmapRoads, type CitySurface } from "./city-heatmap"
 import type { FootprintLayer } from "./hpd-footprint-layer"
 
@@ -81,6 +81,7 @@ function style(release: string): StyleSpecification {
       reports: { type: "geojson", data: empty },
       busRoutes: { type: "geojson", data: empty },
       subwayRoutes: { type: "geojson", data: empty },
+      routeFocus: { type: "geojson", data: empty },
       scope: { type: "geojson", data: empty },
     },
     layers: [
@@ -156,6 +157,16 @@ function style(release: string): StyleSpecification {
           "line-color": ["get", "color"] as ExpressionSpecification,
           "line-width": ["get", "width"] as ExpressionSpecification,
           "line-opacity": 0.88,
+        },
+      })),
+      ...[true, false].map((outline) => ({
+        id: outline ? "route-focus-outline" : "route-focus",
+        source: "routeFocus",
+        type: "line" as const,
+        layout: { "line-cap": "round" as const, "line-join": "round" as const },
+        paint: {
+          "line-color": outline ? "#fff" : (["get", "color"] as ExpressionSpecification),
+          "line-width": ["+", ["get", "width"], outline ? 3 : 0] as ExpressionSpecification,
         },
       })),
       {
@@ -333,11 +344,14 @@ export async function vectorMap(
   })
   const groups = new Map<string, MapEvidence[]>()
   const routes = new Map<RouteLayer, RouteOverlay>()
-  function paintRoutes(id: RouteLayer) {
+  function paintRoutes(
+    id: RouteLayer | "routeFocus",
+    strokes: RouteOverlay["strokes"] = id === "routeFocus" ? [] : (routes.get(id)?.strokes ?? []),
+  ) {
     if (!loaded) return
     map.getSource<GeoJSONSource>(id)!.setData({
       type: "FeatureCollection",
-      features: (routes.get(id)?.strokes ?? []).map(({ lines, color, width }) => ({
+      features: strokes.map(({ lines, color, width }) => ({
         type: "Feature",
         properties: { color, width },
         geometry: { type: "MultiLineString", coordinates: lines },
@@ -357,6 +371,17 @@ export async function vectorMap(
   let radiusLabel: Marker | undefined
   const markers: Marker[] = []
   const popup = new Popup({ maxWidth: "min(300px,85vw)", offset: 8, focusAfterOpen: false })
+  const focusRoutes = setupRouteFocus((strokes) => {
+    if (!loaded) return
+    for (const id of ["busRoutes", "subwayRoutes"])
+      map.setPaintProperty(id, "line-opacity", strokes.length ? 0.2 : 0.88)
+    paintRoutes("routeFocus", strokes)
+  })
+  popup.on("close", () => focusRoutes())
+  function openEvidence(at: Position, content: HTMLElement) {
+    popup.setLngLat(coords(at)).setDOMContent(content).addTo(map)
+    focusRoutes(content)
+  }
   function updatePoints() {
     if (frame || !loaded) return
     frame = requestAnimationFrame(() => {
@@ -531,10 +556,7 @@ export async function vectorMap(
       if (hit.properties.revision !== revision) return
       const point = displayed[hit.properties.id]
       if (point)
-        popup
-          .setLngLat(coords(point.at))
-          .setDOMContent(typeof point.popup === "function" ? point.popup() : point.popup)
-          .addTo(map)
+        openEvidence(point.at, typeof point.popup === "function" ? point.popup() : point.popup)
     } else {
       const at = { latitude: event.lngLat.lat, longitude: event.lngLat.lng }
       const route = routes.size && inspectRoutes(routes, at, adapter.worldPixels())
@@ -661,7 +683,7 @@ export async function vectorMap(
     },
     locate(at, content) {
       map.jumpTo({ center: coords(at), zoom: 17 })
-      popup.setLngLat(coords(at)).setDOMContent(content).addTo(map)
+      openEvidence(at, content)
     },
     group(name) {
       const points: MapEvidence[] = []

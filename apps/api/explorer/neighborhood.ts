@@ -1,5 +1,6 @@
 import type { InvestigationMap } from "./investigation-map"
 import { parkingLine } from "./transport"
+import { registerStop } from "./route-overlay"
 import { mapLayers as labels } from "../src/map-layers"
 import {
   neighborhoodLayers,
@@ -184,6 +185,7 @@ export function renderNeighborhood(
               point = popup
               markers.set(key, point)
             }
+            if (layer === "transit") registerStop(point, layer, item.sourceId, item.detail)
             const row = document.createElement("button")
             const title = text(
               "b",

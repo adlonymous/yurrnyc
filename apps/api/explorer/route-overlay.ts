@@ -28,6 +28,76 @@ export function subwayColor(route: string) {
 }
 
 const networks = new Map<RouteLayer, Promise<RouteNetwork>>()
+
+/** The MTA entrance inventory calls three independent shuttles S. Resolve by station ID. */
+export function stopServices(mode: "transit" | "bus", sourceId: string, detail: string) {
+  const routes = detail.split(" · ").at(-1)!
+  if (mode === "bus") return routes.split(", ").map((route) => route.replace(/ \(shuttle\)$/, ""))
+  const station = sourceId.split(":")[0]!
+  return routes.split(" ").flatMap((route) => {
+    if (route !== "S") return [route]
+    if (["163", "317", "468", "11", "469", "402", "465"].includes(station)) return ["ST"]
+    if (["139", "178", "141", "142", "42", "342"].includes(station)) return ["SF"]
+    if (["199", "200", "201", "202", "203"].includes(station)) return ["SR"]
+    return []
+  })
+}
+
+/** Keep service IDs with the popup so list, marker and grouped entrance taps agree. */
+export function registerStop(
+  popup: HTMLElement,
+  mode: "transit" | "bus",
+  sourceId: string,
+  detail: string,
+) {
+  // The lazy MapLibre bundle has a separate module instance. Carry IDs on the shared node.
+  popup.dataset.routeLayer = mode === "bus" ? "busRoutes" : "subwayRoutes"
+  const services = new Set(popup.dataset.services?.split(",") ?? [])
+  for (const route of stopServices(mode, sourceId, detail)) services.add(route)
+  popup.dataset.services = [...services].join(",")
+}
+
+/** Popup focus is temporary and never changes the shared layer selection. */
+export function setupRouteFocus(paint: (strokes: RouteOverlay["strokes"]) => void) {
+  let current: HTMLElement | undefined
+  let generation = 0
+  return (popup?: HTMLElement) => {
+    const revision = ++generation
+    if (current) {
+      current.querySelector(".route-focus")?.remove()
+      paint([])
+    }
+    current = undefined
+    if (!popup) return
+    const layer = popup.dataset.routeLayer
+    if (layer !== "busRoutes" && layer !== "subwayRoutes") return
+    const selected = new Set(popup.dataset.services?.split(",") ?? [])
+    current = popup
+    const note = document.createElement("small")
+    note.className = "route-focus"
+    note.setAttribute("role", "status")
+    note.textContent = "Loading routes…"
+    popup.append(note)
+    void loadRouteNetwork(layer)
+      .then((network) => {
+        if (revision !== generation) return
+        const services = [...selected].filter((s) => Object.hasOwn(network.names, s))
+        if (!services.length) {
+          note.textContent = "Route geometry unavailable."
+          return
+        }
+        const paths = network.paths
+          .filter((p) => p.services.some((s) => selected.has(s)))
+          .map((p) => ({ ...p, services: p.services.filter((s) => selected.has(s)) }))
+        const { strokes } = routeOverlay(layer, { names: network.names, paths }, "")
+        paint(strokes.map((stroke) => ({ ...stroke, width: layer === "busRoutes" ? 5 : 6 })))
+        note.textContent = `Highlighted: ${services.join(" · ")}`
+      })
+      .catch(() => {
+        if (revision === generation) note.textContent = "Route geometry unavailable."
+      })
+  }
+}
 /** Fetch only selected networks and share them across camera changes. */
 export function loadRouteNetwork(id: RouteLayer) {
   const previous = networks.get(id)

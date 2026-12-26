@@ -416,10 +416,12 @@ main:not(.home) #locate {
   max-height: none;
   overflow: visible;
 }
-#map .maplibregl-popup:has(.hpd-map-summary) {
+#map .maplibregl-popup:has(.hpd-map-summary, .route-focus) {
   z-index: 600;
 }
 @media (max-width: 780px) {
+  article:has(#map .route-focus) :is(#map-tools, #locate, #center),
+  #map:has(.route-focus) :is(.leaflet-control-zoom, .maplibregl-ctrl-top-right),
   article:has(#map .market-summary) :is(#map-tools, #locate, #center),
   #map:has(.market-summary) :is(.leaflet-control-zoom, .maplibregl-ctrl-top-right),
   article:has(.hpd-map-summary) :is(#map-tools, #locate, #center) {
@@ -599,6 +601,22 @@ main:not(.home) #locate {
 .city-popup b {
   display: block;
   margin: 4px 0;
+}
+.route-focus {
+  display: block;
+  margin-top: 6px;
+  text-transform: none;
+  letter-spacing: normal;
+  font:
+    700 13px/1.4 Archivo,
+    Arial,
+    sans-serif;
+  color: var(--ink);
+}
+#map .maplibregl-popup-content:has(.route-focus) .maplibregl-popup-close-button {
+  width: 32px;
+  height: 32px;
+  font-size: 20px;
 }
 .city-popup button {
   color: var(--link);

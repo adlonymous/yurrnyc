@@ -1,5 +1,15 @@
 import { expect, it } from "vitest"
 import { mergeRoutePaths } from "../apps/api/src/transit-routes"
+import { stopServices } from "../apps/api/explorer/route-overlay"
+
+it("uses stop-specific service codes and distinguishes the three S shuttles", () => {
+  expect(stopServices("bus", "100014", "Bx25, Bx26")).toEqual(["Bx25", "Bx26"])
+  expect(stopServices("bus", "901805", "T464 (shuttle)")).toEqual(["T464"])
+  expect(stopServices("transit", "42:entrance", "Stair · B Q S")).toEqual(["B", "Q", "SF"])
+  expect(stopServices("transit", "469:entrance", "4 5 6 7 S")).toEqual(["4", "5", "6", "7", "ST"])
+  expect(stopServices("transit", "203:entrance", "A S")).toEqual(["A", "SR"])
+  expect(stopServices("transit", "unknown", "S")).toEqual([])
+})
 
 it("shares reversed MTA segments without carrying routes past the junction or bridging gaps", () => {
   const paths = mergeRoutePaths([

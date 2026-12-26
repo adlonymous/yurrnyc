@@ -1,6 +1,28 @@
 import { test, expect } from "@playwright/test"
 
 for (const vector of [false, true]) {
+  test(`Stop highlights are temporary in ${vector ? "MapLibre" : "Leaflet"}`, async ({ page }) => {
+    test.skip(!process.env.TRANSPORT || (vector && !process.env.VECTOR_MAP))
+    await page.setViewportSize({ width: vector ? 390 : 980, height: 690 })
+    for (const [center, layers, services] of [
+      ["40.649458,-73.9633573", "transit,busRoutes,subwayRoutes", "B · Q"],
+      ["40.872562,-73.888156", "bus", "Bx25 · Bx26"],
+    ] as const) {
+      await page.goto(`/${vector ? "?map=vector" : ""}#view=${center},15&overlays=${layers}`, {
+        waitUntil: "networkidle",
+      })
+      const box = (await page.locator("#map").boundingBox())!
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+      await expect(page.locator(".route-focus")).toHaveText(`Highlighted: ${services}`)
+      const pane = page.locator(".leaflet-route-focus-pane canvas")
+      if (!vector) await expect(pane).toBeVisible()
+      await page.locator(".maplibregl-popup-close-button,.leaflet-popup-close-button").click()
+      await expect(page.locator(".route-focus")).toHaveCount(0)
+      await expect(pane).toHaveCount(0)
+      expect(new URLSearchParams(new URL(page.url()).hash.slice(1)).get("overlays")).toBe(layers)
+      await page.goto("about:blank")
+    }
+  })
   test(`Transport dots and sign lines retain rent and density selections in ${vector ? "MapLibre" : "Leaflet"}`, async ({
     page,
   }) => {
@@ -63,4 +85,6 @@ test("Nearby bus stops show routes and a dated source at Albemarle", async ({ pa
   await expect(section).toContainText("MTA boarding stops")
   await expect(section).toContainText("T464 (shuttle)")
   await expect(page).toHaveURL(/bus=963a7feb/)
+  await section.locator("button").first().click()
+  await expect(page.locator(".route-focus")).toContainText("Highlighted:")
 })

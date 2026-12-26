@@ -26,6 +26,8 @@ At zoom 15 and closer, blue lines mark DOT parking signs. Each 12 m symbol is ce
 
 Select **Bus routes** or **Subway routes** alongside the stops and entrances. The thinner orange lines use [MTA bus shapes](https://data.ny.gov/d/bzwk-3hb4) from the same schedule as the stops. They include school, limited and shuttle variants. The service-colored lines use the December 2025 [subway and Staten Island Railway geometry](https://data.ny.gov/d/s692-irgq). Tap a line to see services at that point. A route passing a stop does not guarantee boarding or current service.
 
+Tap a stop or entrance to highlight its listed services, including when the route layers are off. Closing the popup restores the selected layers. Bus highlights show all published variants of the route name. Subway highlights use the entrance inventory's daytime services, with S mapped by station to the 42 Street, Franklin Avenue or Rockaway Park shuttle. The highlights do not specify a trip, direction or live schedule.
+
 Run `pnpm build:transport` after `build:map-layers` and the street basemap. For offline replay, set `MTA_BUS_CSV` to the pinned CSV and `MTA_ROUTE_INPUTS` to the folder containing `bzwk-3hb4.json` and `s692-irgq.json`. The builder records the query URLs, checksums and source snapshots in `nyc/transport/index.json`.
 
 The last two heatmap selections form a continuous blend. Purple increases to the right on the legend, green increases upward, and navy indicates high ranks on both axes. Each layer keeps its own 1–100 rank. Areas without both ranks stay unshaded. Click to see individual ranks and contributing records. With additional selections, change either axis in the legend. The link preserves the pair and its order.

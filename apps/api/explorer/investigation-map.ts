@@ -1,5 +1,5 @@
 import * as L from "leaflet"
-import { inspectRoutes, type RouteLayer, type RouteOverlay } from "./route-overlay"
+import { inspectRoutes, setupRouteFocus, type RouteLayer, type RouteOverlay } from "./route-overlay"
 import { drawBasemap } from "./basemap"
 import { setupMapZoom } from "./map-zoom"
 import type { CitySurface } from "./city-heatmap"
@@ -71,6 +71,34 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
     paths.set(id, L.layerGroup().addTo(map))
   }
   let housing: FootprintLayer | undefined
+  const focusPane = map.createPane("route-focus")
+  focusPane.style.zIndex = "370"
+  focusPane.style.pointerEvents = "none"
+  const focusPaths = L.layerGroup().addTo(map)
+  const focusRoutes = setupRouteFocus((strokes) => {
+    focusPaths.clearLayers()
+    for (const id of paths.keys()) map.getPane(id)!.style.opacity = strokes.length ? "0.22" : "1"
+    if (!strokes.length) return
+    const renderer = L.canvas({ pane: "route-focus", padding: 0.35 }).addTo(focusPaths)
+    const lines = strokes.map(({ lines }) =>
+      lines.map((line) => line.map(([lng, lat]) => L.latLng(lat, lng))),
+    )
+    for (const outline of [true, false])
+      strokes.forEach(({ color, width }, i) => {
+        L.polyline(lines[i]!, {
+          renderer,
+          pane: "route-focus",
+          color: outline ? "#fff" : color,
+          weight: width + (outline ? 3 : 0),
+          interactive: false,
+        }).addTo(focusPaths)
+      })
+  })
+  map.on("popupopen", (e) => {
+    const content = e.popup.getContent()
+    if (content instanceof HTMLElement) focusRoutes(content)
+  })
+  map.on("popupclose", () => focusRoutes())
   let inspect: ((at: Position) => HTMLElement | undefined) | undefined
   void drawBasemap(
     map,
@@ -268,16 +296,20 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
               .addTo(group)
             return
           }
-          L.circleMarker([at.latitude, at.longitude], {
+          const dot = L.circleMarker([at.latitude, at.longitude], {
             bubblingMouseEvents: false,
             radius,
             weight,
             color: "white",
             fillColor: color,
             fillOpacity: 1,
-          })
-            .bindPopup(popup, { autoPan: name !== "city" })
-            .addTo(group)
+          }).addTo(group)
+          // City dots are recycled on move. Keep the selected stop open while following a route.
+          if (name === "city")
+            dot.on("click", () =>
+              map.openPopup(typeof popup === "function" ? popup() : popup, dot.getLatLng()),
+            )
+          else dot.bindPopup(popup)
           if (name === "amenities" || (name.startsWith("places-") && name !== "places-Subway")) {
             if (!credited.size) map.attributionControl.addAttribution(osmCredit)
             credited.add(name)

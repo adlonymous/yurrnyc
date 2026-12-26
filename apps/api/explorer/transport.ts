@@ -6,7 +6,7 @@ import {
   type MapLayer,
 } from "../src/map-layers"
 import type { InvestigationMap, Position } from "./investigation-map"
-import { loadRouteNetwork, routeOverlay, type RouteLayer } from "./route-overlay"
+import { loadRouteNetwork, routeOverlay, registerStop, type RouteLayer } from "./route-overlay"
 
 type Transport = "parking" | "bus" | "transit" | RouteLayer
 type Row = [...LayerPoint, angle?: number]
@@ -74,16 +74,25 @@ function details(id: Transport, items: Row[], note: string) {
   title.textContent = mapLayers[id][0]
   box.append(title)
   for (const [, , , label, source] of items) {
+    if (id === "bus" || id === "transit") registerStop(box, id, source.split(" · ")[1]!, label)
     const p = document.createElement("p"),
       link = document.createElement("a")
     link.href = `https://${id === "parking" ? "data.cityofnewyork.us" : "data.ny.gov"}/d/${source.split(" ")[0]}`
     link.target = "_blank"
     link.rel = "noreferrer"
-    link.textContent = source
+    link.textContent =
+      id === "transit" ? `MTA station ${source.split(" · ")[1]!.split(":")[0]}` : source
+    link.title = source
     p.append(label, document.createElement("br"), link)
     box.append(p)
   }
-  box.append(id === "parking" ? "NYC DOT · Sign location only. Check posted rules." : note)
+  box.append(
+    id === "parking"
+      ? "NYC DOT · Sign location only. Check posted rules."
+      : id === "transit"
+        ? "MTA entrances (2024) · Daytime routes. Check current service and accessibility."
+        : note,
+  )
   return box
 }
 /** Load parking detail only at street zoom. Ignore stale viewport responses. */
