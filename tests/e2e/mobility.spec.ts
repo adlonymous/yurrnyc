@@ -116,6 +116,15 @@ for (const vector of [false, true])
       }).toPass({ timeout: 5500 })
       if (id === "transit" || expected === "B65")
         await expect(page.locator(".departures time").first()).toHaveText(/8:\d\d AM/)
+      if (expected === "B65") {
+        const stop = page.locator(".bus-popup")
+        await expect(stop.locator(".station-head")).toHaveText("Smith St / Bergen St")
+        await expect(stop.locator(".station-routes span")).toHaveText(["B57", "B65"])
+        await expect(
+          stop.locator(".station-direction").filter({ hasText: "Maspeth" }).locator("time"),
+        ).toHaveCount(3)
+        await expect(stop.getByRole("link", { name: /MTA stop 306034/ })).toBeVisible()
+      }
       await page.goto("about:blank")
     }
   })

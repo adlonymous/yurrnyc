@@ -9,7 +9,7 @@ import {
 } from "lucide"
 import type { InvestigationMap, Position } from "./investigation-map"
 import { distanceMeters } from "@yurrnyc/geospatial/distance"
-import { busStops, transportCatalog } from "./transport"
+import { busStops, transportCatalog, transitStopPopup } from "./transport"
 import { mapLayers } from "../src/map-layers"
 import { subwayColor, registerStop } from "./route-overlay"
 import type { NeighborhoodRecord } from "../src/neighborhood-layers"
@@ -188,9 +188,13 @@ export async function renderNearbyPlaces(
           list.querySelectorAll("button").forEach((node) => node.remove())
           if (!section.open) return
           for (const item of matches) {
-            const popup = text("div", `${item.title} · ${item.detail}`)
-            if (layer === "bus" || layer === "transit")
-              registerStop(popup, layer, item.sourceId, item.detail)
+            const label = `${item.title} · ${item.detail}`
+            const popup = bus
+              ? transitStopPopup("bus", [
+                  [item.latitude, item.longitude, "", label, `2ucp-7wg5 · ${item.sourceId}`],
+                ])
+              : text("div", label)
+            if (layer === "transit") registerStop(popup, layer, item.sourceId, item.detail)
             group.add({
               at: item,
               popup,

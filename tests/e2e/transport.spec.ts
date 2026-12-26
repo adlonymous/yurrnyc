@@ -94,5 +94,6 @@ test("Nearby bus stops show routes and a dated source at Albemarle", async ({ pa
   await expect(section).toContainText("T464 (shuttle)")
   await expect(page).toHaveURL(/bus=963a7feb/)
   await section.locator("button").first().click()
+  await expect(page.locator(".bus-popup .station-head")).toBeVisible()
   await expect(page.locator(".route-focus")).toContainText("Highlighted:")
 })

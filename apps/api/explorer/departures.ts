@@ -40,7 +40,21 @@ function departureTime(seconds: number) {
   return time
 }
 
-function renderSubwayTimes(panel: HTMLElement, times: ReturnType<typeof nextDepartures>) {
+/** Give uppercase MTA bus labels mixed case while retaining abbreviations and route codes. */
+export function busDisplayName(name: string) {
+  return name.replace(/\b[A-Z]{2,}\b/g, (word) => {
+    if (
+      /^(JFK|LGA|NY|NYC|NJ|MTA|LIRR|SBS|FDR|UN|BMCC|SI|LIC|LTD|EXP|NW|NE|SE|SW|PATH|QCC|SUNY|CUNY|NYU|BQE|MSG|USA|US|VA|YMCA)$/.test(
+        word,
+      )
+    )
+      return word
+    if (word === "BKLYN") return "Brooklyn"
+    return word[0] + word.slice(1).toLowerCase()
+  })
+}
+
+function renderStationTimes(panel: HTMLElement, times: ReturnType<typeof nextDepartures>) {
   const groups = new Map<string, number[]>()
   for (const { destination, seconds } of times) {
     const group = groups.get(destination) ?? []
@@ -54,10 +68,11 @@ function renderSubwayTimes(panel: HTMLElement, times: ReturnType<typeof nextDepa
     row.className = "station-direction"
     const label = document.createElement("div")
     const [route, ...parts] = destination.split(" · ")
+    const directions = panel.closest(".bus-popup") ? parts.map(busDisplayName) : parts
     label.textContent =
       badges.length === 1 && badges[0]!.textContent === route && parts.length
-        ? parts.join(" · ")
-        : destination
+        ? directions.join(" · ")
+        : [route, ...directions].join(" · ")
     const schedule = document.createElement("div")
     for (const value of seconds) {
       const time = departureTime(value)
@@ -88,10 +103,10 @@ export async function showDepartures(popup: HTMLElement) {
           const shard = Number(id.split(":")[1]) % 256
           const file = await mobilityFile<Record<string, Timetable>>(`times-${shard}.bin`)
           const rows = file[id] ?? []
-          if (ids.length === 1 || !id.startsWith("transit:")) return rows
+          if (ids.length === 1) return rows
           return rows.map(([service, route, times]): Timetable[number] => [
             service,
-            `${route} · Station ${id.split(":")[1]}`,
+            `${route} · ${id.startsWith("bus:") ? "Stop" : "Station"} ${id.split(":")[1]}`,
             times,
           ])
         }),
@@ -102,7 +117,7 @@ export async function showDepartures(popup: HTMLElement) {
       panel.textContent = "No scheduled times available for the next 24 hours."
       return
     }
-    if (popup.classList.contains("subway-popup")) return renderSubwayTimes(panel, times)
+    if (popup.classList.contains("station-popup")) return renderStationTimes(panel, times)
     const title = document.createElement("strong")
     title.textContent = "Scheduled departures · ET"
     panel.replaceChildren(title)

@@ -15,6 +15,7 @@ import {
   type RouteLayer,
 } from "./route-overlay"
 import { mobilityFile } from "./mobility"
+import { busDisplayName } from "./departures"
 
 type Transport = "parking" | "bus" | "transit" | RouteLayer
 type Row = [...LayerPoint, angle?: number]
@@ -75,9 +76,11 @@ export function isTransport(id: MapLayer): id is Transport {
     id === "subwayRoutes"
   )
 }
-function subwayPopup(items: Row[]) {
+/** Map markers and nearby results share the same stop IDs and timetable presentation. */
+export function transitStopPopup(mode: "bus" | "transit", items: Row[]) {
+  const bus = mode === "bus"
   const box = document.createElement("div")
-  box.className = "city-popup transport-popup subway-popup"
+  box.className = `city-popup transport-popup station-popup ${bus ? "bus-popup" : "subway-popup"}`
   const head = document.createElement("div")
   head.className = "station-head"
   const names = new Set<string>(),
@@ -86,20 +89,20 @@ function subwayPopup(items: Row[]) {
   const station = items[0]![4].startsWith("39hk-")
   const kind = document.createElement("span")
   kind.className = "station-kind"
-  kind.textContent = station ? "Subway station" : "Subway entrance"
+  kind.textContent = bus ? "Bus stop" : station ? "Subway station" : "Subway entrance"
   box.append(head, kind)
   for (const [, , , label, source] of items) {
     const [dataset, key] = source.split(" · ")
     const id = key!.split(":")[0]!
     const parts = label.split(" · ")
-    names.add(parts[0]!)
-    for (const route of parts.at(-1)!.split(" ")) routes.add(route)
-    registerStop(box, "transit", key!, label)
+    names.add(bus ? busDisplayName(parts[0]!).replaceAll("/", " / ") : parts[0]!)
+    for (const route of parts.at(-1)!.split(bus ? ", " : " ")) routes.add(route)
+    registerStop(box, mode, key!, label)
     const link = document.createElement("a")
     link.href = `https://data.ny.gov/d/${dataset}`
     link.target = "_blank"
     link.rel = "noreferrer"
-    link.textContent = `MTA station ${id} ↗`
+    link.textContent = `MTA ${bus ? "stop" : "station"} ${id} ↗`
     link.title = source
     links.set(id, link)
   }
@@ -110,12 +113,17 @@ function subwayPopup(items: Row[]) {
   for (const route of routes) {
     const badge = document.createElement("span")
     badge.textContent = route
-    badge.style.backgroundColor = subwayColor(route)
-    if (["N", "Q", "R", "W", "L", "G"].includes(route)) badge.style.color = "#111"
+    if (!bus) {
+      badge.style.backgroundColor = subwayColor(route)
+      if (["N", "Q", "R", "W", "L", "G"].includes(route)) badge.style.color = "#111"
+    }
     badges.append(badge)
   }
-  head.append(badges, title)
-  if (!station) {
+  if (bus) {
+    head.append(title)
+    box.insertBefore(badges, kind)
+  } else head.append(badges, title)
+  if (!bus && !station) {
     kind.className = "entrance-kind"
     kind.textContent = `Subway entrance · ${items[0]![3].split(" · ")[1]}`
   }
@@ -126,7 +134,7 @@ function subwayPopup(items: Row[]) {
   return box
 }
 function details(id: Transport, items: Row[], note: string) {
-  if (id === "transit") return subwayPopup(items)
+  if (id === "transit" || id === "bus") return transitStopPopup(id, items)
   const box = document.createElement("div")
   box.className = "city-popup transport-popup"
   const title = document.createElement("b")
@@ -143,8 +151,6 @@ function details(id: Transport, items: Row[], note: string) {
     p.append(label, document.createElement("br"), link)
     box.append(p)
   }
-  if (id === "bus")
-    for (const [, , , label, source] of items) registerStop(box, id, source.split(" · ")[1]!, label)
   box.append(id === "parking" ? "NYC DOT · Sign location only. Check posted rules." : note)
   return box
 }
