@@ -107,6 +107,23 @@ const buildingChoices = setupDiscovery(field, ({ address, addressVersion, addres
 )
 const choices: BuildingChoices = (bin, content) =>
   void buildingChoices(bin, origin.addressVersion, content)
+const dimensionStatus = el("dimension-status")
+const cityView = el("city-view") as HTMLButtonElement
+cityView.disabled = false
+cityView.onclick = () => {
+  dimensionStatus.textContent = "Loading the vector map…"
+}
+el("flat-view").onclick = () => dimensionStatus.replaceChildren()
+function flatMap(fallback = false) {
+  cityView.onclick = () => {
+    dimensionStatus.replaceChildren(
+      fallback ? "3D requires WebGL 2 and the vector map. " : "",
+      (el("flatbush-link") as HTMLTemplateElement).content.cloneNode(true),
+    )
+  }
+  if (fallback) cityView.click()
+  return leafletMap(choices)
+}
 const map =
   new URLSearchParams(location.search).get("map") === "vector"
     ? await import("./vector-map.js")
@@ -114,9 +131,9 @@ const map =
         .catch((error) => {
           console.warn("Vector map unavailable; using Leaflet", error)
           el("map").replaceChildren()
-          return leafletMap(choices)
+          return flatMap(true)
         })
-    : leafletMap(choices)
+    : flatMap()
 const topics = {
   noise: mapLayers.noise,
   illegal_parking: mapLayers.illegal_parking,

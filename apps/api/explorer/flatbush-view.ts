@@ -3,28 +3,20 @@ import type { Map } from "maplibre-gl"
 /** Limit the 3D preview to the high-detail interior of the local Flatbush tile pack. */
 export function setupFlatbushView(map: Map, credit: HTMLElement, refreshLayers: () => void) {
   const id = "flatbush-3d"
-  const control = document.createElement("div")
-  control.className = "maplibregl-ctrl maplibregl-ctrl-group map-dimension"
-  control.setAttribute("role", "group")
-  control.setAttribute("aria-label", "Map view")
-  const flat = document.createElement("button")
-  const city = document.createElement("button")
-  flat.textContent = "2D"
-  city.textContent = "3D"
-  flat.title = "Show the flat map"
-  city.title = "Show Flatbush in 3D"
-  const status = document.createElement("span")
-  status.setAttribute("role", "status")
-  control.append(flat, city, status)
-  map.addControl({ onAdd: () => control, onRemove: () => control.remove() }, "top-right")
+  const flat = document.getElementById("flat-view")!
+  const city = document.getElementById("city-view")!
+  const status = document.getElementById("dimension-status")!
+  const pending =
+    !!status.textContent || new URLSearchParams(location.search).get("flatbush") === "3d"
   const attribution = document.createElement("span")
   let revision = 0
-  function available() {
+  function inFlatbush() {
     const { lng, lat } = map.getCenter()
+    return Math.abs(lng + 73.96) < 0.019 && Math.abs(lat - 40.648) < 0.014
+  }
+  function available() {
     const minZoom = map.getContainer().clientWidth < 600 ? 14.8 : 15.5
-    return (
-      map.getZoom() >= minZoom && Math.abs(lng + 73.96) < 0.019 && Math.abs(lat - 40.648) < 0.014
-    )
+    return map.getZoom() >= minZoom && inFlatbush()
   }
   function state(active: boolean, message = "") {
     flat.setAttribute("aria-pressed", String(!active))
@@ -43,7 +35,13 @@ export function setupFlatbushView(map: Map, credit: HTMLElement, refreshLayers: 
   }
   flat.onclick = () => restore()
   city.onclick = async () => {
-    if (!available() || city.getAttribute("aria-pressed") === "true") return
+    if (city.getAttribute("aria-pressed") === "true") return
+    if (!inFlatbush()) {
+      const template = document.getElementById("flatbush-link") as HTMLTemplateElement
+      status.replaceChildren("3D is available in Flatbush. ", template.content.cloneNode(true))
+      return
+    }
+    if (!available()) map.jumpTo({ zoom: 17 })
     const request = ++revision
     state(true, "Loading 3D…")
     function failed(error: unknown) {
@@ -75,10 +73,11 @@ export function setupFlatbushView(map: Map, credit: HTMLElement, refreshLayers: 
     }
   }
   function update() {
-    control.hidden = !available()
-    if (control.hidden && city.getAttribute("aria-pressed") === "true") restore()
+    if (!available() && city.getAttribute("aria-pressed") === "true") restore()
+    if (inFlatbush() && status.querySelector("a")) status.replaceChildren()
   }
   state(false)
   update()
   map.on("moveend", update)
+  if (pending) city.click()
 }

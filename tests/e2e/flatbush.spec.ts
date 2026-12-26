@@ -4,6 +4,21 @@ test.beforeEach(() => {
   test.skip(!process.env.FLATBUSH_3D || !process.env.VECTOR_MAP)
 })
 
+test("3D stays discoverable outside Flatbush and on the fallback map", async ({ page }) => {
+  const city = page.getByRole("button", { name: "3D", exact: true })
+  await page.goto("/?map=vector", { waitUntil: "networkidle" })
+  await expect(city).toBeVisible({ timeout: 1500 })
+  await city.click()
+  await expect(page.getByRole("link", { name: "Open Flatbush preview" })).toBeVisible()
+  await page.route("**/nyc/vector.json", (route) => route.abort())
+  await page.goto("/?map=vector&fallback=1#view=40.64727,-73.96141,17", {
+    waitUntil: "networkidle",
+  })
+  await expect(city).toBeVisible()
+  await city.click()
+  await expect(page.locator(".map-dimension")).toContainText("WebGL")
+})
+
 test("Flatbush loads local 3D tiles on demand and retains the selected stop", async ({ page }) => {
   test.skip(!process.env.TRANSPORT)
   const tiles: string[] = []
