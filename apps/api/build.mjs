@@ -43,6 +43,7 @@ await Promise.all([
   }),
 ])
 await copyFile("explorer/index.html", "dist/public/index.html")
+await copyFile("explorer/mta-station.svg", "dist/public/mta-station.svg")
 await copyFile("explorer/nyc-nta-2020.bin", "dist/public/nyc-nta-2020.bin")
 await copyFile("node_modules/maplibre-gl/LICENSE.txt", "dist/public/maplibre-license.txt")
 for (const file of ["maplibre-gl-worker.mjs", "maplibre-gl-shared.mjs"])

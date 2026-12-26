@@ -238,6 +238,17 @@ function style(release: string): StyleSpecification {
         },
       },
       {
+        id: "mta-stations",
+        type: "symbol",
+        source: "reports",
+        filter: ["has", "station"],
+        layout: {
+          "icon-image": "mta-station",
+          "icon-allow-overlap": true,
+          "icon-ignore-placement": true,
+        },
+      },
+      {
         id: "report-counts",
         type: "symbol",
         source: "reports",
@@ -439,12 +450,20 @@ export async function vectorMap(
       )
       map.getSource<GeoJSONSource>("reports")!.setData({
         type: "FeatureCollection",
-        features: displayed.map(({ at, color, radius, weight, count, line }, id) => ({
+        features: displayed.map(({ at, color, radius, weight, count, line, station }, id) => ({
           type: "Feature",
           geometry: line
             ? { type: "LineString", coordinates: line.map(coords) }
             : { type: "Point", coordinates: coords(at) },
-          properties: { id, color, radius, weight, revision, ...(count ? { count } : {}) },
+          properties: {
+            id,
+            color,
+            radius,
+            weight,
+            revision,
+            ...(count ? { count } : {}),
+            ...(station ? { station } : {}),
+          },
         })),
       })
     })
@@ -595,6 +614,9 @@ export async function vectorMap(
     )
   }
   map.once("load", () => {
+    const logo = new Image()
+    logo.onload = () => map.addImage("mta-station", logo, { pixelRatio: 3 })
+    logo.src = "/mta-station.svg"
     loaded = true
     cityLayer = setupNyc3dView(map, credit, () => {
       if (!map.getLayer("nyc-3d") && popup.getElement()?.querySelector(".model-bin")) popup.remove()
@@ -609,10 +631,14 @@ export async function vectorMap(
   map.on("click", (event) => {
     if (!loaded) return
     const features = map.queryRenderedFeatures(event.point, {
-      layers: ["evidence", "sign-lines", "buildings"],
+      layers: ["mta-stations", "evidence", "sign-lines", "buildings"],
     })
     const hit = features[0]
-    if (hit?.layer.id === "evidence" || hit?.layer.id === "sign-lines") {
+    if (
+      hit?.layer.id === "mta-stations" ||
+      hit?.layer.id === "evidence" ||
+      hit?.layer.id === "sign-lines"
+    ) {
       if (hit.properties.revision !== revision) return
       const point = displayed[hit.properties.id]
       if (point)

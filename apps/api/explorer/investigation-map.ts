@@ -10,6 +10,7 @@ export type Position = { latitude: number; longitude: number }
 export type MapView = Position & { zoom: number }
 export const homeView: MapView = { latitude: 40.734, longitude: -73.977, zoom: 13 }
 export type MapEvidence = {
+  station?: boolean
   line?: Position[]
   at: Position
   popup: HTMLElement | (() => HTMLElement)
@@ -273,7 +274,21 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
           group.clearLayers()
           clearCredit(name)
         },
-        add({ at, color, radius, weight, popup, count, line }) {
+        add({ at, color, radius, weight, popup, count, line, station }) {
+          if (station) {
+            const marker = L.marker([at.latitude, at.longitude], {
+              alt: "MTA subway station",
+              icon: L.icon({
+                iconUrl: "/mta-station.svg",
+                iconSize: [24, 24],
+                iconAnchor: [12, 12],
+              }),
+            }).addTo(group)
+            marker.on("click", () =>
+              map.openPopup(typeof popup === "function" ? popup() : popup, marker.getLatLng()),
+            )
+            return
+          }
           if (line) {
             L.polyline(
               line.map((p) => L.latLng(p.latitude, p.longitude)),

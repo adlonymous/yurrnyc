@@ -186,7 +186,8 @@ export function setupTransport(map: InvestigationMap, selected: Set<MapLayer>) {
             const station = items.some((row) => row[4].startsWith("39hk-"))
             group.add({
               at,
-              color: station ? "#111111" : mapLayers[id][1],
+              station,
+              color: station ? "#0039a6" : mapLayers[id][1],
               radius: (station ? 7 : id === "bus" ? 3 : 5) + (zoom >= 16 ? 1 : 0),
               weight: id === "parking" ? 3 : 1.5,
               ...(angle === undefined ? {} : { line: signLine(at, angle) }),
