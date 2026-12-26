@@ -13,7 +13,7 @@ for (const vector of [false, true]) {
         waitUntil: "networkidle",
       })
       const box = (await page.locator("#map").boundingBox())!
-      const lanes = page.locator('.leaflet-mobility-lines-pane path[stroke="#c32233"]')
+      const lanes = page.locator('.leaflet-mobility-lines-pane path[stroke="#5724c7"]')
       const ordinaryStops = page.locator('.leaflet-overlay-pane path[fill="#a33700"]')
       const checkB103 = !vector && services === "B103"
       if (checkB103) {

@@ -22,7 +22,7 @@ The [layer policy](../apps/api/src/map-layer-policy.ts) assigns every selectable
 | Bus stops `bus` | MTA revenue stops allowing boarding | One dot per stop, with route names and stop ID. Schedule inventory only. |
 | Bus routes `busRoutes` | MTA bus route shapes | Lines along published paths. Shared segments list services. |
 | Bike lanes `bikeLanes` | Current DOT segments with protected or painted facilities in either direction | Green for protected lanes and paths, blue for conventional, curbside and buffered lanes. Protected takes priority on mixed segments. |
-| Dedicated bus lanes `busLanes` | DOT segments classified as Bus Lane | Red lines. Hours vary. Shared and unclassified segments excluded. Hide during stop selection. |
+| Dedicated bus lanes `busLanes` | DOT segments classified as Bus Lane | Thick violet lines. Hours vary. Shared and unclassified segments excluded. Hide during stop selection. |
 | Metered parking `meterZones` | DOT ParkNYC block faces | Purple lines at zoom 15+. Inspect rate and vehicle restrictions; never infer occupancy. |
 | Citi Bike `citiBike` | NYC District stations and recent GBFS counts | Blue for open docks, red for full, gray for unavailable. |
 | Basketball `basketball` | NYC Parks basketball facilities | Primary or additional sport. |

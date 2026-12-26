@@ -6,12 +6,13 @@ type Overlay = keyof typeof mobilityLayers | "recreation"
 type Line = [[number, number][], string, string, "Bus" | "Protected" | "Painted" | null]
 const paintedLaneColor = "#138cae"
 
-function laneKey(entries: [string, string][]) {
+function laneKey(entries: [string, string, number?][]) {
   const key = document.createElement("div")
   key.className = "lane-key"
-  for (const [label, color] of entries) {
+  for (const [label, color, width = 4] of entries) {
     const entry = document.createElement("span")
     entry.style.setProperty("--lane", color)
+    entry.style.setProperty("--lane-width", `${width}px`)
     entry.textContent = label
     key.append(entry)
   }
@@ -172,8 +173,8 @@ export function setupMobility(
     if (ids.includes("busLanes"))
       status.append(
         laneKey([
-          ["Bus route", mapLayers.busRoutes[1]],
-          ["Dedicated bus lane", mapLayers.busLanes[1]],
+          ["Bus route", mapLayers.busRoutes[1], 2.5],
+          ["Dedicated bus lane", mapLayers.busLanes[1], 5],
         ]),
       )
     if (ids.includes("bikeLanes"))

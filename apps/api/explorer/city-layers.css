@@ -574,7 +574,7 @@ main:not(.home) #locate {
 .lane-key span::before {
   content: "";
   width: 17px;
-  height: 4px;
+  height: var(--lane-width);
   background: var(--lane);
   border-radius: 2px;
 }
