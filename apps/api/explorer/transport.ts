@@ -187,7 +187,8 @@ export function setupTransport(
     group.clear()
     status.textContent = ""
     if (!ids.length) return
-    if (ids.includes("parking") && zoom < 15) status.textContent = "Zoom in to see parking signs"
+    if (ids.includes("parking") && zoom < 15)
+      status.textContent = "Zoom in to see parking signs and metered curbs"
     await Promise.all(
       ids.map(async (id) => {
         if (id === "parking" && zoom < 15) return

@@ -99,7 +99,13 @@ for (const vector of [false, true]) {
     }
     await page.goto(`${base}#view=40.647134,-73.961474,13&overlays=noise,sanitation`)
     await page.locator("#open-picker").click()
-    for (const name of ["Subway", "Bus", "Parking signs"])
+    await expect(
+      page
+        .locator("#city-options h3:has-text('Neighborhood conditions') + .city-layer-grid")
+        .getByRole("button", { name: "Illegal parking" }),
+    ).toBeVisible()
+    await expect(page.getByRole("button", { name: "Metered parking", exact: true })).toHaveCount(0)
+    for (const name of ["Subway", "Bus", "Parking"])
       await page.getByRole("button", { name, exact: true }).click()
     await page.keyboard.press("Escape")
     await page.reload({ waitUntil: "networkidle" })

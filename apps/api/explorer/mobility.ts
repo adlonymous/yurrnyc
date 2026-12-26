@@ -167,10 +167,16 @@ export function setupMobility(
     }
     group.clear()
     const messages: string[] = []
-    if (selected.has("meterZones") && zoom < 15) messages.push("Zoom in for metered parking")
     if (selected.has("citiBike"))
       messages.push("Citi Bike: blue = open docks, red = full, gray = unknown")
     status.replaceChildren()
+    if (ids.includes("meterZones") && zoom >= 15)
+      status.append(
+        laneKey([
+          ["Parking sign", mapLayers.parking[1], 3],
+          ["Metered curb", mapLayers.meterZones[1]],
+        ]),
+      )
     if (ids.includes("busLanes"))
       status.append(
         laneKey([

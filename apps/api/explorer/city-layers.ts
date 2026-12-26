@@ -23,12 +23,9 @@ const inventories = new Set<MapLayer>(["recreation", "amenities"])
 const root = "/nyc/layers"
 const el = (id: string) => document.getElementById(id)!
 const sections: [string, MapLayer[]][] = [
-  ["Neighborhood conditions", ["noise", "sanitation", "rodents", "incidents"]],
+  ["Neighborhood conditions", ["noise", "sanitation", "rodents", "incidents", "illegal_parking"]],
   ["Transit", ["transit", "bus", "bikeLanes"]],
-  [
-    "Parking & streets",
-    ["parking", "meterZones", "illegal_parking", "roadwork", "street_conditions", "construction"],
-  ],
+  ["Parking & streets", ["parking", "roadwork", "street_conditions", "construction"]],
   ["Parks & recreation", ["recreation", "basketball", "tennis", "pickleball", "volleyball"]],
   ["Housing", ["complaints", "violations"]],
 ]
@@ -144,8 +141,9 @@ export function setupCityLayers(
   const marketLegend = el("market-legend")
   const components = new Set<MapLayer>()
   const focusedBusRoutes = new Set<string>()
-  const updateTransport = setupTransport(map, components, focusedBusRoutes)
+  // Draw metered curbs beneath the shorter sign marks in the vector evidence source.
   const updateMobility = setupMobility(map, components, focusedBusRoutes)
+  const updateTransport = setupTransport(map, components, focusedBusRoutes)
   map.onBusFocus((services) => {
     focusedBusRoutes.clear()
     for (const service of services) focusedBusRoutes.add(service)
@@ -264,7 +262,9 @@ export function setupCityLayers(
             ? "Bus"
             : id === "bikeLanes"
               ? "Bike"
-              : description
+              : id === "parking"
+                ? "Parking"
+                : description
       const option = document.createElement("button")
       option.style.setProperty("--route", color)
       const preview = text("span", letter)
@@ -299,7 +299,7 @@ export function setupCityLayers(
       el("city-options").append(
         text(
           "p",
-          "Dots mark entrances and stops. Tap a route for services. Zoom in for short blue parking sign marks. Check posted curb rules.",
+          "Parking shows blue sign marks and purple metered curbs. Zoom in and tap either for details.",
         ),
       )
   }
@@ -542,6 +542,7 @@ export function setupCityLayers(
     }
     if (selected.has("transit")) components.add("subwayRoutes")
     if (selected.has("bikeLanes")) components.add("citiBike")
+    if (selected.has("parking")) components.add("meterZones")
     void updateSites()
     void updateTransport()
     void updateMobility()
@@ -610,6 +611,7 @@ export function setupCityLayers(
         ["busLanes", "bus"],
         ["subwayRoutes", "transit"],
         ["citiBike", "bikeLanes"],
+        ["meterZones", "parking"],
       ])
       for (const key of value?.split(",") ?? []) {
         const id = legacy.get(key) ?? key

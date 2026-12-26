@@ -100,8 +100,10 @@ for (const vector of [false, true])
       ["basketball", "40.5195274,-74.1862863", "Basketball court"],
       ["bikeLanes", "40.731451,-73.982485", "Protected"],
       ["bikeLanes", "40.678162,-73.996129", "Painted bike lane"],
-      ["meterZones", "40.707649,-74.008276", "Commercial"],
-      ["meterZones", "40.703702,-74.008611", "ParkNYC 100033"],
+      // The sign sits above the metered line. Tap farther along the same curb for rates.
+      ["meterZones", "40.707649,-74.008276", "PS-43D"],
+      ["meterZones", "40.707439,-74.008477", "Commercial"],
+      ["parking", "40.703414,-74.008287", "ParkNYC 100033"],
       ["bus", "40.674453,-73.969832", "Bus Lane"],
       ["bikeLanes", "40.851788,-73.916418", "7 open docks"],
       ["bus", "40.686974,-73.990228", "B65"],
@@ -112,6 +114,10 @@ for (const vector of [false, true])
         waitUntil: "networkidle",
       })
       const map = (await page.locator("#map").boundingBox())!
+      if (id === "parking" || id === "meterZones") {
+        await expect(page.locator(".lane-key span")).toHaveText(["Parking sign", "Metered curb"])
+        await expect(page.locator("#layer-count")).toHaveText("1")
+      }
       if (id === "bus") await expect(page.locator(".lane-key")).toContainText("Dedicated bus lane")
       if (id === "bikeLanes")
         await expect(page.locator(".lane-key span")).toHaveText([
