@@ -101,6 +101,7 @@ for (const vector of [false, true])
       ["bikeLanes", "40.731451,-73.982485", "Protected"],
       ["bikeLanes", "40.678162,-73.996129", "Painted bike lane"],
       ["meterZones", "40.707649,-74.008276", "Commercial"],
+      ["meterZones", "40.703702,-74.008611", "ParkNYC 100033"],
       ["bus", "40.674453,-73.969832", "Bus Lane"],
       ["bikeLanes", "40.851788,-73.916418", "7 open docks"],
       ["bus", "40.686974,-73.990228", "B65"],
@@ -121,6 +122,14 @@ for (const vector of [false, true])
         await page.mouse.click(map.x + map.width / 2, map.y + map.height / 2)
         await expect(page.locator(".transport-popup")).toContainText(expected, { timeout: 700 })
       }).toPass({ timeout: 5500 })
+      if (expected === "ParkNYC 100033") {
+        const rules = page.locator(".meter-curb .curb-rule")
+        await expect(rules).toHaveCount(2)
+        await expect(rules.first()).toContainText("All vehicles")
+        await expect(rules.first()).toContainText("$5.50")
+        await expect(rules.last()).toContainText("Commercial only")
+        await expect(rules.last()).toContainText("$7.00")
+      }
       if (id === "transit" || expected === "B65")
         await expect(page.locator(".departures time").first()).toHaveText(/8:\d\d AM/)
       if (expected === "B65") {

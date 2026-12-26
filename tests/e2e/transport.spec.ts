@@ -76,6 +76,14 @@ for (const vector of [false, true]) {
         await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
         await expect(page.locator(".transport-popup")).toContainText(expected!, { timeout: 500 })
       }).toPass({ timeout: 5000 })
+      if (id === "parking") {
+        const curb = page.locator(".curb-popup")
+        await expect(curb.locator(".station-head")).toContainText("North side")
+        await expect(curb.locator(".curb-hours")).toHaveText("Monday, Thursday · 11:30 AM–1 PM")
+        await curb.locator("summary").click()
+        await expect(curb.locator("details p")).toBeVisible()
+        await expect(curb.locator("details small")).toContainText("PS-16B")
+      }
       await page.goto("about:blank")
     }
     await page.goto(`${base}#view=40.647134,-73.961474,13&overlays=noise,sanitation`)

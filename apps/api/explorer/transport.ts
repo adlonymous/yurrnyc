@@ -15,6 +15,7 @@ import {
   type RouteLayer,
 } from "./route-overlay"
 import { mobilityFile } from "./mobility"
+import { appendParkingSign } from "./curb-details"
 import { busDisplayName } from "./departures"
 
 type Transport = "parking" | "bus" | "transit" | RouteLayer
@@ -133,25 +134,10 @@ export function transitStopPopup(mode: "bus" | "transit", items: Row[]) {
   box.append(foot)
   return box
 }
-function details(id: Transport, items: Row[], note: string) {
+function details(id: "bus" | "transit" | "parking", items: Row[]) {
   if (id === "transit" || id === "bus") return transitStopPopup(id, items)
   const box = document.createElement("div")
-  box.className = "city-popup transport-popup"
-  const title = document.createElement("b")
-  title.textContent = mapLayers[id][0]
-  box.append(title)
-  for (const [, , , label, source] of items) {
-    const p = document.createElement("p"),
-      link = document.createElement("a")
-    link.href = `https://${id === "parking" ? "data.cityofnewyork.us" : "data.ny.gov"}/d/${source.split(" ")[0]}`
-    link.target = "_blank"
-    link.rel = "noreferrer"
-    link.textContent = source
-    link.title = source
-    p.append(label, document.createElement("br"), link)
-    box.append(p)
-  }
-  box.append(id === "parking" ? "NYC DOT · Sign location only. Check posted rules." : note)
+  for (const [, , , label, source] of items) appendParkingSign(box, label, source)
   return box
 }
 /** Load parking detail only at street zoom. Ignore stale viewport responses. */
@@ -278,7 +264,7 @@ export function setupTransport(
                 ? { color: "#fff", stroke: mapLayers.bus[1], radius: 5, weight: 2.5 }
                 : {}),
               ...(angle === undefined ? {} : { line: signLine(at, angle) }),
-              popup: () => details(id, items, manifest.note),
+              popup: () => details(id, items),
             })
           }
         } catch {

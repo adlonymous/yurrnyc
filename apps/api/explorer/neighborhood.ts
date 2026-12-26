@@ -1,5 +1,6 @@
 import type { InvestigationMap } from "./investigation-map"
 import { parkingLine } from "./transport"
+import { appendParkingSign } from "./curb-details"
 import { registerStop } from "./route-overlay"
 import { mapLayers as labels } from "../src/map-layers"
 import {
@@ -195,7 +196,9 @@ export function renderNeighborhood(
               "span",
               `${item.date ? item.date + " · " : ""}${item.detail} · ${item.source} #${item.sourceId}`,
             )
-            point.append(title.cloneNode(true), text("p", detail.textContent!))
+            if (layer === "parking")
+              appendParkingSign(point, `${item.title} · ${item.detail}`, item.sourceId)
+            else point.append(title.cloneNode(true), text("p", detail.textContent!))
             row.append(title, detail)
             row.onclick = () => {
               map.locate(item, point)

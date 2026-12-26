@@ -1,9 +1,10 @@
 import { mapLayers, mobilityLayers, type MapLayer } from "../src/map-layers"
 import { mapLayerPolicy } from "../src/map-layer-policy"
 import type { InvestigationMap } from "./investigation-map"
+import { meterCurbPopup, type MeterCurb } from "./curb-details"
 
 type Overlay = keyof typeof mobilityLayers | "recreation"
-type Line = [[number, number][], string, string, "Bus" | "Protected" | "Painted" | null]
+type Line = [[number, number][], string | MeterCurb, string, "Bus" | "Protected" | "Painted" | null]
 const paintedLaneColor = "#138cae"
 
 function laneKey(entries: [string, string, number?][]) {
@@ -220,14 +221,18 @@ export function setupMobility(
                       ? 2
                       : 4,
                 popup: () =>
-                  details(
-                    id === "bikeLanes" && lane ? `${lane} bike lane` : label,
-                    [
-                      name,
-                      id === "meterZones" ? "Check posted signs. No occupancy data." : "NYC DOT",
-                    ],
-                    ref,
-                  ),
+                  typeof name !== "string"
+                    ? meterCurbPopup(name)
+                    : details(
+                        id === "bikeLanes" && lane ? `${lane} bike lane` : label,
+                        [
+                          name,
+                          id === "meterZones"
+                            ? "Check posted signs. No occupancy data."
+                            : "NYC DOT",
+                        ],
+                        ref,
+                      ),
               })
             }
           } else if (id === "recreation") {

@@ -122,18 +122,37 @@ for dataset, name, note in [
                 r.get("hours"),
             )
         else:
-            title = label(
-                r.get("on_street"),
-                r.get("side_of_st"),
-                r.get("vehicle_ty"),
-                r.get("all_vehicl"),
-                r.get("all_vehi_1"),
-                r.get("all_vehi_2"),
-                "Commercial" if r.get("commercial") not in (None, "N/A") else None,
-                r.get("commercial"),
-                r.get("commerci_1"),
-                r.get("commerci_2"),
-            )
+            rules = []
+            for vehicle, limit, hours, rates in [
+                ("All vehicles", "all_vehicl", "all_vehi_1", "all_vehi_2"),
+                (
+                    "Commercial only"
+                    if r["vehicle_ty"].startswith("Dual")
+                    else r["vehicle_ty"],
+                    "commercial",
+                    "commerci_1",
+                    "commerci_2",
+                ),
+            ]:
+                if any(r.get(k) not in (None, "N/A") for k in (limit, hours, rates)):
+                    rules.append(
+                        {
+                            "vehicle": vehicle,
+                            "limit": r.get(limit),
+                            "hours": r.get(hours),
+                            "rates": r.get(rates),
+                        }
+                    )
+            if not rules:
+                raise ValueError(f"Missing ParkNYC rules: {r['pay_by_cel']}")
+            title = {
+                "street": r["on_street"],
+                "side": r["side_of_st"],
+                "from": r.get("from_stree"),
+                "to": r.get("to_street"),
+                "zone": r["pay_by_cel"],
+                "rules": rules,
+            }
         for line in r["the_geom"]["coordinates"]:
             if len(line) < 2 or not all(
                 -74.4 < x < -73.5 and 40.3 < y < 41.1 for x, y in line
