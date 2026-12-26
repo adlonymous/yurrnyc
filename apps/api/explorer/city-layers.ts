@@ -31,10 +31,11 @@ const sections: [string, MapLayer[]][] = [
     ["noise", "sanitation", "rodents", "incidents", "illegal_parking", "street_conditions"],
   ],
   ["Transit", ["transit", "bus", "bikeLanes", "parking"]],
-  ["Parks & recreation", parkLayers],
+  ["Recreation", ["recreation"]],
   ["Housing", ["complaints", "violations"]],
 ]
 const overlayLabels: Partial<Record<MapLayer, string>> = {
+  recreation: "Parks & facilities",
   transit: "Subway",
   bus: "Bus",
   bikeLanes: "Bike",
@@ -190,16 +191,32 @@ export function setupCityLayers(
   offenseField.className = "overlay-filter"
   offenseField.id = "offense-filter"
   offenseField.append(crime)
-  const parkOptions = document.createElement("div")
+  const parkOptions = document.createElement("details")
   parkOptions.id = "park-options"
-  const parks = document.createElement("button")
-  parks.id = "toggle-parks"
-  parks.setAttribute("aria-controls", parkOptions.id)
+  const facilitySummary = document.createElement("summary")
+  const facilitySelection = document.createElement("span")
+  facilitySummary.append(facilitySelection, createElement(ChevronDown, { width: 16, height: 16 }))
+  parkOptions.append(facilitySummary)
   const parksActive = () => parkLayers.some((id) => selected.has(id))
-  parks.onclick = () => {
-    if (parksActive()) for (const id of parkLayers) selected.delete(id)
-    else selected.add("recreation")
-    refresh()
+  const facilityInputs = new Map<MapLayer, HTMLInputElement>()
+  for (const id of parkLayers) {
+    const input = document.createElement("input")
+    input.type = "checkbox"
+    input.onchange = () => {
+      if (id === "recreation") {
+        for (const layer of parkLayers) selected.delete(layer)
+      } else {
+        selected.delete("recreation")
+        if (input.checked) selected.add(id)
+        else selected.delete(id)
+      }
+      if (!parksActive()) selected.add("recreation")
+      refresh()
+    }
+    facilityInputs.set(id, input)
+    const row = document.createElement("label")
+    row.append(input, mapLayers[id][0])
+    parkOptions.append(row)
   }
   // Legacy shared amenity links retain their original presentation.
   const usesHeat = (id: MapLayer) => mapLayerPolicy[id].geometry === "area"
@@ -232,6 +249,8 @@ export function setupCityLayers(
   switcher.onchange = () => switchAxis(switcher, 2)
   second.onchange = () => switchAxis(second, 1)
   const layerHelp: Partial<Record<MapLayer, string>> = {
+    recreation:
+      "Choose one or more facility types. Dots show approximate locations, not entrances or court conditions.",
     incidents:
       "Filter by offense category. NYPD reports through Sep 2026 use approximate locations.",
     rodents:
@@ -306,6 +325,7 @@ export function setupCityLayers(
   window.addEventListener("resize", hideTip)
   function show(open: boolean) {
     hideTip()
+    parkOptions.open = false
     if (open && selected.has("incidents")) loadOffenses()
     if (open) stopPlayback()
     if (open) intro.hidden = true
@@ -357,7 +377,7 @@ export function setupCityLayers(
     }
   }
   for (const [name, ids] of sections) {
-    const options = ids === parkLayers ? parkOptions : document.createElement("div")
+    const options = document.createElement("div")
     options.className = "city-layer-grid"
     for (const id of ids) {
       const [description, color, letter] = mapLayers[id]
@@ -370,17 +390,15 @@ export function setupCityLayers(
       option.onclick = () => {
         if (usesHeat(id) && !selected.has(id)) market.value = ""
         if (id === "recreation") {
+          const enable = !parksActive()
           for (const layer of parkLayers) selected.delete(layer)
-          selected.add(id)
-        } else {
-          if (selected.has(id)) selected.delete(id)
-          else selected.add(id)
-          if (ids === parkLayers) {
-            selected.delete("recreation")
-            if (!parksActive()) selected.add("recreation")
-          }
-        }
+          if (enable) selected.add(id)
+          parkOptions.open = enable
+        } else if (selected.has(id)) selected.delete(id)
+        else selected.add(id)
         refresh()
+        if (id === "recreation" && parkOptions.open)
+          parkOptions.scrollIntoView({ block: "nearest" })
       }
       controls.set(id, option)
       const help = layerHelp[id]
@@ -394,18 +412,11 @@ export function setupCityLayers(
       } else options.append(option)
     }
     const heading = text("h3", name)
-    if (ids === parkLayers) {
-      parks.append(name, createElement(ChevronDown, { width: 16, height: 16 }))
-      heading.replaceChildren(parks)
-      heading.append(
-        infoButton(
-          "parks",
-          name,
-          "Turn on all parks or narrow the map to one or more sports. Dots show approximate facility locations. Turn off Parks & recreation to clear them.",
-        ),
-      )
-    }
     el("city-options").append(heading, options)
+    if (ids.includes("recreation")) {
+      controls.get("recreation")!.setAttribute("aria-controls", parkOptions.id)
+      cityOptions.append(parkOptions)
+    }
     if (ids.includes("incidents")) {
       controls.get("incidents")!.setAttribute("aria-controls", offenseField.id)
       cityOptions.append(offenseField)
@@ -662,13 +673,18 @@ export function setupCityLayers(
       control.selectedIndex = ids.length - (control === second || pair.hidden ? 1 : 2)
       control.disabled = ids.length <= 2
     }
+    const facilities = parkLayers.filter((id) => selected.has(id))
     for (const [id, option] of controls)
-      option.setAttribute("aria-pressed", String(selected.has(id)))
+      option.setAttribute(
+        "aria-pressed",
+        String(id === "recreation" ? parksActive() : selected.has(id)),
+      )
     if (offenseField.hidden && selected.has("incidents") && !picker.hidden) loadOffenses()
     offenseField.hidden = !selected.has("incidents")
     parkOptions.hidden = !parksActive()
-    parks.setAttribute("aria-expanded", String(!parkOptions.hidden))
-    const count = selected.size + Number(!!market.value)
+    for (const [id, input] of facilityInputs) input.checked = selected.has(id)
+    facilitySelection.textContent = facilities.map((id) => mapLayers[id][0]).join(", ")
+    const count = selected.size - Math.max(0, facilities.length - 1) + Number(!!market.value)
     el("layer-count").textContent = count ? String(count) : ""
     const metric = streetMetric(market.value)
     if (metric) setMonth(month.value)

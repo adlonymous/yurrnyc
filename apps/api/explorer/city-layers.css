@@ -588,19 +588,44 @@ main:not(.home) #locate {
   font-size: 15px;
   font-weight: 760;
 }
-#toggle-parks {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font: inherit;
-  vertical-align: middle;
-  min-height: 32px;
+#park-options {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  font-size: 13px;
 }
-#toggle-parks[aria-expanded="true"] svg {
+#park-options summary,
+#park-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  min-height: 38px;
+  cursor: pointer;
+}
+#park-options summary {
+  justify-content: space-between;
+  font-weight: 600;
+}
+#park-options summary::-webkit-details-marker {
+  display: none;
+}
+#park-options[open] svg {
   transform: rotate(180deg);
 }
+#park-options label {
+  border-top: 1px solid var(--line);
+}
+#park-options label:hover {
+  background: #f5f5f5;
+}
+#park-options input {
+  accent-color: var(--ink);
+  margin: 0;
+  width: 16px;
+  height: 16px;
+}
 #city-options .overlay-filter[hidden],
-#city-options .city-layer-grid[hidden] {
+#park-options[hidden] {
   display: none;
 }
 #city-options .overlay-filter {
