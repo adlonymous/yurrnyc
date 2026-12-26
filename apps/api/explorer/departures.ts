@@ -46,7 +46,13 @@ export async function showDepartures(popup: HTMLElement) {
         ids.map(async (id) => {
           const shard = Number(id.split(":")[1]) % 256
           const file = await mobilityFile<Record<string, Timetable>>(`times-${shard}.bin`)
-          return file[id] ?? []
+          const rows = file[id] ?? []
+          if (ids.length === 1 || !id.startsWith("transit:")) return rows
+          return rows.map(([service, route, times]): Timetable[number] => [
+            service,
+            `${route} · Station ${id.split(":")[1]}`,
+            times,
+          ])
         }),
       ),
     ])

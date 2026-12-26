@@ -31,6 +31,7 @@ export type InvestigationMap = {
   investigate(at: Position, address: string, bin: string): void
   showRadius(meters: number | null): void
   worldPixels(): number
+  screenPoint(at: Position): { x: number; y: number }
   recenter(): void
   locate(at: Position, popup: HTMLElement): void
   group(name: string): { clear(): void; add(point: MapEvidence): void }
@@ -220,6 +221,9 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
         .addTo(overlays)
         .bindTooltip(tooltip)
     },
+    screenPoint(at) {
+      return map.latLngToContainerPoint([at.latitude, at.longitude])
+    },
     worldPixels() {
       return 256 * 2 ** map.getZoom()
     },
@@ -280,8 +284,8 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
               alt: "MTA subway station",
               icon: L.icon({
                 iconUrl: "/mta-station.svg",
-                iconSize: [24, 24],
-                iconAnchor: [12, 12],
+                iconSize: [radius * 2, radius * 2],
+                iconAnchor: [radius, radius],
               }),
             }).addTo(group)
             marker.on("click", () =>

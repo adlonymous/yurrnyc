@@ -75,7 +75,9 @@ function details(id: Transport, items: Row[], note: string) {
   title.textContent =
     id === "transit"
       ? items[0]![4].startsWith("39hk-")
-        ? "Subway station"
+        ? items.length > 1
+          ? "Subway stations"
+          : "Subway station"
         : "Subway entrance"
       : mapLayers[id][0]
   box.append(title)
@@ -90,8 +92,9 @@ function details(id: Transport, items: Row[], note: string) {
     link.title = source
     p.append(label, document.createElement("br"), link)
     box.append(p)
-    if (id === "bus" || id === "transit") registerStop(box, id, source.split(" · ")[1]!, label)
   }
+  if (id === "bus" || id === "transit")
+    for (const [, , , label, source] of items) registerStop(box, id, source.split(" · ")[1]!, label)
   box.append(
     id === "parking"
       ? "NYC DOT · Sign location only. Check posted rules."
@@ -164,7 +167,9 @@ export function setupTransport(map: InvestigationMap, selected: Set<MapLayer>) {
           const data = await Promise.all(tiles.map(rows))
           if (id === "transit") {
             try {
-              data.push(await mobilityFile<Row[]>("stations.bin"))
+              const stations = await mobilityFile<Row[]>("stations.bin")
+              if (zoom < 15) data.length = 0
+              data.push(stations)
             } catch {
               if (current === generation) status.textContent = "Subway station points unavailable"
             }
@@ -180,16 +185,30 @@ export function setupTransport(map: InvestigationMap, selected: Set<MapLayer>) {
               items.push(row)
               sites.set(key, items)
             }
+          const stationRadius = Math.max(6, Math.min(9, Math.round(zoom) - 7))
+          const logos: { x: number; y: number; items: Row[] }[] = []
           for (const items of sites.values()) {
             const [latitude, longitude, , , , angle] = items[0]!
             const at = { latitude, longitude }
             const station = items.some((row) => row[4].startsWith("39hk-"))
+            if (station) {
+              // Keep the first station's real position and include nearby platforms in its popup.
+              const { x, y } = map.screenPoint(at)
+              const overlap = logos.find(
+                (logo) => Math.hypot(logo.x - x, logo.y - y) < stationRadius * 2 + 3,
+              )
+              if (overlap) {
+                overlap.items.push(...items)
+                continue
+              }
+              logos.push({ x, y, items })
+            }
             group.add({
               at,
               station,
               color: station ? "#0039a6" : mapLayers[id][1],
-              radius: (station ? 7 : id === "bus" ? 3 : 5) + (zoom >= 16 ? 1 : 0),
-              weight: id === "parking" ? 3 : 1.5,
+              radius: station ? stationRadius : (id === "bus" ? 3 : 5) + (zoom >= 16 ? 1 : 0),
+              weight: station ? 0 : id === "parking" ? 3 : 1.5,
               ...(angle === undefined ? {} : { line: signLine(at, angle) }),
               popup: () => details(id, items, manifest.note),
             })

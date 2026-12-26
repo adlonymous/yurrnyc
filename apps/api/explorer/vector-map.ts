@@ -228,7 +228,7 @@ function style(release: string): StyleSpecification {
       {
         id: "evidence",
         type: "circle",
-        filter: ["==", ["geometry-type"], "Point"],
+        filter: ["all", ["==", ["geometry-type"], "Point"], ["!", ["has", "station"]]],
         source: "reports",
         paint: {
           "circle-color": ["get", "color"],
@@ -244,6 +244,7 @@ function style(release: string): StyleSpecification {
         filter: ["has", "station"],
         layout: {
           "icon-image": "mta-station",
+          "icon-size": ["/", ["get", "radius"], 12],
           "icon-allow-overlap": true,
           "icon-ignore-placement": true,
         },
@@ -769,6 +770,9 @@ export async function vectorMap(
           .addTo(map),
       )
       this.showRadius(null)
+    },
+    screenPoint(at) {
+      return map.project(coords(at))
     },
     worldPixels() {
       return 512 * 2 ** map.getZoom()
