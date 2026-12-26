@@ -588,6 +588,21 @@ main:not(.home) #locate {
   font-size: 15px;
   font-weight: 760;
 }
+#toggle-parks {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  vertical-align: middle;
+  min-height: 32px;
+}
+#toggle-parks[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+#city-options .overlay-filter[hidden],
+#city-options .city-layer-grid[hidden] {
+  display: none;
+}
 #city-options .overlay-filter {
   display: block;
   margin-top: 12px;

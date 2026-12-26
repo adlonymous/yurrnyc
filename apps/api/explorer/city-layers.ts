@@ -1,4 +1,4 @@
-import { createElement, Info } from "lucide"
+import { ChevronDown, createElement, Info } from "lucide"
 import {
   mapLayers,
   cellsPerDegree,
@@ -24,13 +24,14 @@ import { historyMonths, marketMetrics, streetMetric, saleTypes } from "../src/st
 const inventories = new Set<MapLayer>(["recreation"])
 const root = "/nyc/layers"
 const el = (id: string) => document.getElementById(id)!
+const parkLayers: MapLayer[] = ["recreation", "basketball", "tennis", "pickleball", "volleyball"]
 const sections: [string, MapLayer[]][] = [
   [
     "Neighborhood conditions",
     ["noise", "sanitation", "rodents", "incidents", "illegal_parking", "street_conditions"],
   ],
   ["Transit", ["transit", "bus", "bikeLanes", "parking"]],
-  ["Parks & recreation", ["recreation", "basketball", "tennis", "pickleball", "volleyball"]],
+  ["Parks & recreation", parkLayers],
   ["Housing", ["complaints", "violations"]],
 ]
 const overlayLabels: Partial<Record<MapLayer, string>> = {
@@ -185,11 +186,20 @@ export function setupCityLayers(
     market.value = ""
     refresh()
   }
-  function filter(label: string, select: HTMLSelectElement) {
-    const field = text("label", label)
-    field.className = "overlay-filter"
-    field.append(select)
-    el("city-options").append(field)
+  const offenseField = text("label", "Offense category")
+  offenseField.className = "overlay-filter"
+  offenseField.id = "offense-filter"
+  offenseField.append(crime)
+  const parkOptions = document.createElement("div")
+  parkOptions.id = "park-options"
+  const parks = document.createElement("button")
+  parks.id = "toggle-parks"
+  parks.setAttribute("aria-controls", parkOptions.id)
+  const parksActive = () => parkLayers.some((id) => selected.has(id))
+  parks.onclick = () => {
+    if (parksActive()) for (const id of parkLayers) selected.delete(id)
+    else selected.add("recreation")
+    refresh()
   }
   // Legacy shared amenity links retain their original presentation.
   const usesHeat = (id: MapLayer) => mapLayerPolicy[id].geometry === "area"
@@ -222,6 +232,8 @@ export function setupCityLayers(
   switcher.onchange = () => switchAxis(switcher, 2)
   second.onchange = () => switchAxis(second, 1)
   const layerHelp: Partial<Record<MapLayer, string>> = {
+    incidents:
+      "Filter by offense category. NYPD reports through Sep 2026 use approximate locations.",
     rodents:
       "Each tax lot shows its latest recorded visit in the selected period. Tap for history. Unshaded lots lack matched visits. Results don’t establish current conditions.",
     street_conditions:
@@ -294,7 +306,7 @@ export function setupCityLayers(
   window.addEventListener("resize", hideTip)
   function show(open: boolean) {
     hideTip()
-    if (open) loadOffenses()
+    if (open && selected.has("incidents")) loadOffenses()
     if (open) stopPlayback()
     if (open) intro.hidden = true
     picker.hidden = !open
@@ -345,7 +357,7 @@ export function setupCityLayers(
     }
   }
   for (const [name, ids] of sections) {
-    const options = document.createElement("div")
+    const options = ids === parkLayers ? parkOptions : document.createElement("div")
     options.className = "city-layer-grid"
     for (const id of ids) {
       const [description, color, letter] = mapLayers[id]
@@ -357,8 +369,17 @@ export function setupCityLayers(
       option.append(preview, label)
       option.onclick = () => {
         if (usesHeat(id) && !selected.has(id)) market.value = ""
-        if (selected.has(id)) selected.delete(id)
-        else selected.add(id)
+        if (id === "recreation") {
+          for (const layer of parkLayers) selected.delete(layer)
+          selected.add(id)
+        } else {
+          if (selected.has(id)) selected.delete(id)
+          else selected.add(id)
+          if (ids === parkLayers) {
+            selected.delete("recreation")
+            if (!parksActive()) selected.add("recreation")
+          }
+        }
         refresh()
       }
       controls.set(id, option)
@@ -373,15 +394,22 @@ export function setupCityLayers(
       } else options.append(option)
     }
     const heading = text("h3", name)
-    if (ids.includes("recreation"))
+    if (ids === parkLayers) {
+      parks.append(name, createElement(ChevronDown, { width: 16, height: 16 }))
+      heading.replaceChildren(parks)
       heading.append(
         infoButton(
           "parks",
           name,
-          "Select one or more sports. Dots show approximate facility locations, not entrances or court condition.",
+          "Turn on all parks or narrow the map to one or more sports. Dots show approximate facility locations. Turn off Parks & recreation to clear them.",
         ),
       )
+    }
     el("city-options").append(heading, options)
+    if (ids.includes("incidents")) {
+      controls.get("incidents")!.setAttribute("aria-controls", offenseField.id)
+      cityOptions.append(offenseField)
+    }
   }
   const housingHeading = text("h3", "Housing market")
   housingHeading.append(
@@ -391,16 +419,7 @@ export function setupCityLayers(
       "StreetEasy has its own monthly timeline. Zillow shows November 2026. Turn off market shading to restore other heatmaps.",
     ),
   )
-  const filtersHeading = text("h3", "Advanced filters")
-  filtersHeading.append(
-    infoButton(
-      "filters",
-      "Advanced filters",
-      "Choosing a category turns on Crime reports. NYPD reports through Sep 2026 use approximate locations.",
-    ),
-  )
-  el("city-options").append(housingHeading, market, filtersHeading)
-  filter("Offense category", crime)
+  el("city-options").append(housingHeading, market)
   async function read<T extends LayerCell | LayerPoint>(path: string, signal: AbortSignal) {
     const previous = cache.get(path)
     if (previous) return previous as T[]
@@ -645,6 +664,10 @@ export function setupCityLayers(
     }
     for (const [id, option] of controls)
       option.setAttribute("aria-pressed", String(selected.has(id)))
+    if (offenseField.hidden && selected.has("incidents") && !picker.hidden) loadOffenses()
+    offenseField.hidden = !selected.has("incidents")
+    parkOptions.hidden = !parksActive()
+    parks.setAttribute("aria-expanded", String(!parkOptions.hidden))
     const count = selected.size + Number(!!market.value)
     el("layer-count").textContent = count ? String(count) : ""
     const metric = streetMetric(market.value)

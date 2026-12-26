@@ -13,7 +13,7 @@ test("layer help stays inside the picker without selecting overlays", async ({ p
     "Parking",
     "Parks & recreation",
     "Housing market",
-    "Advanced filters",
+    "Crime reports",
   ]) {
     const button = page.getByRole("button", { name: `About ${name}`, exact: true })
     await button.click()
@@ -76,12 +76,16 @@ test("offense, transit and court choices survive a reload", async ({ page }) => 
   const conditions = page.locator("#city-options h3").filter({ hasText: "Neighborhood conditions" })
   const reports = conditions
     .locator("+ .city-layer-grid")
-    .getByRole("button", { name: "Crime reports" })
+    .getByRole("button", { name: "Crime reports", exact: true })
   await expect(reports).toHaveAttribute("aria-pressed", "false")
-  await expect(page.locator("#city-options h3").last()).toHaveText("Advanced filters")
-  await expect(page.locator("#city-options h3:last-of-type + label select")).toHaveAccessibleName(
-    "Offense category",
-  )
+  const parks = page.getByRole("button", { name: "Parks & recreation", exact: true })
+  await expect(page.getByLabel("Offense category")).toBeHidden()
+  await expect(page.locator("#park-options")).toBeHidden()
+  await reports.click()
+  await expect(page.getByLabel("Offense category")).toBeVisible()
+  await reports.click()
+  await expect(page.getByLabel("Offense category")).toBeHidden()
+  await reports.click()
   await page.getByLabel("Offense category").selectOption("BURGLARY")
   await expect(reports).toHaveAttribute("aria-pressed", "true")
   const streets = conditions
@@ -99,9 +103,13 @@ test("offense, transit and court choices survive a reload", async ({ page }) => 
   await expect(
     page.getByRole("button", { name: /^(Street work|Street & sidewalk|Construction permits)$/ }),
   ).toHaveCount(0)
+  await parks.press("Enter")
+  const allParks = page.getByRole("button", { name: "All parks & facilities" })
+  await expect(allParks).toHaveAttribute("aria-pressed", "true")
   for (const name of ["Basketball", "Tennis", "Bike", "Bus"]) {
     await page.getByRole("button", { name, exact: true }).click()
   }
+  await expect(allParks).toHaveAttribute("aria-pressed", "false")
   await expect(page.getByLabel(/Schedule sample/)).toHaveCount(0)
   await expect(page.getByRole("button", { name: /Handball|Netball|Bocce/ })).toHaveCount(0)
   await page.keyboard.press("Escape")
@@ -112,8 +120,14 @@ test("offense, transit and court choices survive a reload", async ({ page }) => 
   await expect(page.locator("#mobility-status")).toContainText("Citi Bike")
   await page.locator("#open-picker").click()
   await expect(page.getByLabel("Offense category")).toHaveValue("BURGLARY")
+  await expect(parks).toHaveAttribute("aria-expanded", "true")
+  await expect(page.locator("#park-options [aria-pressed=true]")).toHaveCount(2)
+  await parks.click()
+  await expect(page.locator("#park-options")).toBeHidden()
+  await expect(page).not.toHaveURL(/basketball|tennis/)
   await expect(streets).toHaveAttribute("aria-pressed", "true")
   await page.locator("#clear-layers").click()
+  await expect(page.getByLabel("Offense category")).toBeHidden()
   await expect(page).not.toHaveURL(/offense=|schedule=/)
 })
 
