@@ -263,6 +263,12 @@ function style(release: string): StyleSpecification {
         },
         paint: { "text-color": "white" },
       },
+      {
+        id: "bus-stop-fade",
+        type: "background",
+        layout: { visibility: "none" },
+        paint: { "background-color": "white", "background-opacity": 0.65 },
+      },
     ],
   }
 }
@@ -427,8 +433,15 @@ export async function vectorMap(
   let radiusLabel: Marker | undefined
   const markers: Marker[] = []
   const popup = new Popup({ maxWidth: "min(300px,85vw)", offset: 8, focusAfterOpen: false })
-  const focusRoutes = setupRouteFocus((strokes) => {
+  const focusRoutes = setupRouteFocus((strokes, layer) => {
     if (!loaded) return
+    const bus = layer === "busRoutes" && strokes.length > 0
+    if (map.getContainer().classList.contains("bus-stop-focus") !== bus) {
+      map.getContainer().classList.toggle("bus-stop-focus", bus)
+      map.setLayoutProperty("bus-stop-fade", "visibility", bus ? "visible" : "none")
+      for (const id of ["route-focus-outline", "route-focus"])
+        map.moveLayer(id, bus ? undefined : "street-names")
+    }
     for (const id of ["busRoutes", "subwayRoutes"])
       map.setPaintProperty(id, "line-opacity", strokes.length ? 0.2 : 0.88)
     paintRoutes("routeFocus", strokes)

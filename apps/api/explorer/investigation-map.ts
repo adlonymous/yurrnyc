@@ -79,9 +79,13 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
   focusPane.style.zIndex = "370"
   focusPane.style.pointerEvents = "none"
   const focusPaths = L.layerGroup().addTo(map)
-  const focusRoutes = setupRouteFocus((strokes) => {
+  const focusRoutes = setupRouteFocus((strokes, layer) => {
+    const bus = layer === "busRoutes" && strokes.length > 0
+    map.getContainer().classList.toggle("bus-stop-focus", bus)
+    focusPane.style.zIndex = bus ? "650" : "370"
     focusPaths.clearLayers()
-    for (const id of paths.keys()) map.getPane(id)!.style.opacity = strokes.length ? "0.22" : "1"
+    for (const id of paths.keys())
+      map.getPane(id)!.style.opacity = bus ? "0.08" : strokes.length ? "0.22" : "1"
     if (!strokes.length) return
     const renderer = L.canvas({ pane: "route-focus", padding: 0.35 }).addTo(focusPaths)
     const lines = strokes.map(({ lines }) =>

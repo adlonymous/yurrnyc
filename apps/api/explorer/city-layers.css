@@ -656,6 +656,12 @@ main:not(.home) #locate {
   letter-spacing: normal;
   margin-bottom: 5px;
 }
+#map.bus-stop-focus
+  .leaflet-map-pane
+  > .leaflet-pane:not(.leaflet-route-focus-pane, .leaflet-popup-pane),
+#map.bus-stop-focus .maplibregl-marker {
+  opacity: 0.25;
+}
 .route-focus {
   display: block;
   margin-top: 6px;

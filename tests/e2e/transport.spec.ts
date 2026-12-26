@@ -14,10 +14,12 @@ for (const vector of [false, true]) {
       const box = (await page.locator("#map").boundingBox())!
       await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
       await expect(page.locator(".route-focus")).toHaveText(`Highlighted: ${services}`)
+      await expect(page.locator("#map.bus-stop-focus")).toHaveCount(layers === "bus" ? 1 : 0)
       const pane = page.locator(".leaflet-route-focus-pane canvas")
       if (!vector) await expect(pane).toBeVisible()
       await page.locator(".maplibregl-popup-close-button,.leaflet-popup-close-button").click()
       await expect(page.locator(".route-focus")).toHaveCount(0)
+      await expect(page.locator("#map.bus-stop-focus")).toHaveCount(0)
       await expect(pane).toHaveCount(0)
       expect(new URLSearchParams(new URL(page.url()).hash.slice(1)).get("overlays")).toBe(layers)
       await page.goto("about:blank")
