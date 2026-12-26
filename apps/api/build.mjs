@@ -1,7 +1,8 @@
 import { build } from "esbuild"
-import { copyFile } from "node:fs/promises"
+import { copyFile, rm } from "node:fs/promises"
 
 const options = { bundle: true, format: "esm", platform: "browser", target: "es2022", minify: true }
+await rm("dist/public/vector", { recursive: true, force: true })
 await Promise.all([
   build({ ...options, entryPoints: ["src/worker.ts"], outfile: "dist/worker.js" }),
   build({
@@ -12,7 +13,9 @@ await Promise.all([
   build({
     ...options,
     entryPoints: ["explorer/vector-map.ts"],
-    outfile: "dist/public/vector-map.js",
+    outdir: "dist/public",
+    splitting: true,
+    chunkNames: "vector/[name]-[hash]",
     legalComments: "eof",
   }),
   build({
@@ -26,6 +29,12 @@ await Promise.all([
 await copyFile("explorer/index.html", "dist/public/index.html")
 await copyFile("explorer/nyc-nta-2020.bin", "dist/public/nyc-nta-2020.bin")
 await copyFile("node_modules/maplibre-gl/LICENSE.txt", "dist/public/maplibre-license.txt")
+for (const file of ["maplibre-gl-worker.mjs", "maplibre-gl-shared.mjs"])
+  await copyFile(`node_modules/maplibre-gl/dist/${file}`, `dist/public/vector/${file}`)
+for (const file of ["worker.js", "mesh.bin"])
+  await copyFile(`node_modules/@tiltshift-maps/sdk/dist/${file}`, `dist/public/vector/${file}`)
+for (const file of ["NOTICE.md", "LICENSE"])
+  await copyFile(`node_modules/@tiltshift-maps/sdk/${file}`, `dist/public/tiltshift-${file}.txt`)
 for (const dep of ["leaflet", "lucide", "@fontsource-variable/archivo"]) {
   await copyFile(`node_modules/${dep}/LICENSE`, `dist/public/${dep.split("/").pop()}-license.txt`)
 }

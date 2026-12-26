@@ -719,6 +719,54 @@ article {
   width: 37px;
   height: 36px;
 }
+#map .maplibregl-ctrl.map-dimension {
+  margin: 0 16px 0 0;
+  position: absolute;
+  top: 16px;
+  right: 47px;
+  display: flex;
+}
+#map .map-dimension[hidden] {
+  display: none;
+}
+#map .map-dimension button {
+  border: 0;
+  font:
+    750 14px Archivo,
+    Arial,
+    sans-serif;
+  color: var(--ink);
+}
+#map .map-dimension button[aria-pressed="true"] {
+  background: #ffcf16;
+}
+#map .map-dimension button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -3px;
+}
+#map .map-dimension span:not(:empty) {
+  position: absolute;
+  right: 0;
+  top: 42px;
+  width: max-content;
+  background: white;
+  font:
+    600 13px Archivo,
+    Arial,
+    sans-serif;
+  padding: 6px 9px;
+}
+article:has(.map-dimension button:last-of-type[aria-pressed="true"]) #hpd-legend {
+  display: none;
+}
+@media (max-width: 780px) {
+  main:not(.home)
+    article:has(.map-dimension button:last-of-type[aria-pressed="true"])
+    #market-legend
+    :is(#rent-bedrooms, #market-note, br, #market-month, #market-slider) {
+    display: none;
+  }
+}
 #map .maplibregl-popup-content {
   font:
     14px Archivo,

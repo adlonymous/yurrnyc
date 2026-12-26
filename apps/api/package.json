@@ -7,11 +7,12 @@
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
+    "@tiltshift-maps/sdk": "0.1.1",
     "@yurrnyc/geospatial": "workspace:*",
     "effect": "4.2.1",
     "leaflet": "1.9.4",
     "lucide": "^1.94.0",
-    "maplibre-gl": "^5.24.2",
+    "maplibre-gl": "^6.23.0",
     "pmtiles": "^4.5.0"
   },
   "devDependencies": {

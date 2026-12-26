@@ -11,6 +11,7 @@ import {
 } from "maplibre-gl"
 import { PMTiles, Protocol, type Source } from "pmtiles"
 import { vectorPartSize } from "../src/vector-map"
+import { setupFlatbushView } from "./flatbush-view"
 import type { BuildingChoices, InvestigationMap, MapEvidence, Position } from "./investigation-map"
 import { homeView } from "./investigation-map"
 import { inspectRoutes, setupRouteFocus, type RouteLayer, type RouteOverlay } from "./route-overlay"
@@ -273,7 +274,7 @@ function vectorWheelZoom(map: GLMap) {
       const delta = Math.max(-1, Math.min(1, -pixels / (event.ctrlKey ? 60 : 100)))
       const zoom = map.getZoom()
       const now = performance.now()
-      const continuing = now - last < 100 && map.isEasing() && (target - zoom) * delta > 0
+      const continuing = now - last < 100 && map.isZooming() && (target - zoom) * delta > 0
       last = now
       target = Math.max(
         map.getMinZoom(),
@@ -456,8 +457,20 @@ export async function vectorMap(
   }
   map.on("idle", paintFootprints)
   let inspect: ((at: Position) => HTMLElement | undefined) | undefined
+  function refreshGroundLayers() {
+    const illustrated = !!map.getLayer("flatbush-3d")
+    for (const id of ["curb", "street", "selected-outline"])
+      map.setLayoutProperty(id, "visibility", illustrated ? "none" : "visible")
+    map.setLayoutProperty(
+      "hpd-footprints",
+      "visibility",
+      housing && !illustrated ? "visible" : "none",
+    )
+    paintHeat()
+  }
   function paintHeat() {
     if (!loaded) return
+    const illustrated = !!map.getLayer("flatbush-3d")
     map.setPaintProperty("curb", "line-color", heat ? heatmapRoads.color : "#d2d2cd")
     map.setPaintProperty("street", "line-color", heat ? heatmapRoads.color : "#fff")
     map.setPaintProperty(
@@ -509,7 +522,7 @@ export async function vectorMap(
           paint: {
             "fill-color": ["get", "color"],
             "fill-outline-color": "#155366",
-            "fill-opacity": 0.76,
+            "fill-opacity": illustrated ? 0.24 : 0.76,
           },
         },
         "hpd-footprints",
@@ -533,13 +546,14 @@ export async function vectorMap(
         id: "city-heatmap",
         type: "raster",
         source: "city-heatmap",
-        paint: { "raster-fade-duration": 0 },
+        paint: { "raster-fade-duration": 0, "raster-opacity": illustrated ? 0.27 : 1 },
       },
       "hpd-footprints",
     )
   }
   map.once("load", () => {
     loaded = true
+    setupFlatbushView(map, credit, refreshGroundLayers)
     for (const id of routes.keys()) paintRoutes(id)
     if (housing) map.setLayoutProperty("hpd-footprints", "visibility", "visible")
     paintHeat()
@@ -564,16 +578,19 @@ export async function vectorMap(
         popup.setLngLat(event.lngLat).setDOMContent(route).addTo(map)
         return
       }
+      // An illustrated roof can project across the footprint of another BIN.
+      const illustrated = !!map.getLayer("flatbush-3d")
       const info = inspect?.(at)
-      if (!info && !hit?.properties.bin) return
+      const bin = illustrated ? undefined : hit?.properties.bin
+      if (!info && !bin) return
       const body = document.createElement("div")
-      if (housing && hit?.properties.bin) body.append(housing.inspect(String(hit.properties.bin)))
+      if (housing && bin) body.append(housing.inspect(String(bin)))
       if (info) body.append(info)
-      if (hit?.properties.bin) {
+      if (bin) {
         const content = document.createElement("div")
         content.className = "building-choices"
         body.append(content)
-        choices(String(hit.properties.bin), content)
+        choices(String(bin), content)
       }
       popup.setLngLat(event.lngLat).setDOMContent(body).addTo(map)
     }
@@ -591,7 +608,11 @@ export async function vectorMap(
       for (const bin of paintedBins)
         map.removeFeatureState({ source: "nyc", sourceLayer: "building", id: bin }, "hpdColor")
       paintedBins.clear()
-      map.setLayoutProperty("hpd-footprints", "visibility", housing ? "visible" : "none")
+      map.setLayoutProperty(
+        "hpd-footprints",
+        "visibility",
+        housing && !map.getLayer("flatbush-3d") ? "visible" : "none",
+      )
       paintFootprints()
     },
     heatmap(surface, listener) {

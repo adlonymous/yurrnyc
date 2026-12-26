@@ -56,6 +56,10 @@ Select a month in the records panel to filter the list. The map keeps its origin
 
 ## Real-time vector preview
 
+For the optional Flatbush 3D preview, run `pnpm build:flatbush` (Python 3 with `requests`) and `pnpm build` before starting the preview. Open `/?map=vector#view=40.64727,-73.96141,17&overlays=transit,bus,subwayRoutes`. At zoom 15.5 or closer (14.8 on narrow maps) in the preview area, switch between **2D** and **3D** beside zoom. Leaving the area restores 2D. Shared links open in 2D. Set `FLATBUSH_3D=1` with `VECTOR_MAP=1` and `TRANSPORT=1` to test the preview.
+
+The browser loads the [Tiltshift SDK](https://tiltshiftmaps.com/home/sdk/) and illustrated tiles from our own origin on demand. `scripts/build-flatbush.py` verifies SDK 0.1.1 release `2d78e076b2b0a7fe`, keeps a buffered subset of NYC survey tiles and omits custom landmark models. Keep the MIT license, dataset notices and [map credits](https://tiltshiftmaps.com/home/license/) with the build. The buildings are generalized and may predate redevelopment. Address pins and route overlays remain available. Area shading is lighter and HPD footprint colors and building picking resume in 2D to avoid assigning records to an overlapping roof.
+
 Append `?map=vector` before the investigation fragment to try MapLibre GL JS. Use `?map=leaflet` or omit the parameter for the existing map. Keep the same host and port when comparing saved addresses: local storage is scoped to the origin. If the vector archive or WebGL cannot initialize, the explorer falls back to Leaflet. Check the MapLibre credit to confirm which renderer is active.
 
 After the full `pnpm build:basemap`, install `uv` and Tippecanoe (tested with 2.79.0; set `TIPPECANOE` for a custom executable). Build and serve the same release:
