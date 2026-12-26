@@ -23,12 +23,22 @@ const inventories = new Set<MapLayer>(["recreation", "amenities"])
 const root = "/nyc/layers"
 const el = (id: string) => document.getElementById(id)!
 const sections: [string, MapLayer[]][] = [
-  ["Neighborhood conditions", ["noise", "sanitation", "rodents", "incidents", "illegal_parking"]],
+  [
+    "Neighborhood conditions",
+    ["noise", "sanitation", "rodents", "incidents", "illegal_parking", "street_conditions"],
+  ],
   ["Transit", ["transit", "bus", "bikeLanes"]],
-  ["Parking & streets", ["parking", "roadwork", "street_conditions", "construction"]],
+  ["Parking", ["parking"]],
   ["Parks & recreation", ["recreation", "basketball", "tennis", "pickleball", "volleyball"]],
   ["Housing", ["complaints", "violations"]],
 ]
+const overlayLabels: Partial<Record<MapLayer, string>> = {
+  transit: "Subway",
+  bus: "Bus",
+  bikeLanes: "Bike",
+  parking: "Parking",
+  street_conditions: "Streets & construction",
+}
 function text(tag: string, value: string) {
   const node = document.createElement(tag)
   node.textContent = value
@@ -255,16 +265,7 @@ export function setupCityLayers(
     options.className = "city-layer-grid"
     for (const id of ids) {
       const [description, color, letter] = mapLayers[id]
-      const label =
-        id === "transit"
-          ? "Subway"
-          : id === "bus"
-            ? "Bus"
-            : id === "bikeLanes"
-              ? "Bike"
-              : id === "parking"
-                ? "Parking"
-                : description
+      const label = overlayLabels[id] ?? description
       const option = document.createElement("button")
       option.style.setProperty("--route", color)
       const preview = text("span", letter)
@@ -280,6 +281,13 @@ export function setupCityLayers(
       options.append(option)
     }
     el("city-options").append(text("h3", name), options)
+    if (ids.includes("street_conditions"))
+      el("city-options").append(
+        text(
+          "p",
+          "Streets & construction includes street and sidewalk reports, street work permits and building permits. Permits don’t confirm work is underway.",
+        ),
+      )
     if (ids.includes("transit")) {
       el("city-options").append(
         text(
@@ -331,7 +339,7 @@ export function setupCityLayers(
     cache.set(path, rows)
     return rows
   }
-  const updateSites = setupActivitySites(map, selected, dates, read<LayerPoint>)
+  const updateSites = setupActivitySites(map, components, dates, read<LayerPoint>)
   async function draw(signal: AbortSignal) {
     if (market.value) {
       const metric = streetMetric(market.value)
@@ -543,6 +551,10 @@ export function setupCityLayers(
     if (selected.has("transit")) components.add("subwayRoutes")
     if (selected.has("bikeLanes")) components.add("citiBike")
     if (selected.has("parking")) components.add("meterZones")
+    if (selected.has("street_conditions")) {
+      components.add("roadwork")
+      components.add("construction")
+    }
     void updateSites()
     void updateTransport()
     void updateMobility()
@@ -612,6 +624,8 @@ export function setupCityLayers(
         ["subwayRoutes", "transit"],
         ["citiBike", "bikeLanes"],
         ["meterZones", "parking"],
+        ["roadwork", "street_conditions"],
+        ["construction", "street_conditions"],
       ])
       for (const key of value?.split(",") ?? []) {
         const id = legacy.get(key) ?? key

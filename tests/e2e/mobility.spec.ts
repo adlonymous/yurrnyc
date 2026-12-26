@@ -21,11 +21,20 @@ test("street work stays at the reported site while the NYPD axis retains its own
   page,
 }) => {
   await page.setViewportSize({ width: 960, height: 740 })
+  const layers = new Set<string>()
+  page.on("request", (request) => {
+    const layer = new URL(request.url()).pathname.match(
+      /\/layers\/(construction|roadwork|street_conditions)\//,
+    )?.[1]
+    if (layer) layers.add(layer)
+  })
   await page.goto("/#view=40.627345,-73.952805,17&overlays=incidents,roadwork&offense=BURGLARY", {
     waitUntil: "networkidle",
   })
   await expect(page.locator("#heat-note")).toContainText("BURGLARY")
   await expect(page.locator("#heat-pair")).toBeHidden()
+  expect([...layers].sort()).toEqual(["construction", "roadwork", "street_conditions"])
+  await expect(page.locator("#layer-count")).toHaveText("2")
   const map = (await page.locator("#map").boundingBox())!
   await page.mouse.click(map.x + map.width / 2, map.y + map.height / 2)
   await expect(page.locator(".city-popup")).toContainText("Approximate DOT street match")
@@ -52,7 +61,14 @@ test("offense, transit and court choices survive a reload", async ({ page }) => 
   )
   await page.getByLabel("Offense category").selectOption("BURGLARY")
   await expect(reports).toHaveAttribute("aria-pressed", "true")
-  for (const name of ["Basketball", "Tennis", "Bike", "Bus", "Street & sidewalk"]) {
+  const streets = conditions
+    .locator("+ .city-layer-grid")
+    .getByRole("button", { name: "Streets & construction" })
+  await streets.click()
+  await expect(
+    page.getByRole("button", { name: /^(Street work|Street & sidewalk|Construction permits)$/ }),
+  ).toHaveCount(0)
+  for (const name of ["Basketball", "Tennis", "Bike", "Bus"]) {
     await page.getByRole("button", { name, exact: true }).click()
   }
   await expect(page.getByLabel(/Schedule sample/)).toHaveCount(0)
@@ -65,6 +81,7 @@ test("offense, transit and court choices survive a reload", async ({ page }) => 
   await expect(page.locator("#mobility-status")).toContainText("Citi Bike")
   await page.locator("#open-picker").click()
   await expect(page.getByLabel("Offense category")).toHaveValue("BURGLARY")
+  await expect(streets).toHaveAttribute("aria-pressed", "true")
   await page.locator("#clear-layers").click()
   await expect(page).not.toHaveURL(/offense=|schedule=/)
 })
