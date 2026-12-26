@@ -99,3 +99,26 @@ for (level, x, y), slots in groups.items():
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(struct.pack("<5I", *offsets) + b"".join(tiles))
 print("NYC survey blocks:", len(groups))
+
+
+def write_overview_pack(filename, entries):
+    """Keep original file bytes behind a length-prefixed JSON offset table."""
+    offsets = {}
+    payload = bytearray()
+    for url, name in sorted(entries):
+        data = (cache / name).read_bytes()
+        offsets[url] = [len(payload), len(data)]
+        payload.extend(data)
+    header = json.dumps(offsets, separators=(",", ":")).encode()
+    (output / filename).write_bytes(struct.pack("<I", len(header)) + header + payload)
+
+
+write_overview_pack("ground.bin", [
+    (name.removeprefix("new-york/"), name) for name in names
+    if name.startswith("new-york/0/") and name.endswith(".bkt")
+])
+landmarks = json.loads((cache / "new-york/city.json").read_bytes())["landmarks"]
+write_overview_pack("landmarks.bin", [
+    (path, "new-york/" + path)
+    for path in {model.get("overview", model["file"]) for model in landmarks}
+])

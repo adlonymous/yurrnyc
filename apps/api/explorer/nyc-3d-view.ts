@@ -1,4 +1,5 @@
 import type { Map } from "maplibre-gl"
+import { warmTiltshiftOverview } from "./tiltshift-overview"
 
 /** Keep the same illustrated city layer active across boroughs, searches and zoom levels. */
 export function setupNyc3dView(map: Map, credit: HTMLElement, refreshLayers: () => void) {
@@ -11,6 +12,18 @@ export function setupNyc3dView(map: Map, credit: HTMLElement, refreshLayers: () 
     !!status.textContent || params.get("mode") === "3d" || params.get("flatbush") === "3d"
   const attribution = document.createElement("span")
   let revision = 0
+  let lastZoom = map.getZoom()
+  function warmWideView() {
+    const zoom = map.getZoom()
+    if (zoom < lastZoom || zoom <= 14) warmTiltshiftOverview()
+    lastZoom = zoom
+  }
+  function preloadGround() {
+    const connection = (
+      navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
+    ).connection
+    if (!connection?.saveData && !connection?.effectiveType?.includes("2g")) warmTiltshiftOverview()
+  }
   function rememberMode(active: boolean) {
     const url = new URL(location.href)
     url.searchParams.delete("flatbush")
@@ -25,6 +38,8 @@ export function setupNyc3dView(map: Map, credit: HTMLElement, refreshLayers: () 
   }
   function restore(message = "") {
     revision++
+    map.off("zoom", warmWideView)
+    map.off("idle", preloadGround)
     if (map.getLayer(id)) {
       map.removeLayer(id)
       refreshLayers()
@@ -38,6 +53,9 @@ export function setupNyc3dView(map: Map, credit: HTMLElement, refreshLayers: () 
   city.onclick = async () => {
     if (city.getAttribute("aria-pressed") === "true") return
     const request = ++revision
+    lastZoom = map.getZoom()
+    warmWideView()
+    map.on("zoom", warmWideView)
     state(true, "Loading 3D…")
     function failed(error: unknown) {
       if (request !== revision) return
@@ -64,6 +82,8 @@ export function setupNyc3dView(map: Map, credit: HTMLElement, refreshLayers: () 
       state(true, "Use 2D for building records")
       map.setMaxPitch(50)
       map.jumpTo({ pitch: 50 })
+      // Give visible street-level assets priority before preparing the next zoom-out.
+      map.once("idle", preloadGround)
     } catch (error) {
       failed(error)
     }

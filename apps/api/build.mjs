@@ -1,5 +1,6 @@
 import { build } from "esbuild"
-import { copyFile, rm } from "node:fs/promises"
+import { copyFile, readFile, rm } from "node:fs/promises"
+import { resolve } from "node:path"
 
 const options = { bundle: true, format: "esm", platform: "browser", target: "es2022", minify: true }
 await rm("dist/public/vector", { recursive: true, force: true })
@@ -16,6 +17,21 @@ await Promise.all([
     outdir: "dist/public",
     splitting: true,
     chunkNames: "vector/[name]-[hash]",
+    // Scope the overview cache to Tiltshift. MapLibre and API fetches stay untouched.
+    plugins: [
+      {
+        name: "tiltshift-overview",
+        setup(builder) {
+          builder.onLoad(
+            { filter: /\/@tiltshift-maps\/sdk\/dist\/map\.js$/ },
+            async ({ path }) => ({
+              contents: `import { fetchTiltshiftAsset as fetch } from ${JSON.stringify(resolve("explorer/tiltshift-overview.ts"))};\n${await readFile(path, "utf8")}`,
+              loader: "js",
+            }),
+          )
+        },
+      },
+    ],
     legalComments: "eof",
   }),
   build({

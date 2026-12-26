@@ -7,6 +7,8 @@ test.beforeEach(() => {
 test("3D survives zooming out to the city and back to street level", async ({ page }) => {
   test.setTimeout(60000)
   await page.setViewportSize({ width: 700, height: 540 })
+  const downloads: string[] = []
+  page.on("request", (request) => downloads.push(new URL(request.url()).pathname))
   await page.goto("/?map=vector&flatbush=3d#view=40.64727,-73.96141,16")
   const city = page.locator("#city-view")
   await expect(page.locator(".vector-credit")).toContainText("Tiltshift")
@@ -22,8 +24,22 @@ test("3D survives zooming out to the city and back to street level", async ({ pa
     await expect(city).toHaveAttribute("aria-pressed", "true", { timeout: 1000 })
   }
   await expect(page.locator(".vector-credit")).toContainText("Tiltshift")
+  expect(downloads.filter((path) => path.endsWith("/ground.bin"))).toHaveLength(1)
+  expect(downloads.filter((path) => path.endsWith("/landmarks.bin"))).toHaveLength(1)
+  expect(
+    downloads.filter((path) => path.endsWith("-small.bkm") || path.startsWith("/v1/map/3d/0/")),
+  ).toEqual([])
   await page.locator("#flat-view").click()
   await expect(city).toHaveAttribute("aria-pressed", "false")
+})
+
+test("a missing overview pack falls back to original city tiles", async ({ page }) => {
+  await page.setViewportSize({ width: 520, height: 490 })
+  await page.route("**/tiltshift/ground.bin", (route) => route.abort())
+  const tile = page.waitForResponse((r) => r.url().includes("/v1/map/3d/0/") && r.ok())
+  await page.goto("/?map=vector&mode=3d#view=40.74106,-73.98963,12")
+  await tile
+  await expect(page.locator("#city-view")).toHaveAttribute("aria-pressed", "true")
 })
 
 test("3D opens at the current Leaflet location and reports WebGL fallback", async ({ page }) => {
