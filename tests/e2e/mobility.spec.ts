@@ -63,7 +63,15 @@ test("offense, transit and court choices survive a reload", async ({ page }) => 
   await expect(reports).toHaveAttribute("aria-pressed", "true")
   const streets = conditions
     .locator("+ .city-layer-grid")
-    .getByRole("button", { name: "Streets & construction" })
+    .getByRole("button", { name: "Streets & construction", exact: true })
+  const info = page.getByRole("button", { name: "About Streets & construction" })
+  const tip = page.locator("#street-info-tip")
+  await expect(tip).toBeHidden()
+  await info.click()
+  await expect(tip).toBeVisible()
+  await expect(streets).toHaveAttribute("aria-pressed", "false")
+  await page.keyboard.press("Escape")
+  await expect(tip).toBeHidden()
   await streets.click()
   await expect(
     page.getByRole("button", { name: /^(Street work|Street & sidewalk|Construction permits)$/ }),

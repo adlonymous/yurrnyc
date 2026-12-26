@@ -1,3 +1,4 @@
+import { createElement, Info } from "lucide"
 import {
   mapLayers,
   cellsPerDegree,
@@ -219,7 +220,39 @@ export function setupCityLayers(
   }
   switcher.onchange = () => switchAxis(switcher, 2)
   second.onchange = () => switchAxis(second, 1)
+  const streetInfo = document.createElement("button")
+  streetInfo.className = "street-info"
+  streetInfo.setAttribute("aria-label", "About Streets & construction")
+  streetInfo.append(createElement(Info, { width: 16, height: 16 }))
+  const streetTip = text(
+    "div",
+    "Streets & construction includes street and sidewalk reports, street work permits and building permits. Permits don’t confirm work is underway.",
+  )
+  streetTip.id = "street-info-tip"
+  streetTip.setAttribute("role", "tooltip")
+  streetTip.hidden = true
+  streetInfo.setAttribute("aria-describedby", streetTip.id)
+  let pinned = false
+  function hideStreetTip() {
+    streetTip.hidden = true
+    pinned = false
+  }
+  streetInfo.onpointerenter = (e) => {
+    if (e.pointerType === "mouse") streetTip.hidden = false
+  }
+  streetInfo.onfocus = () => {
+    if (streetInfo.matches(":focus-visible")) streetTip.hidden = false
+  }
+  streetInfo.onblur = hideStreetTip
+  streetInfo.onclick = () => {
+    if (pinned) hideStreetTip()
+    else {
+      pinned = true
+      streetTip.hidden = false
+    }
+  }
   function show(open: boolean) {
+    hideStreetTip()
     if (open) loadOffenses()
     if (open) stopPlayback()
     if (open) intro.hidden = true
@@ -233,11 +266,17 @@ export function setupCityLayers(
   }
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !picker.hidden) {
+      if (!streetTip.hidden) {
+        hideStreetTip()
+        return
+      }
       show(false)
       toggle.focus()
     }
   })
   document.addEventListener("pointerdown", (e) => {
+    if (e.target instanceof Node && !streetInfo.contains(e.target) && !streetTip.contains(e.target))
+      hideStreetTip()
     if (e.target instanceof Node && !el("map-tools").contains(e.target)) {
       stopPlayback()
       show(false)
@@ -277,16 +316,22 @@ export function setupCityLayers(
         refresh()
       }
       controls.set(id, option)
-      options.append(option)
+      if (id === "street_conditions") {
+        // Reserve the first line's trailing space for the independent info button.
+        preview.after(document.createElement("i"))
+        const wrapper = document.createElement("div")
+        wrapper.className = "street-option"
+        const help = document.createElement("div")
+        help.className = "street-help"
+        help.onpointerleave = () => {
+          if (!pinned && !streetInfo.matches(":focus-visible")) hideStreetTip()
+        }
+        help.append(streetInfo, streetTip)
+        wrapper.append(option, help)
+        options.append(wrapper)
+      } else options.append(option)
     }
     el("city-options").append(text("h3", name), options)
-    if (ids.includes("street_conditions"))
-      el("city-options").append(
-        text(
-          "p",
-          "Streets & construction includes street and sidewalk reports, street work permits and building permits. Permits don’t confirm work is underway.",
-        ),
-      )
     if (ids.includes("transit")) {
       el("city-options").append(
         text(

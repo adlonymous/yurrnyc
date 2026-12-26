@@ -611,6 +611,51 @@ main:not(.home) #locate {
 .city-layer-grid button:hover span {
   outline: 1px solid var(--route);
 }
+.street-option {
+  position: relative;
+}
+.street-option > button {
+  width: 100%;
+}
+.street-option > button i {
+  float: right;
+  width: 22px;
+  height: 1em;
+}
+.street-help {
+  position: absolute;
+  top: 47px;
+  right: -3px;
+  z-index: 2;
+}
+.city-layer-grid .street-info {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--link);
+}
+#street-info-tip {
+  position: absolute;
+  right: 3px;
+  top: calc(100% + 16px);
+  width: min(260px, 72vw);
+  padding: 10px 12px;
+  background: var(--ink);
+  color: white;
+  border-radius: 4px;
+  font:
+    500 13px/1.4 Archivo,
+    sans-serif;
+}
+#street-info-tip::before {
+  content: "";
+  position: absolute;
+  right: -3px;
+  bottom: 100%;
+  width: 24px;
+  height: 16px;
+}
 .city-layer-grid button[aria-pressed="true"] span {
   outline: 2px solid var(--route);
   outline-offset: 1px;
