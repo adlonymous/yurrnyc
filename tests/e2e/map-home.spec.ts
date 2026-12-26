@@ -6,6 +6,11 @@ test("homepage starts without an address and the logo resets the map", async ({ 
     if (request.url().includes("/v1/investigations")) investigations.push(request.url())
   })
   await page.goto("/")
+  await expect(page.locator("#welcome-copy")).toBeVisible()
+  await expect(page.locator("#map-compass")).toBeHidden()
+  await expect(page.locator("#open-picker")).toBeHidden()
+  await page.getByRole("button", { name: "Explore the map" }).press("Enter")
+  await expect(page.locator("#open-picker")).toBeFocused()
   const checkHeader = async () => {
     const logo = (await page.locator("#home").boundingBox())!
     const search = (await page.locator("header form").boundingBox())!
@@ -19,10 +24,9 @@ test("homepage starts without an address and the logo resets the map", async ({ 
   await expect(page.getByLabel("Street address and borough")).toHaveValue("")
   await expect(page.locator("#map")).toBeVisible()
   await expect(page.locator(".pin")).toHaveCount(0)
-  await expect(page.locator("#map-intro")).toContainText("higher asking rents")
+  await expect(page.locator("#welcome-copy")).toBeHidden()
   await expect(page.locator("#market-measure")).toHaveValue("neighborhood")
   await page.getByRole("button", { name: "Layers", exact: true }).click()
-  await expect(page.locator("#map-intro")).toBeHidden()
   await expect(page.locator("#city-options button[aria-pressed=true]")).toHaveCount(0)
   await page.getByRole("button", { name: "Noise", exact: true }).click()
   await expect(page).toHaveURL(/overlays=noise/)
@@ -34,12 +38,23 @@ test("homepage starts without an address and the logo resets the map", async ({ 
   await page.setViewportSize({ width: 320, height: 720 })
   await page.reload()
   await checkHeader()
-  await expect(page.locator("#map-intro")).toBeInViewport()
-  await page.getByLabel("Dismiss map introduction").press("Enter")
-  await expect(page.locator("#map-intro")).toBeHidden()
-  await expect(page.locator("#open-picker")).toBeFocused()
+  await expect(page.locator("#welcome-copy")).toBeHidden()
   await expect(page.getByLabel("Search address")).toBeInViewport()
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320)
+})
+
+test("first visit on mobile fits the address form and shared links bypass welcome", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 650 })
+  await page.goto("/#view=40.648216,-73.962187,17&overlays=")
+  await expect(page.locator("#open-picker")).toBeVisible()
+  await expect(page.locator("#welcome-copy")).toBeHidden()
+  await page.goto("/?first=1")
+  await expect(page.getByLabel("Street address and borough")).toBeInViewport()
+  await expect(page.locator("#explore-map")).toBeInViewport()
+  await page.locator("#explore-map").click()
+  await expect(page.locator("#open-picker")).toBeVisible()
 })
 
 test("city layers follow the viewport and survive investigation, close and reload", async ({

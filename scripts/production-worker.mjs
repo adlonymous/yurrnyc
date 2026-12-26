@@ -1,4 +1,4 @@
-import api from "../.alchemy/production-dist/worker.js"
+import api from "../.alchemy/staging-public/worker.js"
 
 const host = "yurrnyc.kernux.org"
 const reject = (status) => new Response(null, { status, headers: { "Cache-Control": "no-store" } })

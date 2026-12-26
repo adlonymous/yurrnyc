@@ -64,6 +64,7 @@ export async function stagingBuildDigest() {
     "scripts/staging-gate.ts",
     "scripts/staging-export.ts",
     "scripts/staging-reconcile.ts",
+    "scripts/staging-promotion.ts",
   ]
   for (const directory of ["apps/api/dist", "apps/api/migrations"]) {
     for (const name of readdirSync(directory, { recursive: true, encoding: "utf8" })) {

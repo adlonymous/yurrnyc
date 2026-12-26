@@ -27,6 +27,13 @@
           >YurrNYC
         </strong></a
       >
+      <div id="welcome-copy" hidden>
+        <h2>Open intelligence<br />for NYC<span>.</span></h2>
+        <p>
+          Check a building’s history, find nearby transit and compare rents. Darker areas show higher
+          asking rents on StreetEasy.
+        </p>
+      </div>
       <form>
         <i data-lucide="search"></i
         ><input
@@ -44,6 +51,7 @@
         <div id="suggestions" role="listbox" aria-label="Address matches" hidden></div>
         <div id="address-status" role="status"></div>
       </form>
+      <button id="explore-map" hidden><i data-lucide="map"></i>Explore the map</button>
       <button id="saved" title="Open shortlist" aria-label="Open saved addresses">
         <i data-lucide="bookmark"></i><span>Saved</span>
       </button>
@@ -251,17 +259,6 @@
           <i data-lucide="locate-fixed"></i>
         </button>
         <div id="map-tools">
-          <div id="map-intro" hidden>
-            <button id="dismiss-intro" aria-label="Dismiss map introduction">
-              <i data-lucide="x"></i>
-            </button>
-            <h2>Open intelligence for NYC</h2>
-            <p>
-              Darker areas have higher asking rents. Tap for neighborhood medians or open
-              <b>Layers</b>
-              to explore housing violations, noise and more.
-            </p>
-          </div>
           <div id="layer-picker" hidden>
             <h2>
               Map layers<button id="close-picker" aria-label="Close map layers">

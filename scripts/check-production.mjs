@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs"
 import { createHash } from "node:crypto"
 
 const base = process.env.SMOKE_URL ?? "https://yurrnyc.kernux.org"
-const assets = ".alchemy/production-dist/public"
+const assets = ".alchemy/staging-public/public"
 const manifest = JSON.parse(readFileSync(`${assets}/nyc/vector.json`, "utf8"))
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex")
 async function check(path, status, init) {

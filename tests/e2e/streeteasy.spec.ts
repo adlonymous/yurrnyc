@@ -50,6 +50,7 @@ for (const vector of [false, true]) {
 test("rent opens by default and an explicitly cleared map survives reload", async ({ page }) => {
   test.skip(!process.env.STREETEASY)
   await page.goto("/")
+  await page.locator("#explore-map").click()
   await expect(page.locator("#market-legend")).toBeVisible()
   await expect(page.locator("#market-scale span")).toHaveText(["≤$1,500", "$4,500", "$7,500+"])
   await page.locator("#open-picker").click()

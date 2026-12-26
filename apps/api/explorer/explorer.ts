@@ -17,6 +17,7 @@ import {
   ArrowRight,
   ArrowLeft,
   MapPin,
+  Map as MapIcon,
   LocateFixed,
   MessagesSquare,
   Maximize2,
@@ -54,6 +55,7 @@ createIcons({
     ArrowRight,
     ArrowLeft,
     MapPin,
+    Map: MapIcon,
     LocateFixed,
     X,
     MessagesSquare,
@@ -67,6 +69,45 @@ const el = (id: string) => document.getElementById(id)!
 const main = document.querySelector("main")!
 const sidebar = document.querySelector("aside")!
 const field = document.querySelector("input")!
+const welcomeKey = "yurrnyc.welcomeSeen"
+const welcome = el("welcome-copy")
+const enterMap = el("explore-map") as HTMLButtonElement
+const initialQuery = new URLSearchParams(location.search)
+if (!location.hash && !initialQuery.has("mode") && !initialQuery.has("flatbush")) {
+  let seen = false
+  try {
+    seen = localStorage.getItem(welcomeKey) === "1"
+  } catch {
+    // The map is still usable without persistent storage.
+  }
+  if (!seen) {
+    document.body.classList.add("welcoming")
+    welcome.hidden = enterMap.hidden = false
+    enterMap.disabled = true
+    main.inert = true
+    field.placeholder = "Search a NYC address"
+  }
+}
+function finishWelcome() {
+  if (welcome.hidden) return
+  welcome.hidden = enterMap.hidden = true
+  document.body.classList.remove("welcoming")
+  main.inert = false
+  field.placeholder = "Search address"
+  try {
+    localStorage.setItem(welcomeKey, "1")
+  } catch {
+    // Dismiss for this visit only.
+  }
+  window.dispatchEvent(new Event("resize"))
+}
+enterMap.onclick = () => {
+  finishWelcome()
+  el("open-picker").focus({ preventScroll: true })
+}
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !welcome.hidden && event.target !== field) enterMap.click()
+})
 const dates = document.querySelector("select")!
 const dialog = document.querySelector("dialog")!
 const expand = el("expand-address")
@@ -614,6 +655,7 @@ home.href = location.pathname + location.search
 home.onclick = (e) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
   e.preventDefault()
+  finishWelcome()
   dates.selectedIndex = 0
   restore("")
 }
@@ -990,7 +1032,7 @@ async function explore() {
   return true
 }
 function search(next: Origin, pins: Record<string, string> = {}) {
-  el("map-intro").hidden = true
+  finishWelcome()
   locationRequest++
   if (sidebar.hidden) {
     returnView = map.view()
@@ -1021,6 +1063,10 @@ for (const b of document.querySelectorAll<HTMLButtonElement>("#radius button")) 
     void explore()
   }
 }
-window.addEventListener("hashchange", () => restore(window.location.hash))
+window.addEventListener("hashchange", () => {
+  finishWelcome()
+  restore(window.location.hash)
+})
 restore(window.location.hash)
 field.disabled = false
+enterMap.disabled = false

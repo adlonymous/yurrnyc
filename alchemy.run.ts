@@ -5,6 +5,7 @@ import { createHash } from "node:crypto"
 import { existsSync, readFileSync } from "node:fs"
 
 import { readStagingManifest, reconcileStaging } from "./scripts/staging-reconcile.ts"
+import { stagingPromotionBindings } from "./scripts/staging-promotion.ts"
 
 const Reconcile = Alchemy.Action(
   "ReconcileStaging",
@@ -48,6 +49,7 @@ export default Alchemy.Stack(
         INSPECTIONS,
         SNAPSHOTS,
         STAGING_RELEASE: verified.release,
+        ...(process.env.STAGE_PUBLIC_BUILD === "1" ? stagingPromotionBindings() : {}),
         HPD_ARCHIVE_ID: existsSync(archive)
           ? String(JSON.parse(readFileSync(archive, "utf8")).snapshotId)
           : "",

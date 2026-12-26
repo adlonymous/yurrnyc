@@ -88,51 +88,105 @@ main:not(.home) #locate {
 #layer-picker {
   pointer-events: auto;
 }
-#map-intro {
-  position: relative;
-  width: min(345px, 100%);
-  margin-bottom: 14px;
-  padding: 16px;
-  background: var(--ink);
-  color: white;
-  border-radius: 4px;
-  box-shadow: 0 3px 12px #1113;
-  pointer-events: auto;
+.welcoming main.home {
+  height: 100dvh;
 }
-#map-intro::after {
-  content: "";
+body.welcoming
+  :is(
+    #map-tools,
+    #locate,
+    .map-dimension,
+    #map-compass,
+    .leaflet-control-zoom,
+    .maplibregl-ctrl-top-right
+  ),
+.welcoming header :is(#saved, label) {
+  display: none;
+}
+.welcoming header:has(#home) {
   position: absolute;
-  left: 23px;
-  top: 100%;
-  border: 8px solid transparent;
-  border-top-color: var(--ink);
+  z-index: 2100;
+  left: clamp(16px, 6vw, 112px);
+  top: 50dvh;
+  transform: translateY(-50%);
+  display: block;
+  width: min(460px, 100% - 32px);
+  height: auto;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: clamp(20px, 3vw, 36px);
+  border-radius: 5px;
+  box-shadow: 0 8px 30px #1113;
 }
-#map-intro h2 {
-  margin: 0 26px 6px 0;
-  font-size: 20px;
-  line-height: 1.15;
-  letter-spacing: -0.03em;
+.welcoming #home {
+  display: block;
+  width: fit-content;
 }
-#map-intro p {
+.welcoming #home strong {
+  font-size: 24px;
+}
+.welcoming #home strong svg {
+  width: 30px;
+  height: 30px;
+  margin-right: 7px;
+}
+#welcome-copy {
+  border-top: 3px solid white;
+  margin: 22px 0 24px;
+}
+#welcome-copy h2 {
+  display: block;
+  letter-spacing: -0.04em;
+  margin: 16px 0;
+  font-size: clamp(28px, 8vw, 44px);
+  font-weight: 850;
+  line-height: 1.02;
+}
+#welcome-copy p {
   margin: 0;
+  font:
+    480 17px/1.45 Archivo,
+    sans-serif;
   color: #eee;
-  font-size: 14px;
-  line-height: 1.45;
 }
-#dismiss-intro {
-  position: absolute;
-  right: 2px;
-  top: 5px;
-  width: 44px;
-  height: 44px;
+.welcoming header form {
+  max-width: none;
+  margin: 0;
 }
-#map-intro b,
-#dismiss-intro:hover {
+.welcoming header form button {
+  height: 48px;
+  width: 48px;
+}
+.welcoming header :is(#suggestions, #address-status:not(:empty)) {
+  width: 100%;
+  bottom: 100%;
+  top: auto;
+  max-height: min(220px, 32dvh);
+}
+#welcome-copy span,
+#explore-map {
   color: var(--accent);
 }
-#map-tools:has(#map-intro:not([hidden])) #open-picker {
-  background: var(--accent);
-  color: var(--ink);
+#explore-map {
+  gap: 9px;
+  margin-top: 14px;
+  min-height: 44px;
+  font-size: 17px;
+}
+#explore-map:hover {
+  text-decoration: underline;
+}
+@media (max-width: 540px) {
+  .welcoming header:has(#home) {
+    left: 16px;
+    top: auto;
+    bottom: 40px;
+    transform: none;
+    max-height: calc(100dvh - 56px);
+  }
+  #welcome-copy p {
+    font-size: 16px;
+  }
 }
 .map-controls {
   display: flex;
