@@ -4,6 +4,7 @@ import { gzipSync } from "node:zlib"
 import { stagingDatabasePath } from "./staging-export.ts"
 import {
   mapLayers,
+  mobilityLayers,
   cellsPerDegree,
   tilesPerDegree,
   type LayerInventory,
@@ -179,7 +180,10 @@ db.close()
 // Bus stops and route geometries are built from MTA releases by build:transport.
 if (
   Object.keys(mapLayers).some(
-    (id) => !["bus", "busRoutes", "subwayRoutes"].includes(id) && !Object.hasOwn(inventory, id),
+    (id) =>
+      !Object.hasOwn(mobilityLayers, id) &&
+      !["bus", "busRoutes", "subwayRoutes"].includes(id) &&
+      !Object.hasOwn(inventory, id),
   )
 )
   throw new Error("Incomplete NYC layer inventory")

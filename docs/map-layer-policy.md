@@ -2,7 +2,7 @@
 
 **Target specification v1 · NYC.** A record can color only the geography its source supports. If a complaint is linked to one building, it contributes nothing to the color of the building next door. This rule also applies when zooming out, blending layers and inspecting an address.
 
-The [layer policy](../apps/api/src/map-layer-policy.ts) assigns every selectable [map layer](../apps/api/src/map-layers.ts) a geometry and measure. The [explorer](map-explorer.md) implements the HPD footprint measures. Other city layers still use density tiles pending migration. This specification does not introduce a composite score.
+The [layer policy](../apps/api/src/map-layer-policy.ts) assigns every selectable [map layer](../apps/api/src/map-layers.ts) a geometry and measure. Only the four report density layers participate in blending in the picker. Earlier amenity links still work. See the [deferred overlay catalog](overlay-backlog.md) for proposed additions.
 
 ## What to draw
 
@@ -21,6 +21,19 @@ The [layer policy](../apps/api/src/map-layer-policy.ts) assigns every selectable
 | Parking signs `parking` | Current mapped sign records | Short street-aligned marks at sign locations. Group co-located signs, preserving wording. No inferred curb spans or availability. |
 | Bus stops `bus` | MTA revenue stops allowing boarding | One dot per stop, with route names and stop ID. Schedule inventory only. |
 | Bus routes `busRoutes` | MTA bus route shapes | Lines along published paths. Shared segments list services. |
+| Protected bike lanes `bikeLanes` | Current DOT segments with protected facilities in either direction | Green lines, including protected off-street paths. |
+| Bus lanes `busLanes` | DOT local street facilities | Red lines. Inspect shared use and hours where given. |
+| Metered parking `meterZones` | DOT ParkNYC block faces | Purple lines at zoom 15+. Inspect rate and vehicle restrictions; never infer occupancy. |
+| Citi Bike `citiBike` | NYC District stations and recent GBFS counts | Blue for open docks, red for full, gray for unavailable. |
+| Subway frequency `trainFrequency` | Scheduled departures per sampled hour | Combine co-located stops, retain route and destination counts. |
+| Bus frequency `busFrequency` | Scheduled departures per sampled hour | Include boarding stops only. Larger dots show more scheduled departures. |
+| Basketball `basketball` | NYC Parks basketball facilities | Primary or additional sport. |
+| Tennis `tennis` | NYC Parks tennis facilities | Primary or additional sport. |
+| Pickleball `pickleball` | NYC Parks pickleball facilities | Primary or additional sport. |
+| Handball `handball` | NYC Parks handball facilities | Primary or additional sport. |
+| Volleyball `volleyball` | NYC Parks volleyball facilities | Primary or additional sport. |
+| Bocce `bocce` | NYC Parks bocce facilities | Primary or additional sport. |
+| Netball `netball` | NYC Parks netball facilities | Primary or additional sport. |
 | Subway routes `subwayRoutes` | MTA subway and Staten Island Railway service lines | Service-colored paths, independent of mapped entrances. |
 | Subway entrances `transit` | Entry-allowed MTA entrances, grouped by station | Route symbols at mapped entrances. Label the 2024 vintage. Count a station once when reporting station choices. |
 | Parks & recreation `recreation` | Parks properties and athletic facilities, separately | Show verified property boundaries and facility locations. Current interior points are approximate; they cannot establish entrances or public access. |

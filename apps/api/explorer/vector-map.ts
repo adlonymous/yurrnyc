@@ -722,7 +722,8 @@ export async function vectorMap(
       radiusLabel?.remove()
       popup.remove()
       for (const marker of markers.splice(0)) marker.remove()
-      for (const key of groups.keys()) if (key !== "city") groups.delete(key)
+      for (const key of groups.keys())
+        if (key !== "city" && !key.startsWith("city:")) groups.delete(key)
       bounds = undefined
       selected = ""
       ring = []

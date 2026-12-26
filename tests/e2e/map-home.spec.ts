@@ -40,16 +40,16 @@ test("city layers follow the viewport and survive investigation, close and reloa
   page.on("pageerror", (e) => errors.push(e.message))
   await page.goto("/#view=40.87033,-73.89013,14")
   await page.locator("#open-picker").click()
-  for (const name of ["Sanitation", "Street & sidewalk", "Noise"]) {
+  for (const name of ["Sanitation", "Illegal parking", "Noise"]) {
     await page.getByRole("button", { name, exact: true }).click()
   }
   await page.keyboard.press("Escape")
   const layer = page.getByLabel("Vertical heatmap")
   await expect(layer).toBeVisible()
   await expect(layer).toHaveValue("noise")
-  await expect(page.getByLabel("Displayed heatmap")).toHaveValue("street_conditions")
+  await expect(page.getByLabel("Displayed heatmap")).toHaveValue("illegal_parking")
   await layer.selectOption("sanitation")
-  await expect(page).toHaveURL(/overlays=noise%2Cstreet_conditions%2Csanitation/)
+  await expect(page).toHaveURL(/overlays=noise%2Cillegal_parking%2Csanitation/)
   await expect(layer).toBeVisible()
   const field = page.getByLabel("Street address and borough")
   await field.fill("2860 Grand Concourse, Bronx")

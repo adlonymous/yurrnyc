@@ -10,7 +10,7 @@ export type Position = { latitude: number; longitude: number }
 export type MapView = Position & { zoom: number }
 export const homeView: MapView = { latitude: 40.734, longitude: -73.977, zoom: 13 }
 export type MapEvidence = {
-  line?: [Position, Position]
+  line?: Position[]
   at: Position
   popup: HTMLElement | (() => HTMLElement)
   color: string
@@ -263,7 +263,8 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
     },
     group(name) {
       const group = L.layerGroup()
-      const parent = name === "city" ? map : overlays
+      const city = name === "city" || name.startsWith("city:")
+      const parent = city ? map : overlays
       group.addTo(parent)
       return {
         clear() {
@@ -276,7 +277,7 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
               line.map((p) => L.latLng(p.latitude, p.longitude)),
               { color, weight, lineCap: "round", bubblingMouseEvents: false },
             )
-              .bindPopup(popup, { autoPan: name !== "city" })
+              .bindPopup(popup, { autoPan: !city })
               .addTo(group)
             return
           }
@@ -305,7 +306,7 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
             fillOpacity: 1,
           }).addTo(group)
           // City dots are recycled on move. Keep the selected stop open while following a route.
-          if (name === "city")
+          if (city)
             dot.on("click", () =>
               map.openPopup(typeof popup === "function" ? popup() : popup, dot.getLatLng()),
             )

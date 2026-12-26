@@ -14,18 +14,37 @@ import { marketPicker, zipMarketLayer } from "./zillow-market-layer"
 import { streetEasyRentLayer } from "./streeteasy-rent-layer"
 import { rentBedrooms } from "../src/streeteasy-rent"
 import { isTransport, setupTransport, transportCatalog } from "./transport"
+import { mapLayerPolicy } from "../src/map-layer-policy"
+import { setupActivitySites } from "./activity-sites"
+import { isMobility, mobilityDataset, mobilityFile, setupMobility } from "./mobility"
 import { historyMonths, marketMetrics, streetMetric, saleTypes } from "../src/streeteasy-history"
 
 const inventories = new Set<MapLayer>(["recreation", "amenities"])
 const root = "/nyc/layers"
 const el = (id: string) => document.getElementById(id)!
 const sections: [string, MapLayer[]][] = [
+  ["Neighborhood conditions", ["noise", "sanitation", "rodents"]],
+  ["Crime reports · NYPD", ["incidents"]],
+  ["Public transit", ["transit", "bus", "busLanes", "subwayRoutes", "busRoutes"]],
+  ["Scheduled departures", ["trainFrequency", "busFrequency"]],
+  ["Cycling", ["bikeLanes", "citiBike"]],
   [
-    "Neighborhood conditions",
-    ["noise", "sanitation", "street_conditions", "illegal_parking", "rodents", "incidents"],
+    "Parking & streets",
+    ["parking", "meterZones", "illegal_parking", "roadwork", "street_conditions", "construction"],
   ],
-  ["Getting around", ["transit", "bus", "parking", "subwayRoutes", "busRoutes", "roadwork"]],
-  ["Daily life", ["recreation", "amenities", "construction"]],
+  [
+    "Parks & recreation",
+    [
+      "recreation",
+      "basketball",
+      "tennis",
+      "pickleball",
+      "handball",
+      "volleyball",
+      "bocce",
+      "netball",
+    ],
+  ],
   ["Housing", ["complaints", "violations"]],
 ]
 function text(tag: string, value: string) {
@@ -139,7 +158,47 @@ export function setupCityLayers(
   }
   const marketLegend = el("market-legend")
   const updateTransport = setupTransport(map, selected)
-  const usesHeat = (id: MapLayer) => !isFootprintLayer(id) && !isTransport(id)
+  const period = document.createElement("select")
+  for (const [i, label] of [
+    "Tue Dec 15, 2026 · 8–9 AM",
+    "Tue Dec 15, 2026 · 5–6 PM",
+    "Sat Dec 19, 2026 · noon–1 PM",
+  ].entries())
+    period.add(new Option(label, String(i)))
+  period.onchange = () => refresh()
+  const updateMobility = setupMobility(map, selected, period)
+  const crime = document.createElement("select")
+  crime.add(new Option("All reported offenses", ""))
+  let offense = ""
+  type Offenses = { snapshot: string; offenses: Record<string, string> }
+  const crimeCatalog = () => mobilityFile<Offenses>("offenses.json")
+  function loadOffenses() {
+    void crimeCatalog()
+      .then(({ offenses }) => {
+        if (crime.length === 1)
+          for (const name of Object.keys(offenses)) crime.add(new Option(name, name))
+        crime.value = offense
+        crime.disabled = false
+      })
+      .catch(() => {
+        crime.disabled = true
+      })
+  }
+  crime.onchange = () => {
+    offense = crime.value
+    selected.delete("incidents")
+    selected.add("incidents")
+    market.value = ""
+    refresh()
+  }
+  function filter(label: string, select: HTMLSelectElement) {
+    const field = text("label", label)
+    field.className = "overlay-filter"
+    field.append(select)
+    el("city-options").append(field)
+  }
+  // Legacy shared amenity links retain their original presentation.
+  const usesHeat = (id: MapLayer) => mapLayerPolicy[id].geometry === "area" || id === "amenities"
   const heatIds = () => [...selected].filter(usesHeat)
   const updateHousing = setupFootprintLayer(map, dates, selected, refresh)
   const controls = new Map<MapLayer, HTMLButtonElement>()
@@ -169,6 +228,7 @@ export function setupCityLayers(
   switcher.onchange = () => switchAxis(switcher, 2)
   second.onchange = () => switchAxis(second, 1)
   function show(open: boolean) {
+    if (open) loadOffenses()
     if (open) stopPlayback()
     if (open) intro.hidden = true
     picker.hidden = !open
@@ -195,6 +255,8 @@ export function setupCityLayers(
     market.value = ""
     month.value = month.max
     selected.clear()
+    offense = crime.value = ""
+    period.selectedIndex = 0
     refresh()
   }
   el("copy-map").onclick = async () => {
@@ -226,6 +288,25 @@ export function setupCityLayers(
       options.append(option)
     }
     el("city-options").append(text("h3", name), options)
+    if (ids.includes("incidents")) {
+      filter("Offense category", crime)
+      el("city-options").append(
+        text("p", "Reports through Sep 2026. Approximate locations, ranked by report density."),
+      )
+    }
+    if (ids.includes("trainFrequency")) {
+      filter("Schedule sample · New York time", period)
+      el("city-options").append(
+        text("p", "Dot size shows scheduled departures per hour. Tap for routes and destinations."),
+      )
+    }
+    if (ids.includes("recreation"))
+      el("city-options").append(
+        text(
+          "p",
+          "Select one or more sports. Dots show approximate facility locations, not entrances or court condition.",
+        ),
+      )
     if (ids.includes("parking"))
       el("city-options").append(
         text(
@@ -254,6 +335,7 @@ export function setupCityLayers(
     cache.set(path, rows)
     return rows
   }
+  const updateSites = setupActivitySites(map, selected, dates, read<LayerPoint>)
   async function draw(signal: AbortSignal) {
     if (market.value) {
       const metric = streetMetric(market.value)
@@ -294,14 +376,32 @@ export function setupCityLayers(
       status.textContent = "No NYPD coverage for these dates. Latest data: Sep 2026."
       return
     }
+    const category = ids.includes("incidents") ? offense : ""
     const [rows, land] = await Promise.all([
-      Promise.all(ids.map((id) => read<LayerCell>(`${id}/overview`, signal))),
+      Promise.all(
+        ids.map(async (id) => {
+          if (id === "incidents" && category) {
+            const catalog = await crimeCatalog()
+            const file = catalog.offenses[category]
+            if (
+              catalog.snapshot !== index?.incidents.snapshot ||
+              !file ||
+              !/^crime-[a-f0-9]{12}$/.test(file)
+            )
+              throw new Error("NYPD offense release mismatch")
+            return mobilityFile<LayerCell[]>(file + ".bin")
+          }
+          return read<LayerCell>(`${id}/overview`, signal)
+        }),
+      ),
       heatmapLand(signal),
     ])
     signal.throwIfAborted()
     const surfaces = ids.map((id, i) =>
       cityHeatmap(
-        rows[i]!,
+        ids.includes("incidents") && !inventories.has(id)
+          ? rows[i]!.map((row) => row.slice(0, 12) as LayerCell)
+          : rows[i]!,
         inventories.has(id) ? 0 : Number(start.slice(5, 7)) % 12,
         mapLayers[id][1],
         land,
@@ -322,6 +422,7 @@ export function setupCityLayers(
       const heading = text("b", `${label} · ${score ? `${score} / 100` : "Unranked"}`)
       heading.style.color = ids.length === 1 ? color : axis === 0 ? "#743299" : "#006353"
       box.append(heading)
+      if (id === "incidents" && category) box.append(text("p", category))
       if (!score) {
         box.append(text("p", "No nearby records in this layer for the selected period."))
         return box
@@ -353,8 +454,9 @@ export function setupCityLayers(
           const records = pages
             .flat()
             .filter(
-              ([lat, lon, date]) =>
-                (fixed || date >= start) &&
+              ([lat, lon, date, title]) =>
+                (fixed || (date >= start && (!ids.includes("incidents") || date < "2026-10-01"))) &&
+                (id !== "incidents" || !category || title.split(" · ")[0] === category) &&
                 keys.has(`${Math.floor(lat * cellsPerDegree)}_${Math.floor(lon * cellsPerDegree)}`),
             )
           if (records.length !== count) throw new Error("Heatmap detail count mismatch")
@@ -407,7 +509,8 @@ export function setupCityLayers(
     status.textContent = ""
     const notes = []
     if (ids.some((id) => inventories.has(id))) notes.push("Inventories ignore dates")
-    if (ids.includes("incidents")) notes.push("NYPD through Sep 2026")
+    if (ids.includes("incidents"))
+      notes.push([category, "Reports through Sep 2026"].filter(Boolean).join(" · "))
     el("heat-note").textContent =
       notes.join(" · ") || (ids.length === 1 ? "NYC record density" : "Tap for both ranks")
     legend.style.setProperty("--heat", mapLayers[ids[0]!][1])
@@ -435,7 +538,9 @@ export function setupCityLayers(
     )
   }
   function refresh() {
+    void updateSites()
     void updateTransport()
+    void updateMobility()
     updateHousing()
     const ids = heatIds()
     pair.hidden = ids.length < 2
@@ -455,7 +560,7 @@ export function setupCityLayers(
     else stopPlayback()
     const heatKey = metric
       ? `${metric}:${bedrooms.value}:${month.value}`
-      : market.value || `${dates.value}:${ids.join(",")}`
+      : market.value || `${dates.value}:${ids.join(",")}:${offense}`
     if (legend.dataset.selection !== heatKey) {
       legend.dataset.selection = heatKey
       legend.hidden = true
@@ -476,8 +581,15 @@ export function setupCityLayers(
     selected,
     market,
     marketParams(): Record<string, string> {
-      if (!market.value) return {}
-      const params: Record<string, string> = { market: market.value }
+      const params: Record<string, string> = {}
+      if (selected.has("incidents") && offense) params.offense = offense
+      if (
+        (selected.has("trainFrequency") || selected.has("busFrequency")) &&
+        period.selectedIndex > 0
+      )
+        params.schedule = period.value
+      if (!market.value) return params
+      params.market = market.value
       const metric = streetMetric(market.value)
       if (metric && month.value !== month.max) params.month = month.value
       if (metric && metric !== "medianAskingRent" && bedrooms.selectedIndex > 0)
@@ -494,15 +606,26 @@ export function setupCityLayers(
       selected.clear()
       for (const id of value?.split(",") ?? [])
         if (Object.hasOwn(mapLayers, id)) selected.add(id as MapLayer)
+      period.value = params.get("schedule") ?? "0"
+      if (period.selectedIndex < 0) period.selectedIndex = 0
+      offense = selected.has("incidents") ? (params.get("offense") ?? "") : ""
+      crime.value = offense
       show(false)
       refresh()
     },
     async sources(target: HTMLElement) {
       const data: LayerInventory = index ?? (await (await fetch(`${root}/index.json`)).json())
       const transport = await transportCatalog().catch(() => undefined)
-      for (const id of controls.keys()) {
+      const mobility = await mobilityFile<{ layers: Partial<LayerInventory> }>("index.json").catch(
+        () => undefined,
+      )
+      for (const id of [...controls.keys(), "amenities" as const]) {
         if (isFootprintLayer(id)) continue
-        const source = isTransport(id) ? transport?.[id] : data[id]
+        const source = isMobility(id)
+          ? mobility?.layers[mobilityDataset(id)]
+          : isTransport(id)
+            ? transport?.[id]
+            : data[id]
         target.append(
           text("h3", mapLayers[id][0]),
           text("p", source?.note ?? "Inventory unavailable"),

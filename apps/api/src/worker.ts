@@ -19,6 +19,24 @@ type WorkerBindings = {
 function handleRequest(request: Request, env: WorkerBindings) {
   return Effect.gen(function* () {
     const path = new URL(request.url).pathname
+    if (path === "/v1/map/citi-bike") {
+      if (request.method !== "GET")
+        return new Response(null, { status: 405, headers: { Allow: "GET" } })
+      return yield* Effect.tryPromise(async () => {
+        const upstream = await fetch("https://gbfs.citibikenyc.com/gbfs/en/station_status.json", {
+          redirect: "manual",
+          signal: AbortSignal.timeout(8000),
+        })
+        if (!upstream.ok || !upstream.body) return new Response(null, { status: 503 })
+        return new Response(upstream.body, {
+          headers: {
+            "Content-Type": "application/json",
+            "Cache-Control": "public, max-age=60",
+            "X-Content-Type-Options": "nosniff",
+          },
+        })
+      }).pipe(Effect.catch(() => Effect.succeed(new Response(null, { status: 503 }))))
+    }
     if (path.startsWith("/v1/map/3d/"))
       return yield* Effect.tryPromise(() => tiltshiftTile(request, env.ASSETS)).pipe(
         Effect.catch(() => Effect.succeed(new Response(null, { status: 503 }))),

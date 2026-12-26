@@ -1,5 +1,7 @@
 # Roadmap
 
+See the [overlay backlog](overlay-backlog.md) for deferred environmental, physical, socioeconomic, demographic and development layers, plus parking and accessibility follow-ups.
+
 ## Phase 0 — Research and feasibility
 
 ### 0.1 — Establish documentation

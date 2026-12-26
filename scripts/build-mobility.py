@@ -1,0 +1,293 @@
+"""Build self-hosted DOT lines, Citi Bike stations, MTA frequencies and Parks sites."""
+
+import csv
+import gzip
+import hashlib
+import io
+import json
+import zipfile
+from collections import Counter, defaultdict
+from datetime import UTC, datetime
+from pathlib import Path
+
+import requests
+
+cache = Path(".alchemy/mobility")
+cache.mkdir(parents=True, exist_ok=True)
+root = Path("apps/api/dist/public/nyc")
+output = root / "mobility"
+output.mkdir(exist_ok=True)
+inputs = {}
+inventory = {}
+
+
+def source(name, url):
+    path = cache / name
+    if not path.exists():
+        response = requests.get(url, timeout=120)
+        response.raise_for_status()
+        path.write_bytes(response.content)
+    data = path.read_bytes()
+    inputs[name] = {
+        "url": url,
+        "sha256": hashlib.sha256(data).hexdigest(),
+        "retrieved": datetime.fromtimestamp(path.stat().st_mtime, UTC).isoformat(),
+    }
+    return data
+
+
+def save(name, rows, note):
+    if not rows:
+        raise ValueError(f"Empty overlay: {name}")
+    data = json.dumps(rows, separators=(",", ":"), ensure_ascii=False).encode()
+    (output / f"{name}.bin").write_bytes(gzip.compress(data, mtime=0))
+    inventory[name] = {
+        "snapshot": hashlib.sha256(data).hexdigest(),
+        "records": len(rows),
+        "note": note,
+    }
+    print(name, len(rows), flush=True)
+
+
+def label(*values):
+    return " · ".join(str(v) for v in values if v and v != "N/A")
+
+
+for dataset, name, note in [
+    (
+        "mzxg-pwib",
+        "bikeLanes",
+        "NYC DOT · Current segments marked Protected in at least one direction, including off-street paths.",
+    ),
+    (
+        "ycrg-ses3",
+        "busLanes",
+        "NYC DOT · Local street bus lanes. Includes shared lanes and limited hours.",
+    ),
+    (
+        "e7yp-wx55",
+        "meterZones",
+        "NYC DOT · ParkNYC metered block faces. Check posted signs, vehicle rules and temporary restrictions.",
+    ),
+]:
+    rows = []
+    records = json.loads(
+        source(
+            dataset,
+            f"https://data.cityofnewyork.us/resource/{dataset}.json?$limit=50000",
+        )
+    )
+    if len(records) >= 50000:
+        raise ValueError(f"Potentially truncated DOT inventory: {dataset}")
+    for r in records:
+        if name == "bikeLanes":
+            if r["status"] != "Current" or "Protected" not in (
+                r.get("ft_facilit"),
+                r.get("tf_facilit"),
+            ):
+                continue
+            title = label(
+                r.get("street"),
+                "Off-street" if r.get("onoffst") == "OFF" else "On-street",
+                r.get("fromstreet"),
+                r.get("tostreet"),
+                "Protected both ways"
+                if r.get("ft_facilit") == r.get("tf_facilit")
+                else "Protected in one direction",
+            )
+        elif name == "busLanes":
+            title = label(
+                r.get("street"),
+                r.get("lane_type1"),
+                r.get("lane_type"),
+                r.get("days"),
+                r.get("hours"),
+            )
+        else:
+            title = label(
+                r.get("on_street"),
+                r.get("side_of_st"),
+                r.get("vehicle_ty"),
+                r.get("all_vehicl"),
+                r.get("all_vehi_1"),
+                r.get("all_vehi_2"),
+                "Commercial" if r.get("commercial") not in (None, "N/A") else None,
+                r.get("commercial"),
+                r.get("commerci_1"),
+                r.get("commerci_2"),
+            )
+        for line in r["the_geom"]["coordinates"]:
+            if len(line) < 2 or not all(
+                -74.4 < x < -73.5 and 40.3 < y < 41.1 for x, y in line
+            ):
+                raise ValueError(f"Invalid DOT geometry: {dataset}")
+            rows.append(
+                [
+                    [[round(y, 6), round(x, 6)] for x, y in line],
+                    title,
+                    label(dataset, r.get("segmentid") or r.get("pay_by_cel")),
+                ]
+            )
+    save(name, rows, note)
+
+stations = json.loads(
+    source(
+        "station_information",
+        "https://gbfs.citibikenyc.com/gbfs/en/station_information.json",
+    )
+)
+save(
+    "citiBike",
+    [
+        [s["lat"], s["lon"], s["name"], s["station_id"]]
+        for s in stations["data"]["stations"]
+        if s.get("region_id") == "71"
+    ],
+    "Citi Bike · NYC station inventory. Bikes and docks depend on the latest GBFS station report.",
+)
+
+layers = json.loads((root / "layers/index.json").read_bytes())
+for name in ["recreation", "incidents"]:
+    meta = layers[name]
+    inputs[name] = {"snapshot": meta["snapshot"]}
+
+    def points(meta=meta, name=name):
+        for key in meta["tiles"]:
+            yield from json.loads(
+                gzip.decompress((root / f"layers/{name}/{key}.bin").read_bytes())
+            )
+
+    if name == "recreation":
+        rows = []
+        for lat, lon, _, title, ref in points():
+            tags = []
+            if ref.startswith("qnem-b8re"):
+                parts = title.split(" · ")
+                tags = [
+                    v.split()[0].lower()
+                    for v in parts[:-1]
+                    if v.endswith(" court")
+                    or v
+                    in (
+                        "Basketball",
+                        "Tennis",
+                        "Pickleball",
+                        "Handball",
+                        "Bocce",
+                        "Volleyball",
+                        "Netball",
+                    )
+                ]
+            rows.append([lat, lon, title, ref, sorted(set(tags))])
+        if len(rows) != meta["records"]:
+            raise ValueError("Incomplete NYC Parks inventory")
+        save(name, rows, meta["note"])
+    else:
+        counts = defaultdict(lambda: defaultdict(lambda: [0] * 12))
+        total = 0
+        for lat, lon, date, title, _ in points():
+            offense = title.split(" · ")[0]
+            cell = (int(lat * 400), int(lon * 400 // 1))
+            counts[offense][cell][int(date[5:7]) % 12] += 1
+            total += 1
+        if total != meta["records"]:
+            raise ValueError("Incomplete NYPD overview")
+        offenses = {}
+        for offense, grid in sorted(counts.items()):
+            key = "crime-" + hashlib.sha256(offense.encode()).hexdigest()[:12]
+            offenses[offense] = key
+            save(key, [[*cell, *months] for cell, months in grid.items()], offense)
+        (output / "offenses.json").write_text(
+            json.dumps({"snapshot": meta["snapshot"], "offenses": offenses})
+        )
+
+
+def services(z, day, weekday):
+    active = {
+        r["service_id"]
+        for r in table(z, "calendar")
+        if r[weekday] == "1" and r["start_date"] <= day <= r["end_date"]
+    }
+    for r in table(z, "calendar_dates"):
+        if r["date"] == day:
+            (active.add if r["exception_type"] == "1" else active.discard)(
+                r["service_id"]
+            )
+    if not active:
+        raise ValueError(f"MTA feed does not cover {day}")
+    return active
+
+
+def table(z, name):
+    return csv.DictReader(
+        io.TextIOWrapper(z.open(name + ".txt"), encoding="utf-8-sig", newline="")
+    )
+
+
+# GTFS feeds may disagree about coordinates for the same stop ID. Group only
+# identical positions so one division cannot move another division's departures.
+departures = defaultdict(lambda: [Counter(), Counter(), Counter()])
+for feed in ["subway", "b", "bx", "m", "q", "si", "busco"]:
+    z = zipfile.ZipFile(
+        io.BytesIO(
+            source(feed, f"https://rrgtfsfeeds.s3.amazonaws.com/gtfs_{feed}.zip")
+        )
+    )
+    weekday = services(z, "20261215", "tuesday")
+    weekend = services(z, "20261219", "saturday")
+    routes = {
+        r["route_id"]: r["route_short_name"] or r["route_id"]
+        for r in table(z, "routes")
+    }
+    trips = {
+        r["trip_id"]: (
+            r["service_id"],
+            label(routes[r["route_id"]], r.get("trip_headsign")),
+        )
+        for r in table(z, "trips")
+    }
+    prefix = "Train " if feed == "subway" else "Bus "
+    stops = {}
+    for r in table(z, "stops"):
+        stops[r["stop_id"]] = (
+            float(r["stop_lat"]),
+            float(r["stop_lon"]),
+            r["stop_name"],
+            prefix + r["stop_id"],
+        )
+    # Do not count the final arrival as a boarding opportunity.
+    previous = None
+    visited = set()
+    for row in table(z, "stop_times"):
+        last, previous = previous, row
+        if not last or row["trip_id"] != last["trip_id"]:
+            if row["trip_id"] in visited:
+                raise ValueError(f"Noncontiguous MTA trip in {feed}")
+            visited.add(row["trip_id"])
+            continue
+        if int(row["stop_sequence"]) <= int(last["stop_sequence"]):
+            raise ValueError(f"Unordered MTA trip in {feed}")
+        if last.get("pickup_type") == "1":
+            continue
+        service, route = trips[last["trip_id"]]
+        hour = last["departure_time"].strip().split(":")[0].zfill(2)
+        window = {"08": 0, "17": 1, "12": 2}.get(hour)
+        if window is not None and service in (weekend if window == 2 else weekday):
+            departures[stops[last["stop_id"]]][window][route] += 1
+    print(feed, len(departures), flush=True)
+
+for mode in ["Train", "Bus"]:
+    rows = []
+    for (lat, lon, title, key), times in departures.items():
+        if not key.startswith(mode + " "):
+            continue
+        if 40.44 <= lat <= 40.96 and -74.3 <= lon <= -73.66:
+            rows.append([lat, lon, title, key, times])
+    save(
+        "trainFrequency" if mode == "Train" else "busFrequency",
+        rows,
+        "MTA GTFS · Scheduled departures by stop and destination, NYC local time, Dec 15 and 19, 2026. Excludes final arrivals. Not live service.",
+    )
+(output / "index.json").write_text(
+    json.dumps({"inputs": inputs, "layers": inventory}, sort_keys=True)
+)

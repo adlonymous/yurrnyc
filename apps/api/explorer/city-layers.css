@@ -57,6 +57,8 @@ aside #status:not(:empty) {
 #open-picker,
 #layer-picker,
 #transport-status:not(:empty),
+#mobility-status:not(:empty),
+#site-status:not(:empty),
 #layer-status:not(:empty) {
   background: white;
   border-radius: 4px;
@@ -416,7 +418,7 @@ main:not(.home) #locate {
   max-height: none;
   overflow: visible;
 }
-#map .maplibregl-popup:has(.hpd-map-summary, .route-focus) {
+#map .maplibregl-popup:has(.hpd-map-summary, .route-focus, .market-summary, .city-popup) {
   z-index: 600;
 }
 @media (max-width: 780px) {
@@ -481,13 +483,17 @@ main:not(.home) #locate {
 #layer-count:empty {
   display: none;
 }
-#transport-status:not(:empty) {
+#transport-status:not(:empty),
+#site-status:not(:empty),
+#mobility-status:not(:empty) {
   width: fit-content;
   margin: 0 0 6px auto;
   padding: 6px 9px;
   font-size: 13px;
 }
-#layer-picker:not([hidden]) ~ #transport-status {
+#layer-picker:not([hidden]) ~ #transport-status,
+#layer-picker:not([hidden]) ~ #site-status,
+#layer-picker:not([hidden]) ~ #mobility-status {
   display: none;
 }
 #layer-status:not(:empty) {
@@ -532,6 +538,24 @@ main:not(.home) #locate {
   margin: 16px 0 9px;
   font-size: 15px;
   font-weight: 760;
+}
+#city-options .overlay-filter {
+  display: block;
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+#city-options .overlay-filter select {
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px;
+  background: white;
+  border: 1px solid var(--line);
+  font-weight: 500;
+}
+#mobility-status:not(:empty) {
+  max-width: min(320px, 80vw);
+  line-height: 1.35;
 }
 .city-layer-grid {
   display: grid;

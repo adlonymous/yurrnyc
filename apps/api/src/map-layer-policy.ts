@@ -5,14 +5,42 @@ type LayerPolicy =
   | { geometry: "area"; measure: "request-density" | "report-density" }
   | { geometry: "footprint"; measure: "distinct-complaints" | "distinct-violations" }
   | { geometry: "site"; measure: "inspection-results" | "permit-issuances" }
-  | { geometry: "street"; measure: "requests" | "authorizations" | "posted-signs" }
+  | {
+      geometry: "street"
+      measure:
+        | "requests"
+        | "authorizations"
+        | "posted-signs"
+        | "protected-lanes"
+        | "bus-lanes"
+        | "metered-curbs"
+    }
   | {
       geometry: "destination"
-      measure: "entrances" | "boarding-stops" | "park-sites" | "places-by-category"
+      measure:
+        | "entrances"
+        | "boarding-stops"
+        | "park-sites"
+        | "places-by-category"
+        | "bike-share"
+        | "scheduled-departures"
     }
 
 /** Target map layer policy v1. Existing density tiles require migration before rendering by geometry. */
 export const mapLayerPolicy = {
+  bikeLanes: { geometry: "street", measure: "protected-lanes" },
+  busLanes: { geometry: "street", measure: "bus-lanes" },
+  meterZones: { geometry: "street", measure: "metered-curbs" },
+  citiBike: { geometry: "destination", measure: "bike-share" },
+  trainFrequency: { geometry: "destination", measure: "scheduled-departures" },
+  busFrequency: { geometry: "destination", measure: "scheduled-departures" },
+  basketball: { geometry: "destination", measure: "park-sites" },
+  tennis: { geometry: "destination", measure: "park-sites" },
+  pickleball: { geometry: "destination", measure: "park-sites" },
+  handball: { geometry: "destination", measure: "park-sites" },
+  volleyball: { geometry: "destination", measure: "park-sites" },
+  bocce: { geometry: "destination", measure: "park-sites" },
+  netball: { geometry: "destination", measure: "park-sites" },
   noise: { geometry: "area", measure: "request-density" },
   sanitation: { geometry: "area", measure: "request-density" },
   illegal_parking: { geometry: "area", measure: "request-density" },
