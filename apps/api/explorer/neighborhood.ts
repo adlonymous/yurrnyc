@@ -10,6 +10,11 @@ import {
   type NeighborhoodRecord,
 } from "../src/neighborhood-layers"
 
+/** Keep archived amenity snapshots out of the explorer and restored investigations. */
+export const explorerNeighborhoodLayers = neighborhoodLayers.filter(
+  (layer) => layer !== "amenities",
+)
+
 type NeighborhoodQuery = {
   origin: { address: string }
   radiusMeters: number
@@ -40,7 +45,7 @@ export function renderNeighborhood(
   sync: () => void,
 ) {
   target.replaceChildren()
-  for (const layer of neighborhoodLayers) {
+  for (const layer of explorerNeighborhoodLayers) {
     const [name, color, letter] = labels[layer]
     const group = map.group(layer)
     const section = document.createElement("details")
@@ -121,18 +126,6 @@ export function renderNeighborhood(
           credit.append(" · ", link)
         }
         content.append(credit)
-        if (layer === "amenities") {
-          const license = document.createElement("a")
-          license.href = "https://opendatacommons.org/licenses/odbl/1-0/"
-          license.textContent = "ODbL 1.0"
-          license.target = "_blank"
-          license.rel = "noreferrer"
-          const download = document.createElement("a")
-          download.href = `/v1/amenities/${first.query.snapshotId}.ndjson`
-          download.textContent = "Download this release"
-          download.download = ""
-          credit.append(" · Data via Geofabrik · ", license, " · ", download)
-        }
         const list = document.createElement("div")
         list.className = "nearby-list"
         const filter = document.createElement("input")

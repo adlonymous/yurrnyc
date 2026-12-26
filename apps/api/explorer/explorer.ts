@@ -40,8 +40,8 @@ import { renderProperties } from "./properties"
 import { renderRenterSummary } from "./renter-summary"
 import { groupHpdFilings, hpdBreakdown, renderHpdFiling } from "./hpd-records"
 import { renderHousingTrends } from "./housing-trends"
-import { neighborhoodLayers, type NeighborhoodLayer } from "../src/neighborhood-layers"
-import { renderNeighborhood } from "./neighborhood"
+import type { NeighborhoodLayer } from "../src/neighborhood-layers"
+import { explorerNeighborhoodLayers, renderNeighborhood } from "./neighborhood"
 import { clusterReports } from "./report-clusters"
 import { renderNearbyPlaces } from "./nearby-places"
 import { showNeighborhood } from "./address-neighborhood"
@@ -689,7 +689,7 @@ function restore(hash: string) {
     meters = Number(params.get("radius"))
   const pins: Record<string, string> = {}
   const valid = (id: string | null) => !!id && /^[a-f0-9]{64}$/.test(id)
-  for (const key of [...names, ...neighborhoodLayers, "properties", "bus"]) {
+  for (const key of [...names, ...explorerNeighborhoodLayers, "properties", "bus"]) {
     const pin = params.get(key)
     if (pin !== null) pins[key] = pin
   }
@@ -721,7 +721,7 @@ function restore(hash: string) {
   enabled.clear()
   for (const key of Object.keys(topics) as Topic[])
     if (params.get("hidden")?.split(",").includes(key)) hidden.add(key)
-  for (const key of neighborhoodLayers)
+  for (const key of explorerNeighborhoodLayers)
     if (params.get("layers")?.split(",").includes(key)) enabled.add(key)
   search({ address, addressVersion, addressPointId }, pins)
 }

@@ -1,5 +1,4 @@
 import { test, expect } from "@playwright/test"
-import { createHash } from "node:crypto"
 
 test("Albemarle overview separates HPD findings from nearby reports", async ({ page }) => {
   test.skip(!process.env.CITYWIDE, "Requires the full local NYC releases")
@@ -13,8 +12,8 @@ test("Albemarle overview separates HPD findings from nearby reports", async ({ p
   const places = page.locator("#places")
   await expect(places).toContainText("Church Av293 m")
   await expect(places).toContainText("Beverley Rd425 m")
-  await expect(places).toContainText("82 E. Deli & Grocery266 m")
-  await expect(places).toContainText("Thriftway Pharmacy319 m")
+  await expect(places.locator("summary strong")).toHaveText(["Subway", "Bus stops"])
+  await expect(page.locator("#nearby")).not.toContainText("Everyday essentials")
   await expect(page.locator(".radius-label,.report-count")).toHaveCount(0)
   await places.locator("summary").first().click()
   await expect(page.locator(".radius-label")).toHaveText("500 m")
@@ -169,12 +168,16 @@ test("building aliases disclose approximate locations and replay without externa
   expect(outside).toEqual([])
 })
 
-test("citywide renter investigation, local notes, pins and seven neighborhood layers", async ({
+test("citywide renter investigation, local notes, pins and six neighborhood layers", async ({
   page,
 }) => {
   test.skip(!process.env.CITYWIDE, "Requires the full local NYC releases")
   test.setTimeout(90000)
   const errors: string[] = []
+  page.on("request", (request) => {
+    if (request.url().endsWith("/v1/neighborhood") && request.postDataJSON()?.layer === "amenities")
+      errors.push("Unexpected amenities query")
+  })
   page.on("pageerror", (error) => errors.push(error.message))
   await page.goto(process.env.VECTOR_MAP ? "/?map=vector" : "/")
   await page.getByLabel("Street address and borough").fill("2860 Grand Concourse, Bronx")
@@ -189,36 +192,21 @@ test("citywide renter investigation, local notes, pins and seven neighborhood la
   await expect(page.locator("#details")).toContainText("rat activity")
   await page.keyboard.press("Escape")
   await page.getByLabel("Show Noise").uncheck()
-  const receipt = page.waitForResponse(
-    (response) =>
-      response.url().endsWith("/v1/neighborhood") &&
-      response.request().postDataJSON().layer === "amenities",
-  )
   for (const section of await page.locator("#nearby details").all()) {
     await section.locator("summary").click()
     await expect(section).toContainText("Retrieved", { timeout: 10000 })
   }
   const url = page.url()
-  const digest = (await (await receipt).json()).manifest.sha256
   const params = new URLSearchParams(new URL(url).hash.slice(1))
-  expect(params.get("layers")?.split(",")).toHaveLength(7)
-  const file = await page.request.get(`/v1/amenities/${params.get("amenities")}.ndjson`)
-  expect(file.ok()).toBe(true)
-  expect(
-    createHash("sha256")
-      .update(await file.body())
-      .digest("hex"),
-  ).toBe(digest)
-  await expect(page.locator(".leaflet-control-attribution,.vector-credit")).toContainText(
-    "OpenStreetMap contributors",
-  )
+  expect(params.get("layers")?.split(",")).toHaveLength(6)
+  expect(params.has("amenities")).toBe(false)
   await page.locator("#credits").click()
   await expect(page.locator("#coverage")).toBeVisible()
   await page.getByRole("button", { name: "Save address" }).click()
   await page.locator(".shortlist-dialog textarea").first().fill("Private viewing notes")
   await page.keyboard.press("Escape")
   await page.reload()
-  await expect(page.locator("#nearby details[open]")).toHaveCount(7, { timeout: 10000 })
+  await expect(page.locator("#nearby details[open]")).toHaveCount(6, { timeout: 10000 })
   await expect(page.getByLabel("Show Noise")).not.toBeChecked()
   expect(page.url()).toBe(url)
   await page.getByRole("button", { name: "Checklist & notes" }).click()

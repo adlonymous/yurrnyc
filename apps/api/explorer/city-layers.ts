@@ -20,7 +20,7 @@ import { setupActivitySites } from "./activity-sites"
 import { isMobility, mobilityDataset, mobilityFile, setupMobility } from "./mobility"
 import { historyMonths, marketMetrics, streetMetric, saleTypes } from "../src/streeteasy-history"
 
-const inventories = new Set<MapLayer>(["recreation", "amenities"])
+const inventories = new Set<MapLayer>(["recreation"])
 const root = "/nyc/layers"
 const el = (id: string) => document.getElementById(id)!
 const sections: [string, MapLayer[]][] = [
@@ -191,7 +191,7 @@ export function setupCityLayers(
     el("city-options").append(field)
   }
   // Legacy shared amenity links retain their original presentation.
-  const usesHeat = (id: MapLayer) => mapLayerPolicy[id].geometry === "area" || id === "amenities"
+  const usesHeat = (id: MapLayer) => mapLayerPolicy[id].geometry === "area"
   const heatIds = () => [...selected].filter(usesHeat)
   const updateHousing = setupFootprintLayer(map, dates, selected, refresh)
   const controls = new Map<MapLayer, HTMLButtonElement>()
@@ -640,7 +640,6 @@ export function setupCityLayers(
     }
     for (const [id, option] of controls)
       option.setAttribute("aria-pressed", String(selected.has(id)))
-    el("layer-credit").hidden = !selected.has("amenities")
     const count = selected.size + Number(!!market.value)
     el("layer-count").textContent = count ? String(count) : ""
     const metric = streetMetric(market.value)
@@ -700,7 +699,7 @@ export function setupCityLayers(
       ])
       for (const key of value?.split(",") ?? []) {
         const id = legacy.get(key) ?? key
-        if (Object.hasOwn(mapLayers, id)) selected.add(id as MapLayer)
+        if (id !== "amenities" && Object.hasOwn(mapLayers, id)) selected.add(id as MapLayer)
       }
       offense = selected.has("incidents") ? (params.get("offense") ?? "") : ""
       crime.value = offense
@@ -714,7 +713,7 @@ export function setupCityLayers(
         () => undefined,
       )
       for (const id of Object.keys(mapLayers) as MapLayer[]) {
-        if (isFootprintLayer(id)) continue
+        if (isFootprintLayer(id) || id === "amenities") continue
         const source = isMobility(id)
           ? mobility?.layers[mobilityDataset(id)]
           : isTransport(id)
@@ -725,12 +724,6 @@ export function setupCityLayers(
           text("p", source?.note ?? "Inventory unavailable"),
           text("p", source ? `Snapshot ${source.snapshot}` : ""),
         )
-        if (id === "amenities") {
-          const link = document.createElement("a")
-          link.href = `/v1/amenities/${data[id].snapshot}.ndjson`
-          link.textContent = "Download OpenStreetMap data via Geofabrik · ODbL 1.0"
-          target.append(link)
-        }
       }
       target.append(text("h3", "HPD complaints and violations"))
       const response = await fetch("/nyc/hpd-footprints/manifest.json")
