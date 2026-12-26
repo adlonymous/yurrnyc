@@ -4,6 +4,30 @@ test.beforeEach(() => {
   test.skip(!process.env.NYC_3D || !process.env.VECTOR_MAP)
 })
 
+test("compass turns the 3D view by button, keyboard and drag, then resets north", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 812 })
+  await page.goto("/?map=vector&mode=3d#view=40.647457,-73.961381,18&overlays=", {
+    waitUntil: "networkidle",
+  })
+  const north = page.getByRole("button", { name: "Reset map to north" })
+  const needle = north.locator("svg")
+  await page.getByRole("button", { name: "Rotate right" }).click()
+  await expect(needle).toHaveAttribute("style", /rotate\(-15deg\)/)
+  await north.press("ArrowLeft")
+  await expect(needle).toHaveAttribute("style", /rotate\(0deg\)/)
+  await north.hover()
+  const box = (await north.boundingBox())!
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width / 2 - 60, box.y + box.height / 2)
+  await page.mouse.up()
+  await expect(needle).toHaveAttribute("style", /rotate\(60deg\)/)
+  await north.click()
+  await expect(needle).toHaveAttribute("style", /rotate\(0deg\)/)
+  await expect(page.locator("#city-view")).toHaveAttribute("aria-pressed", "true")
+})
+
 test("3D survives zooming out to the city and back to street level", async ({ page }) => {
   test.setTimeout(60000)
   await page.setViewportSize({ width: 700, height: 540 })

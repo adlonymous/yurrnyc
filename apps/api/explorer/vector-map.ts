@@ -291,6 +291,45 @@ function vectorWheelZoom(map: GLMap) {
   )
 }
 
+/** Rotate the vector camera around its center, preserving zoom and 3D pitch. */
+function setupMapCompass(map: GLMap) {
+  const compass = document.getElementById("map-compass")!
+  const north = document.getElementById("north")!
+  const needle = north.querySelector("svg")!
+  const turn = (degrees: number) => map.setBearing(map.getBearing() + degrees)
+  compass.querySelector("button:first-child")!.addEventListener("click", () => turn(-15))
+  compass.querySelector("button:last-child")!.addEventListener("click", () => turn(15))
+  compass.onkeydown = (event) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return
+    event.preventDefault()
+    turn(event.key === "ArrowLeft" ? -15 : 15)
+  }
+  let start = 0
+  let bearing = 0
+  let dragged = false
+  north.onpointerdown = (event) => {
+    if (!event.isPrimary || event.button !== 0) return
+    north.setPointerCapture(event.pointerId)
+    start = event.clientX
+    bearing = map.getBearing()
+    dragged = false
+  }
+  north.onpointermove = (event) => {
+    if (!north.hasPointerCapture(event.pointerId)) return
+    const dx = event.clientX - start
+    if (!dragged && Math.abs(dx) < 3) return
+    dragged = true
+    map.setBearing(bearing + dx)
+  }
+  north.onclick = (event) => {
+    if (!dragged || !event.detail) map.resetNorth()
+  }
+  map.on("rotate", () => {
+    needle.style.transform = `rotate(${-map.getBearing()}deg)`
+  })
+  compass.hidden = false
+}
+
 /** WebGL camera, local glyphs and tiled NYC geometry; evidence stays browser-local. */
 export async function vectorMap(
   choices: BuildingChoices,
@@ -328,6 +367,7 @@ export async function vectorMap(
   map.touchZoomRotate.disableRotation()
   vectorWheelZoom(map)
   map.addControl(new NavigationControl({ showCompass: false }), "top-right")
+  setupMapCompass(map)
   map.addControl(new ScaleControl({ unit: "metric" }))
   const credit = document.createElement("div")
   credit.className = "maplibregl-ctrl vector-credit"

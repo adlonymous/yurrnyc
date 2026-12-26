@@ -719,7 +719,8 @@ article {
   width: 37px;
   height: 36px;
 }
-.map-dimension {
+.map-dimension,
+#map-compass:not([hidden]) {
   position: absolute;
   top: 16px;
   right: 63px;
@@ -728,6 +729,31 @@ article {
   border-radius: 4px;
   background: white;
   box-shadow: 0 2px 6px #1113;
+}
+#map-compass:not([hidden]) {
+  top: 62px;
+  touch-action: none;
+  user-select: none;
+}
+.map-dimension:has(#dimension-status:not(:empty)) + #map-compass {
+  display: none;
+}
+#map-compass button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 40px;
+  border-radius: 4px;
+}
+#map-compass #north {
+  width: 26px;
+  cursor: grab;
+}
+#map-compass #north:active {
+  cursor: grabbing;
+}
+#map-compass button:hover {
+  background: #f1f1f1;
 }
 .map-dimension button {
   width: 37px;
@@ -743,7 +769,8 @@ article {
 .map-dimension button[aria-pressed="true"] {
   background: #ffcf16;
 }
-.map-dimension button:focus-visible {
+.map-dimension button:focus-visible,
+#map-compass button:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: -3px;
 }
