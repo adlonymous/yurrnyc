@@ -11,7 +11,7 @@ import {
 } from "maplibre-gl"
 import { PMTiles, Protocol, type Source } from "pmtiles"
 import { vectorPartSize } from "../src/vector-map"
-import { setupFlatbushView } from "./flatbush-view"
+import { setupNyc3dView } from "./nyc-3d-view"
 import type { BuildingChoices, InvestigationMap, MapEvidence, Position } from "./investigation-map"
 import { homeView } from "./investigation-map"
 import { inspectRoutes, setupRouteFocus, type RouteLayer, type RouteOverlay } from "./route-overlay"
@@ -458,7 +458,7 @@ export async function vectorMap(
   map.on("idle", paintFootprints)
   let inspect: ((at: Position) => HTMLElement | undefined) | undefined
   function refreshGroundLayers() {
-    const illustrated = !!map.getLayer("flatbush-3d")
+    const illustrated = !!map.getLayer("nyc-3d")
     for (const id of ["curb", "street", "selected-outline"])
       map.setLayoutProperty(id, "visibility", illustrated ? "none" : "visible")
     map.setLayoutProperty(
@@ -470,7 +470,7 @@ export async function vectorMap(
   }
   function paintHeat() {
     if (!loaded) return
-    const illustrated = !!map.getLayer("flatbush-3d")
+    const illustrated = !!map.getLayer("nyc-3d")
     map.setPaintProperty("curb", "line-color", heat ? heatmapRoads.color : "#d2d2cd")
     map.setPaintProperty("street", "line-color", heat ? heatmapRoads.color : "#fff")
     map.setPaintProperty(
@@ -553,7 +553,7 @@ export async function vectorMap(
   }
   map.once("load", () => {
     loaded = true
-    setupFlatbushView(map, credit, refreshGroundLayers)
+    setupNyc3dView(map, credit, refreshGroundLayers)
     for (const id of routes.keys()) paintRoutes(id)
     if (housing) map.setLayoutProperty("hpd-footprints", "visibility", "visible")
     paintHeat()
@@ -579,7 +579,7 @@ export async function vectorMap(
         return
       }
       // An illustrated roof can project across the footprint of another BIN.
-      const illustrated = !!map.getLayer("flatbush-3d")
+      const illustrated = !!map.getLayer("nyc-3d")
       const info = inspect?.(at)
       const bin = illustrated ? undefined : hit?.properties.bin
       if (!info && !bin) return
@@ -611,7 +611,7 @@ export async function vectorMap(
       map.setLayoutProperty(
         "hpd-footprints",
         "visibility",
-        housing && !map.getLayer("flatbush-3d") ? "visible" : "none",
+        housing && !map.getLayer("nyc-3d") ? "visible" : "none",
       )
       paintFootprints()
     },

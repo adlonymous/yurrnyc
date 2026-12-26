@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test"
 
 test.beforeEach(() => {
-  test.skip(!process.env.FLATBUSH_3D || !process.env.VECTOR_MAP)
+  test.skip(!process.env.NYC_3D || !process.env.VECTOR_MAP)
 })
 
 test("3D survives zooming out to the city and back to street level", async ({ page }) => {
@@ -26,12 +26,14 @@ test("3D survives zooming out to the city and back to street level", async ({ pa
   await expect(city).toHaveAttribute("aria-pressed", "false")
 })
 
-test("3D stays discoverable outside Flatbush and on the fallback map", async ({ page }) => {
+test("3D opens at the current Leaflet location and reports WebGL fallback", async ({ page }) => {
   const city = page.getByRole("button", { name: "3D", exact: true })
-  await page.goto("/?map=vector", { waitUntil: "networkidle" })
+  await page.goto("/#view=40.74106,-73.98963,18&overlays=transit", { waitUntil: "networkidle" })
   await expect(city).toBeVisible({ timeout: 1500 })
   await city.click()
-  await expect(page.getByRole("link", { name: "Open Flatbush preview" })).toBeVisible()
+  await expect(page.locator(".vector-credit")).toContainText("Tiltshift")
+  await expect(page).toHaveURL(/mode=3d/)
+  expect(decodeURIComponent(page.url())).toContain("40.74106,-73.98963,17.00&overlays=transit")
   await page.route("**/nyc/vector.json", (route) => route.abort())
   await page.goto("/?map=vector&fallback=1#view=40.64727,-73.96141,17", {
     waitUntil: "networkidle",
@@ -45,7 +47,8 @@ test("Flatbush loads local 3D tiles on demand and retains the selected stop", as
   test.skip(!process.env.TRANSPORT)
   const tiles: string[] = []
   page.on("response", (response) => {
-    if (response.url().includes("/nyc/flatbush/") && response.ok()) tiles.push(response.url())
+    if (/\/nyc\/tiltshift\/|\/v1\/map\/3d\//.test(response.url()) && response.ok())
+      tiles.push(response.url())
   })
   await page.goto("/?map=vector#view=40.649458,-73.9633573,17&overlays=transit,subwayRoutes", {
     waitUntil: "networkidle",
@@ -78,9 +81,30 @@ test("3D restores the Flatbush investigation and handles missing tiles", async (
   await expect(page.locator(".pin")).toBeVisible()
   await page.getByRole("button", { name: "2D", exact: true }).click()
   await expect(page.locator("#district")).toContainText("Flatbush")
-  await page.route("**/flatbush/catalog.json", (route) => route.abort())
+  await page.route("**/tiltshift/catalog.json", (route) => route.abort())
   await city.click()
   await expect(page.locator(".map-dimension")).toContainText("3D unavailable")
   await expect(city).toHaveAttribute("aria-pressed", "false")
   await expect(page.locator(".pin")).toBeVisible()
+})
+
+test("NYC survey tiles load across boroughs without dropping 3D", async ({ page }) => {
+  test.setTimeout(60000)
+  await page.setViewportSize({ width: 690, height: 540 })
+  await page.goto("/?map=vector#view=40.64727,-73.96141,17")
+  await page.locator("#city-view").click()
+  await expect(page.locator(".vector-credit")).toContainText("Tiltshift")
+  for (const center of [
+    "40.75950,-73.83030",
+    "40.82700,-73.92600",
+    "40.64370,-74.07600",
+    "40.74106,-73.98963",
+  ]) {
+    const detail = page.waitForResponse((r) => r.url().includes("/v1/map/3d/3/") && r.ok())
+    await page.evaluate((pos) => (location.hash = `view=${pos},17&overlays=`), center)
+    await detail
+    await page.waitForLoadState("networkidle")
+    await expect(page.locator("#city-view")).toHaveAttribute("aria-pressed", "true")
+    await expect(page.locator(".vector-credit")).toContainText("Tiltshift")
+  }
 })

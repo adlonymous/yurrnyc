@@ -116,10 +116,22 @@ cityView.onclick = () => {
 el("flat-view").onclick = () => dimensionStatus.replaceChildren()
 function flatMap(fallback = false) {
   cityView.onclick = () => {
-    dimensionStatus.replaceChildren(
-      fallback ? "3D requires WebGL 2 and the vector map. " : "",
-      (el("flatbush-link") as HTMLTemplateElement).content.cloneNode(true),
-    )
+    if (fallback) {
+      dimensionStatus.textContent = "3D requires WebGL 2 and the vector map."
+      return
+    }
+    const url = new URL(location.href)
+    url.searchParams.set("map", "vector")
+    url.searchParams.set("mode", "3d")
+    // The MapLibre world is twice the width of Leaflet at the same zoom.
+    const hash = new URLSearchParams(url.hash.slice(1))
+    if (!hash.has("address")) {
+      const view = map.view()
+      hash.set("view", mapCoordinates({ ...view, zoom: Math.max(12, view.zoom - 1) }))
+      if (!hash.has("market") && city.market.value) hash.set("market", city.market.value)
+      url.hash = hash.toString()
+    }
+    location.assign(url)
   }
   if (fallback) cityView.click()
   return leafletMap(choices)

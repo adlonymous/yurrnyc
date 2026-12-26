@@ -5,6 +5,7 @@ import { searchAddresses } from "./address-search"
 import { handleNeighborhood } from "./neighborhood"
 import { handleProperties } from "./properties"
 import { vectorRange } from "./vector-map"
+import { tiltshiftTile } from "./tiltshift-tiles"
 import { DistanceRequest, distanceMeters } from "@yurrnyc/geospatial"
 
 const decodeRequest = Schema.decodeUnknownEffect(DistanceRequest)
@@ -18,6 +19,10 @@ type WorkerBindings = {
 function handleRequest(request: Request, env: WorkerBindings) {
   return Effect.gen(function* () {
     const path = new URL(request.url).pathname
+    if (path.startsWith("/v1/map/3d/"))
+      return yield* Effect.tryPromise(() => tiltshiftTile(request, env.ASSETS)).pipe(
+        Effect.catch(() => Effect.succeed(new Response(null, { status: 503 }))),
+      )
     const part = path.match(/^\/v1\/(map\/[a-f0-9]{64}\/\d{1,3})$/)?.[1]
     if (part)
       return yield* Effect.tryPromise(() => vectorRange(request, env.SNAPSHOTS, part)).pipe(
