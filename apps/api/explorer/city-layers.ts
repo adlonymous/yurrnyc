@@ -27,8 +27,7 @@ const sections: [string, MapLayer[]][] = [
     "Neighborhood conditions",
     ["noise", "sanitation", "rodents", "incidents", "illegal_parking", "street_conditions"],
   ],
-  ["Transit", ["transit", "bus", "bikeLanes"]],
-  ["Parking", ["parking"]],
+  ["Transit", ["transit", "bus", "bikeLanes", "parking"]],
   ["Parks & recreation", ["recreation", "basketball", "tennis", "pickleball", "volleyball"]],
   ["Housing", ["complaints", "violations"]],
 ]

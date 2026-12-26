@@ -105,6 +105,8 @@ for (const vector of [false, true]) {
         .getByRole("button", { name: "Illegal parking" }),
     ).toBeVisible()
     await expect(page.getByRole("button", { name: "Metered parking", exact: true })).toHaveCount(0)
+    const transit = page.locator("#city-options h3:has-text('Transit') + .city-layer-grid")
+    await expect(transit.getByRole("button", { name: "Parking", exact: true })).toBeVisible()
     for (const name of ["Subway", "Bus", "Parking"])
       await page.getByRole("button", { name, exact: true }).click()
     await page.keyboard.press("Escape")
