@@ -58,6 +58,7 @@ aside #status:not(:empty) {
 #locate,
 #open-picker,
 #layer-picker,
+#inspection-status:not(:empty),
 #transport-status:not(:empty),
 #mobility-status:not(:empty),
 #site-status:not(:empty),
@@ -424,6 +425,7 @@ main:not(.home) #locate {
   z-index: 600;
 }
 @media (max-width: 780px) {
+  article:has(#map .inspection-history) #map-tools,
   article:has(#map .curb-popup, #map .route-inspection) :is(#map-tools, #locate, #center),
   #map:has(.curb-popup, .route-inspection) :is(.leaflet-control-zoom, .maplibregl-ctrl-top-right),
   article:has(#map .station-popup, #map .curb-popup) :is(.map-dimension, #map-compass),
@@ -488,6 +490,7 @@ main:not(.home) #locate {
 #layer-count:empty {
   display: none;
 }
+#inspection-status:not(:empty),
 #transport-status:not(:empty),
 #site-status:not(:empty),
 #mobility-status:not(:empty) {
@@ -496,10 +499,50 @@ main:not(.home) #locate {
   padding: 6px 9px;
   font-size: 13px;
 }
+#layer-picker:not([hidden]) ~ #inspection-status,
+#map-tools:has(#layer-picker:not([hidden])) #inspection-status,
 #layer-picker:not([hidden]) ~ #transport-status,
 #layer-picker:not([hidden]) ~ #site-status,
 #layer-picker:not([hidden]) ~ #mobility-status {
   display: none;
+}
+#inspection-status:not(:empty) {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 4px 12px;
+  font-size: 12px;
+  max-width: min(285px, 88vw);
+}
+#inspection-status b {
+  grid-column: 1/-1;
+}
+#inspection-status span::before,
+.inspection-visit span::before {
+  content: "";
+  display: inline-block;
+  background: var(--result);
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+  border-radius: 2px;
+}
+.inspection-visit,
+.inspection-summary {
+  padding: 10px 14px;
+  font:
+    650 14px/1.35 Archivo,
+    sans-serif;
+}
+.inspection-visit {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+}
+#map .inspection-visit a {
+  white-space: nowrap;
+  color: var(--link);
+  font-size: 12px;
 }
 #layer-status:not(:empty) {
   padding: 8px 10px;
@@ -775,6 +818,9 @@ main:not(.home) #locate {
   max-height: min(340px, 46dvh);
   color: var(--ink);
   overscroll-behavior: contain;
+}
+#map .inspection-history {
+  max-height: min(320px, 50dvh - 88px);
 }
 #map .curb-popup {
   max-height: min(320px, 40dvh);

@@ -7,6 +7,7 @@ import {
   type MapView,
 } from "./investigation-map"
 import { setupCityLayers, parseMapView, mapCoordinates } from "./city-layers"
+import { inspectionSource } from "./rodent-lots"
 import { mapLayers } from "../src/map-layers"
 import { showAddressMarket } from "./zillow-market-layer"
 import {
@@ -344,7 +345,14 @@ function records(title: string, page: Page, items: RecordItem[]) {
             ? ` · Complaint ${item.complaintId}`
             : "")
       row.append(id)
-      if ("location" in item) {
+      if ("inspectedAt" in item) {
+        const source = document.createElement("a")
+        source.href = inspectionSource(item.sourceId)
+        source.target = "_blank"
+        source.rel = "noreferrer"
+        source.textContent = "NYC Health record ↗"
+        row.append(source)
+      } else if ("location" in item) {
         const locate = button("Show on map", () => {
           dialog.close()
           const info = document.createElement("div")
@@ -486,7 +494,15 @@ function renderLayers(services: Result, inspections: Result) {
     }
   }
   function update() {
-    items = points.filter((i) => !hidden.has(topicOf(i)))
+    items = points.filter((i) => "topic" in i && !hidden.has(i.topic))
+    city.setNearbyInspections(
+      hidden.has("rodents") || "error" in inspections
+        ? undefined
+        : {
+            ids: new Set(inspections.evidence.map((item) => item.sourceId)),
+            snapshot: inspections.query.snapshotId,
+          },
+    )
     el("visibility").textContent = target.querySelector("input:checked") ? "Hide all" : "Show all"
     updateRadius()
     redraw()
@@ -567,6 +583,7 @@ function syncMap() {
   history.replaceState(null, "", location.pathname + location.search + (clean ? "" : "#" + params))
 }
 function showMap(view: MapView) {
+  city.setNearbyInspections()
   refreshClusters = undefined
   locationRequest++
   request.abort()
@@ -829,6 +846,7 @@ el("question").onsubmit = (e) => {
 for (const example of el("examples").querySelectorAll("button"))
   example.onclick = () => void askQuestion(example.textContent!)
 async function explore() {
+  city.setNearbyInspections()
   refreshClusters = undefined
   request.abort()
   request = new AbortController()

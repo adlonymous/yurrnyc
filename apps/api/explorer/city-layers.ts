@@ -17,6 +17,7 @@ import { rentBedrooms } from "../src/streeteasy-rent"
 import { isTransport, setupTransport, transportCatalog } from "./transport"
 import { mapLayerPolicy } from "../src/map-layer-policy"
 import { setupActivitySites } from "./activity-sites"
+import { setupRodentLots } from "./rodent-lots"
 import { isMobility, mobilityDataset, mobilityFile, setupMobility } from "./mobility"
 import { historyMonths, marketMetrics, streetMetric, saleTypes } from "../src/streeteasy-history"
 
@@ -221,6 +222,8 @@ export function setupCityLayers(
   switcher.onchange = () => switchAxis(switcher, 2)
   second.onchange = () => switchAxis(second, 1)
   const layerHelp: Partial<Record<MapLayer, string>> = {
+    rodents:
+      "Each tax lot shows its latest recorded visit in the selected period. Tap for history. Unshaded lots lack matched visits. Results don’t establish current conditions.",
     street_conditions:
       "Streets & construction includes street and sidewalk reports, street work permits and building permits. Permits don’t confirm work is underway.",
     transit: "Tap a subway station or entrance for scheduled departures and routes.",
@@ -411,6 +414,7 @@ export function setupCityLayers(
     return rows
   }
   const updateSites = setupActivitySites(map, components, dates, read<LayerPoint>)
+  const rodentLots = setupRodentLots(map, dates, () => selected.has("rodents"))
   async function draw(signal: AbortSignal) {
     if (market.value) {
       const metric = streetMetric(market.value)
@@ -627,6 +631,7 @@ export function setupCityLayers(
       components.add("construction")
     }
     void updateSites()
+    void rodentLots.update()
     void updateTransport()
     void updateMobility()
     updateHousing()
@@ -666,6 +671,7 @@ export function setupCityLayers(
   map.onMove(changed)
   return {
     selected,
+    setNearbyInspections: rodentLots.setNearby,
     market,
     marketParams(): Record<string, string> {
       const params: Record<string, string> = {}

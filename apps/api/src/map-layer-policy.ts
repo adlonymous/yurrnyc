@@ -4,7 +4,8 @@ type LayerPolicy =
   | { geometry: "route"; measure: "bus-routes" | "subway-services" }
   | { geometry: "area"; measure: "request-density" | "report-density" }
   | { geometry: "footprint"; measure: "distinct-complaints" | "distinct-violations" }
-  | { geometry: "site"; measure: "inspection-results" | "permit-issuances" }
+  | { geometry: "tax-lot"; measure: "inspection-results" }
+  | { geometry: "site"; measure: "permit-issuances" }
   | {
       geometry: "street"
       measure:
@@ -42,7 +43,7 @@ export const mapLayerPolicy = {
   incidents: { geometry: "area", measure: "report-density" },
   complaints: { geometry: "footprint", measure: "distinct-complaints" },
   violations: { geometry: "footprint", measure: "distinct-violations" },
-  rodents: { geometry: "site", measure: "inspection-results" },
+  rodents: { geometry: "tax-lot", measure: "inspection-results" },
   construction: { geometry: "site", measure: "permit-issuances" },
   street_conditions: { geometry: "street", measure: "requests" },
   roadwork: { geometry: "street", measure: "authorizations" },

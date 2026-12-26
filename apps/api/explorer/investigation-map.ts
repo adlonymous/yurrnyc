@@ -10,6 +10,7 @@ export type Position = { latitude: number; longitude: number }
 export type MapView = Position & { zoom: number }
 export const homeView: MapView = { latitude: 40.734, longitude: -73.977, zoom: 13 }
 export type MapEvidence = {
+  lots?: [number, number][][][]
   stroke?: string
   station?: boolean
   line?: Position[]
@@ -36,6 +37,7 @@ export type InvestigationMap = {
   screenPoint(at: Position): { x: number; y: number }
   recenter(): void
   locate(at: Position, popup: HTMLElement): void
+  closeInspectionHistory(): void
   group(name: string): { clear(): void; add(point: MapEvidence): void }
 }
 export const sourceButton = '<button id="credits">NYC Open Data · Sources & changes</button>'
@@ -68,6 +70,8 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
   let surface: CitySurface | undefined
   const routes = new Map<RouteLayer, RouteOverlay>()
   const paths = new Map<RouteLayer, L.LayerGroup>()
+  map.createPane("inspection-lots").style.zIndex = "340"
+  const lotRenderer = L.canvas({ pane: "inspection-lots" })
   for (const id of ["busRoutes", "subwayRoutes"] as const) {
     const pane = map.createPane(id)
     pane.style.zIndex = id === "busRoutes" ? "350" : "360"
@@ -277,6 +281,9 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
       map.closePopup()
       if (bounds) map.fitBounds(bounds, { padding: [22, 22], maxZoom: 18, animate: false })
     },
+    closeInspectionHistory() {
+      if (map.getContainer().querySelector(".inspection-history")) map.closePopup()
+    },
     locate(at, popup) {
       const position = L.latLng(at.latitude, at.longitude)
       map.setView(position, 18, { animate: false })
@@ -292,7 +299,26 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
           group.clearLayers()
           clearCredit(name)
         },
-        add({ at, color, radius, weight, popup, count, line, station, stroke }) {
+        add({ at, color, radius, weight, popup, count, line, station, stroke, lots }) {
+          if (lots) {
+            L.polygon(
+              lots.map((poly) => poly.map((ring) => ring.map(([x, y]) => L.latLng(y, x)))),
+              {
+                pane: "inspection-lots",
+                renderer: lotRenderer,
+                color,
+                weight,
+                fillOpacity: 0.52,
+                bubblingMouseEvents: false,
+                smoothFactor: 0,
+              },
+            )
+              .addTo(group)
+              .on("click", (e: L.LeafletMouseEvent) =>
+                map.openPopup(typeof popup === "function" ? popup() : popup, e.latlng),
+              )
+            return
+          }
           if (station) {
             const marker = L.marker([at.latitude, at.longitude], {
               alt: "MTA subway station",

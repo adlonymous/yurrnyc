@@ -18,6 +18,7 @@
     "build:nyc-3d": "python3 scripts/build-nyc-3d.py",
     "build:3d-bins": "python3 scripts/build-3d-bins.py",
     "build:mobility": "python3 scripts/build-mobility.py",
+    "build:rodent-lots": "python3 scripts/build-rodent-lots.py",
     "benchmark:gestures": "node scripts/benchmark-map-gestures.mjs",
     "evaluate": "pnpm build && node scripts/benchmarks/evaluate-investigations.ts",
     "format": "oxfmt --write .",

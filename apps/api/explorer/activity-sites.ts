@@ -20,8 +20,8 @@ export function setupActivitySites(
     controller: AbortController | undefined
   let inventory: LayerInventory | undefined
   async function update() {
-    const ids = (["construction", "rodents", "street_conditions", "roadwork"] as const).filter(
-      (id) => selected.has(id),
+    const ids = (["construction", "street_conditions", "roadwork"] as const).filter((id) =>
+      selected.has(id),
     )
     const { north, east, south, west, zoom } = map.view()
     const start = dates.value
@@ -33,7 +33,7 @@ export function setupActivitySites(
     status.textContent = ""
     if (!ids.length) return
     if (zoom < 15) {
-      status.textContent = "Zoom in to see reports, permits and inspections"
+      status.textContent = "Zoom in to see reports and permits"
       return
     }
     const { signal } = (controller = new AbortController())

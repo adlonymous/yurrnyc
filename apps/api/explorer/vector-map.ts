@@ -80,7 +80,7 @@ function style(release: string): StyleSpecification {
         ],
       },
       nyc: { type: "vector", url: `pmtiles://${release}`, promoteId: { building: "bin" } },
-      reports: { type: "geojson", data: empty },
+      reports: { type: "geojson", data: empty, tolerance: 0 },
       busRoutes: { type: "geojson", data: empty },
       subwayRoutes: { type: "geojson", data: empty },
       routeFocus: { type: "geojson", data: empty },
@@ -126,6 +126,17 @@ function style(release: string): StyleSpecification {
         paint: {
           "fill-color": ["coalesce", ["feature-state", "hpdColor"], "#c6c9ca"],
           "fill-outline-color": "#36313380",
+        },
+      },
+      {
+        id: "inspection-lots",
+        type: "fill",
+        source: "reports",
+        filter: ["==", ["geometry-type"], "Polygon"],
+        paint: {
+          "fill-color": ["get", "color"],
+          "fill-opacity": 0.52,
+          "fill-outline-color": ["get", "color"],
         },
       },
       ...[true, false].map((edge) => ({
@@ -461,11 +472,13 @@ export async function vectorMap(
       map.getSource<GeoJSONSource>("reports")!.setData({
         type: "FeatureCollection",
         features: displayed.map(
-          ({ at, color, radius, weight, count, line, station, stroke }, id) => ({
+          ({ at, color, radius, weight, count, line, station, stroke, lots }, id) => ({
             type: "Feature",
-            geometry: line
-              ? { type: "LineString", coordinates: line.map(coords) }
-              : { type: "Point", coordinates: coords(at) },
+            geometry: lots
+              ? { type: "MultiPolygon", coordinates: lots }
+              : line
+                ? { type: "LineString", coordinates: line.map(coords) }
+                : { type: "Point", coordinates: coords(at) },
             properties: {
               id,
               color,
@@ -644,18 +657,22 @@ export async function vectorMap(
   map.on("click", (event) => {
     if (!loaded) return
     const features = map.queryRenderedFeatures(event.point, {
-      layers: ["mta-stations", "evidence", "sign-lines", "buildings"],
+      layers: ["mta-stations", "evidence", "sign-lines", "inspection-lots", "buildings"],
     })
     const hit = features[0]
     if (
       hit?.layer.id === "mta-stations" ||
       hit?.layer.id === "evidence" ||
-      hit?.layer.id === "sign-lines"
+      hit?.layer.id === "sign-lines" ||
+      hit?.layer.id === "inspection-lots"
     ) {
       if (hit.properties.revision !== revision) return
       const point = displayed[hit.properties.id]
       if (point)
-        openEvidence(point.at, typeof point.popup === "function" ? point.popup() : point.popup)
+        openEvidence(
+          point.lots ? { latitude: event.lngLat.lat, longitude: event.lngLat.lng } : point.at,
+          typeof point.popup === "function" ? point.popup() : point.popup,
+        )
     } else {
       const at = { latitude: event.lngLat.lat, longitude: event.lngLat.lng }
       const route =
@@ -822,6 +839,9 @@ export async function vectorMap(
     recenter() {
       popup.remove()
       if (bounds) map.fitBounds(bounds, { padding: 22, maxZoom: 17, animate: false })
+    },
+    closeInspectionHistory() {
+      if (popup.getElement()?.querySelector(".inspection-history")) popup.remove()
     },
     locate(at, content) {
       map.jumpTo({ center: coords(at), zoom: 17 })

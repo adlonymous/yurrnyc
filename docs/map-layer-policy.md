@@ -14,7 +14,7 @@ The [layer policy](../apps/api/src/map-layer-policy.ts) assigns every selectable
 | Reported incidents `incidents` | Distinct NYPD reports by report day | Continuous report density. Keep locations coarse. Never associate a report with a building. Disclose the September 2026 cutoff. |
 | HPD complaints `complaints` | Distinct complaint IDs per verified BIN by receipt date | Shade only matched footprints. Show filings and problem counts separately. |
 | HPD violations `violations` | Distinct violation IDs per verified BIN by inspection date | Shade only matched footprints. Show class and status separately, including open at extraction. |
-| Rodent inspections `rodents` | Visits by date and exact DOHMH result | Group at the reported site. Distinguish rat findings, other failures, passes, treatments and monitoring. No interpolation of visits. |
+| Rodent inspections `rodents` | Visits by date and exact DOHMH result | Shade verified tax lots by latest visit. Distinguish rat findings, other failures, passes and treatment/monitoring. Leave unmatched records off the map. |
 | Construction permits `construction` | DOB issuances by issue date at the reported site | Group by site; preserve permit, sequence and renewal information. An issuance does not establish active disruption. |
 | Street & sidewalk `street_conditions` | Distinct 311 requests by creation date at the reported location | Use a location or verified segment. Do not paint an entire street from one report. |
 | Street work `roadwork` | DOT authorizations by issue date | Draw verified work geometry when available. Label inferred locations approximate. A permit cannot establish a closure. |

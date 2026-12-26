@@ -1,5 +1,30 @@
 import { test, expect } from "@playwright/test"
 
+for (const renderer of ["leaflet", "vector"]) {
+  test(`Rodent tax lot history follows the selected period in ${renderer}`, async ({ page }) => {
+    test.skip(!process.env.CITYWIDE || (renderer === "vector" && !process.env.VECTOR_MAP))
+    await page.setViewportSize({ width: 780, height: 820 })
+    await page.goto(
+      `/${renderer === "vector" ? "?map=vector" : ""}#view=40.648216,-73.962187,17&overlays=rodents`,
+      { waitUntil: "networkidle" },
+    )
+    await expect(page.locator("#inspection-status")).toContainText("Latest visit by tax lot")
+    const map = page.locator("#map")
+    const history = map.locator(".inspection-history")
+    await map.click()
+    await expect(history).toContainText("Tax lot 3050990040 · 6 visits")
+    await expect(history.locator(".inspection-visit a").first()).toHaveAttribute(
+      "href",
+      /p937-wjvj.json.*row-62um_bbhc%7Eg6bx/,
+    )
+    await page.getByLabel("Date range").selectOption("2026-11-01")
+    await expect(history).toHaveCount(0)
+    await map.click()
+    await expect(history.locator(".inspection-visit")).toHaveCount(1)
+    await expect(history).toContainText("Failed for Rat Activity")
+  })
+}
+
 test("Albemarle overview separates HPD findings from nearby reports", async ({ page }) => {
   test.skip(!process.env.CITYWIDE, "Requires the full local NYC releases")
   await page.setViewportSize({ width: 1360, height: 850 })
