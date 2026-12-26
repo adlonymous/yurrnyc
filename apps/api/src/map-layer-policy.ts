@@ -1,6 +1,7 @@
 import type { MapLayer } from "./map-layers"
 
 type LayerPolicy =
+  | { geometry: "route"; measure: "bus-routes" | "subway-services" }
   | { geometry: "area"; measure: "request-density" | "report-density" }
   | { geometry: "footprint"; measure: "distinct-complaints" | "distinct-violations" }
   | { geometry: "site"; measure: "inspection-results" | "permit-issuances" }
@@ -25,6 +26,8 @@ export const mapLayerPolicy = {
   parking: { geometry: "street", measure: "posted-signs" },
   transit: { geometry: "destination", measure: "entrances" },
   bus: { geometry: "destination", measure: "boarding-stops" },
+  busRoutes: { geometry: "route", measure: "bus-routes" },
+  subwayRoutes: { geometry: "route", measure: "subway-services" },
   recreation: { geometry: "destination", measure: "park-sites" },
   amenities: { geometry: "destination", measure: "places-by-category" },
 } as const satisfies Record<MapLayer, LayerPolicy>

@@ -24,7 +24,9 @@ The [history importer](../scripts/streeteasy-history.ts) writes 45 compressed re
 
 At zoom 15 and closer, blue lines mark DOT parking signs. Each 12 m symbol is centered at a sign and oriented using nearby road geometry within 32 m, favoring matching street names. The endpoints have no regulatory meaning. Tap for sign text and IDs. Of 351,962 signs, 1,215 lack nearby geometry and remain available in the address records list. Illegal parking requests remain a separate 311 layer.
 
-Run `pnpm build:transport` after `build:map-layers` and the street basemap. For offline replay, set `MTA_BUS_CSV` to the pinned CSV. The builder records the query URL, checksum and source snapshots in `nyc/transport/index.json`.
+Select **Bus routes** or **Subway routes** alongside the stops and entrances. The thinner orange lines use [MTA bus shapes](https://data.ny.gov/d/bzwk-3hb4) from the same schedule as the stops. They include school, limited and shuttle variants. The service-colored lines use the December 2025 [subway and Staten Island Railway geometry](https://data.ny.gov/d/s692-irgq). Tap a line to see services at that point. A route passing a stop does not guarantee boarding or current service.
+
+Run `pnpm build:transport` after `build:map-layers` and the street basemap. For offline replay, set `MTA_BUS_CSV` to the pinned CSV and `MTA_ROUTE_INPUTS` to the folder containing `bzwk-3hb4.json` and `s692-irgq.json`. The builder records the query URLs, checksums and source snapshots in `nyc/transport/index.json`.
 
 The last two heatmap selections form a continuous blend. Purple increases to the right on the legend, green increases upward, and navy indicates high ranks on both axes. Each layer keeps its own 1–100 rank. Areas without both ranks stay unshaded. Click to see individual ranks and contributing records. With additional selections, change either axis in the legend. The link preserves the pair and its order.
 

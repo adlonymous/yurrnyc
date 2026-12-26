@@ -6,8 +6,9 @@ import {
   type MapLayer,
 } from "../src/map-layers"
 import type { InvestigationMap, Position } from "./investigation-map"
+import { loadRouteNetwork, routeOverlay, type RouteLayer } from "./route-overlay"
 
-type Transport = "parking" | "bus" | "transit"
+type Transport = "parking" | "bus" | "transit" | RouteLayer
 type Row = [...LayerPoint, angle?: number]
 const root = "/nyc/transport"
 const files = new Map<string, Promise<Row[]>>()
@@ -58,7 +59,13 @@ export async function parkingLine(at: Position, sourceId: string) {
 }
 /** Transportation overlays never take a density axis or replace market shading. */
 export function isTransport(id: MapLayer): id is Transport {
-  return id === "parking" || id === "transit" || id === "bus"
+  return (
+    id === "parking" ||
+    id === "transit" ||
+    id === "bus" ||
+    id === "busRoutes" ||
+    id === "subwayRoutes"
+  )
 }
 function details(id: Transport, items: Row[], note: string) {
   const box = document.createElement("div")
@@ -83,12 +90,37 @@ function details(id: Transport, items: Row[], note: string) {
 export function setupTransport(map: InvestigationMap, selected: Set<MapLayer>) {
   const group = map.group("city")
   const status = document.getElementById("transport-status")!
+  const active = new Map<RouteLayer, symbol>()
+  function updateRoutes() {
+    for (const id of ["busRoutes", "subwayRoutes"] as const) {
+      if (!selected.has(id)) {
+        if (active.delete(id)) map.routes(id)
+        continue
+      }
+      if (active.has(id)) continue
+      const token = Symbol()
+      active.set(id, token)
+      void Promise.all([loadRouteNetwork(id), transportCatalog()])
+        .then(([network, catalog]) => {
+          if (active.get(id) === token) map.routes(id, routeOverlay(id, network, catalog[id].note))
+        })
+        .catch(() => {
+          if (active.get(id) !== token) return
+          active.delete(id)
+          status.textContent = `${mapLayers[id][0]} unavailable`
+        })
+    }
+  }
   let generation = 0,
     previous = ""
   async function update() {
-    const ids = [...selected].filter(isTransport)
+    updateRoutes()
+    const transport = [...selected].filter(isTransport)
+    const ids = transport.filter((id) => id !== "busRoutes" && id !== "subwayRoutes")
     const { north, south, east, west, zoom } = map.view()
-    const key = ids.length ? [...ids, north, south, east, west, zoom].join(":") : ""
+    const key = ids.length
+      ? [...transport, north, south, east, west, zoom].join(":")
+      : transport.join(":")
     if (previous === key) return
     previous = key
     const current = ++generation

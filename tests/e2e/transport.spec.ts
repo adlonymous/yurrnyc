@@ -13,6 +13,8 @@ for (const vector of [false, true]) {
       ["40.649458,-73.9633573", "transit", "Church Av"],
       ["40.644919,-73.960078", "bus", "901805"],
       ["40.647134,-73.961474", "parking", "SANITATION BROOM"],
+      ["40.649279,-73.963448", "bus,busRoutes", "B35 ·"],
+      ["40.648994,-73.963409", "transit,subwayRoutes", "6 Avenue Express"],
     ]) {
       await page.goto(`${base}#view=${center},17&overlays=${id}&market=neighborhood`, {
         waitUntil: "networkidle",
@@ -28,15 +30,25 @@ for (const vector of [false, true]) {
     }
     await page.goto(`${base}#view=40.647134,-73.961474,13&overlays=noise,sanitation`)
     await page.locator("#open-picker").click()
-    for (const name of ["Subway entrances", "Bus stops", "Parking signs"])
+    for (const name of [
+      "Subway entrances",
+      "Bus stops",
+      "Parking signs",
+      "Bus routes",
+      "Subway routes",
+    ])
       await page.getByRole("button", { name, exact: true }).click()
     await page.keyboard.press("Escape")
     await page.reload({ waitUntil: "networkidle" })
-    await expect(page.locator("#layer-count")).toHaveText("5")
+    await expect(page.locator("#layer-count")).toHaveText("7")
     await expect(page.locator("#transport-status")).toContainText("Zoom in")
     await expect(page.locator("#heat-layer")).toHaveValue("noise")
     await expect(page.locator("#heat-second")).toHaveValue("sanitation")
     expect(requests.some((url) => /layers\/(parking|transit|bus)\/overview/.test(url))).toBe(false)
+    await page.locator("#open-picker").click()
+    await page.locator("#clear-layers").click()
+    await expect(page.locator("#layer-count")).toBeEmpty()
+    await expect(page).not.toHaveURL(/Routes/)
   })
 }
 

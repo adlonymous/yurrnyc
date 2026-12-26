@@ -176,8 +176,12 @@ for (const row of db
 complaints.finish()
 violations.finish()
 db.close()
-// Bus stops are built directly from the MTA schedule by build:transport.
-if (Object.keys(mapLayers).some((id) => id !== "bus" && !Object.hasOwn(inventory, id)))
+// Bus stops and route geometries are built from MTA releases by build:transport.
+if (
+  Object.keys(mapLayers).some(
+    (id) => !["bus", "busRoutes", "subwayRoutes"].includes(id) && !Object.hasOwn(inventory, id),
+  )
+)
   throw new Error("Incomplete NYC layer inventory")
 writeFileSync(`${temp}/index.json`, JSON.stringify(inventory))
 mkdirSync("apps/api/dist/public/nyc", { recursive: true })

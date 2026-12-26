@@ -2,6 +2,7 @@ import { createHash } from "node:crypto"
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs"
 import { gzipSync, gunzipSync } from "node:zlib"
 import { parse } from "csv-parse/sync"
+import { buildTransitRoutes } from "./build-transit-routes.ts"
 import type { LayerInventory, LayerPoint } from "../apps/api/src/map-layers.ts"
 
 const root = "apps/api/dist/public/nyc"
@@ -151,8 +152,18 @@ const bus = {
   records: stops.size,
   note: "MTA boarding stops · Nov 16, 2026 – Jan 2, 2027 schedule. Service may change.",
 }
+const [busRoutes, subwayRoutes] = await Promise.all([
+  buildTransitRoutes(dir, "busRoutes"),
+  buildTransitRoutes(dir, "subwayRoutes"),
+])
 writeFileSync(
   `${dir}/index.json`,
-  JSON.stringify({ bus, transit: index.transit, parking: { ...index.parking, matched, omitted } }),
+  JSON.stringify({
+    busRoutes,
+    subwayRoutes,
+    bus,
+    transit: index.transit,
+    parking: { ...index.parking, matched, omitted },
+  }),
 )
 console.log({ bus: stops.size, entrances: index.transit.records, matched, omitted })

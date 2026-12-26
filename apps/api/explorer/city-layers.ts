@@ -24,7 +24,7 @@ const sections: [string, MapLayer[]][] = [
     "Neighborhood conditions",
     ["noise", "sanitation", "street_conditions", "illegal_parking", "rodents", "incidents"],
   ],
-  ["Getting around", ["transit", "bus", "parking", "roadwork"]],
+  ["Getting around", ["transit", "bus", "parking", "subwayRoutes", "busRoutes", "roadwork"]],
   ["Daily life", ["recreation", "amenities", "construction"]],
   ["Housing", ["complaints", "violations"]],
 ]
@@ -230,7 +230,7 @@ export function setupCityLayers(
       el("city-options").append(
         text(
           "p",
-          "Dots show entrances and bus stops. Zoom in for lines marking parking signs. Check posted rules for curb limits.",
+          "Dots mark entrances and stops. Tap a route for services. Zoom in for short blue parking sign marks. Check posted curb rules.",
         ),
       )
   }

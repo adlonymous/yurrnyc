@@ -13,6 +13,7 @@ import { PMTiles, Protocol, type Source } from "pmtiles"
 import { vectorPartSize } from "../src/vector-map"
 import type { BuildingChoices, InvestigationMap, MapEvidence, Position } from "./investigation-map"
 import { homeView } from "./investigation-map"
+import { inspectRoutes, type RouteLayer, type RouteOverlay } from "./route-overlay"
 import { heatmapRoads, type CitySurface } from "./city-heatmap"
 import type { FootprintLayer } from "./hpd-footprint-layer"
 
@@ -78,6 +79,8 @@ function style(release: string): StyleSpecification {
       },
       nyc: { type: "vector", url: `pmtiles://${release}`, promoteId: { building: "bin" } },
       reports: { type: "geojson", data: empty },
+      busRoutes: { type: "geojson", data: empty },
+      subwayRoutes: { type: "geojson", data: empty },
       scope: { type: "geojson", data: empty },
     },
     layers: [
@@ -144,6 +147,17 @@ function style(release: string): StyleSpecification {
           "line-opacity": ["case", ["boolean", ["feature-state", "selected"], false], 1, 0],
         },
       },
+      ...["busRoutes", "subwayRoutes"].map((id) => ({
+        id,
+        source: id,
+        type: "line" as const,
+        layout: { "line-cap": "round" as const, "line-join": "round" as const },
+        paint: {
+          "line-color": ["get", "color"] as ExpressionSpecification,
+          "line-width": ["get", "width"] as ExpressionSpecification,
+          "line-opacity": 0.88,
+        },
+      })),
       {
         id: "street-names",
         type: "symbol",
@@ -318,6 +332,18 @@ export async function vectorMap(
     notice.hidden = false
   })
   const groups = new Map<string, MapEvidence[]>()
+  const routes = new Map<RouteLayer, RouteOverlay>()
+  function paintRoutes(id: RouteLayer) {
+    if (!loaded) return
+    map.getSource<GeoJSONSource>(id)!.setData({
+      type: "FeatureCollection",
+      features: (routes.get(id)?.strokes ?? []).map(({ lines, color, width }) => ({
+        type: "Feature",
+        properties: { color, width },
+        geometry: { type: "MultiLineString", coordinates: lines },
+      })),
+    })
+  }
   let displayed: MapEvidence[] = []
   let revision = 0
   let frame = 0
@@ -489,6 +515,7 @@ export async function vectorMap(
   }
   map.once("load", () => {
     loaded = true
+    for (const id of routes.keys()) paintRoutes(id)
     if (housing) map.setLayoutProperty("hpd-footprints", "visibility", "visible")
     paintHeat()
     updateSelection()
@@ -509,7 +536,13 @@ export async function vectorMap(
           .setDOMContent(typeof point.popup === "function" ? point.popup() : point.popup)
           .addTo(map)
     } else {
-      const info = inspect?.({ latitude: event.lngLat.lat, longitude: event.lngLat.lng })
+      const at = { latitude: event.lngLat.lat, longitude: event.lngLat.lng }
+      const route = routes.size && inspectRoutes(routes, at, adapter.worldPixels())
+      if (route) {
+        popup.setLngLat(event.lngLat).setDOMContent(route).addTo(map)
+        return
+      }
+      const info = inspect?.(at)
       if (!info && !hit?.properties.bin) return
       const body = document.createElement("div")
       if (housing && hit?.properties.bin) body.append(housing.inspect(String(hit.properties.bin)))
@@ -524,6 +557,11 @@ export async function vectorMap(
     }
   })
   const adapter: InvestigationMap = {
+    routes(id, overlay) {
+      if (routes.delete(id)) popup.remove()
+      if (overlay) routes.set(id, overlay)
+      paintRoutes(id)
+    },
     footprints(layer) {
       if (housing) popup.remove()
       housing = layer

@@ -11,6 +11,7 @@ import type { InvestigationMap, Position } from "./investigation-map"
 import { distanceMeters } from "@yurrnyc/geospatial/distance"
 import { busStops, transportCatalog } from "./transport"
 import { mapLayers } from "../src/map-layers"
+import { subwayColor } from "./route-overlay"
 import type { NeighborhoodRecord } from "../src/neighborhood-layers"
 
 type Place = NeighborhoodRecord & { distanceMeters: number }
@@ -34,21 +35,6 @@ function text(tag: string, value: string) {
   node.textContent = value
   return node
 }
-function routeColor(route: string) {
-  for (const [lines, color] of [
-    ["123", "#c82431"],
-    ["456", "#008447"],
-    ["7", "#95349a"],
-    ["ACE", "#004d99"],
-    ["BDFM", "#ff751e"],
-    ["NQRW", "#ffcf16"],
-    ["G", "#99ce53"],
-    ["JZ", "#835128"],
-    ["L", "#a8aaad"],
-  ] as const)
-    if (lines.includes(route)) return color
-  return "#565656"
-}
 function placeRow(item: Place, subway: boolean, expanded: boolean) {
   const row = document.createElement(expanded ? "button" : "div")
   row.className = "place-row"
@@ -57,7 +43,7 @@ function placeRow(item: Place, subway: boolean, expanded: boolean) {
     const routes = item.detail.split(" · ")[1]?.split(" ") ?? []
     for (const route of routes.filter(Boolean)) {
       const badge = text("i", route)
-      badge.style.background = routeColor(route)
+      badge.style.background = subwayColor(route)
       if (/^[BDFMNQRWGL]$/.test(route)) badge.style.color = "#111"
       row.append(badge)
     }

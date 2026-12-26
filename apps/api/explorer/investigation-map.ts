@@ -1,4 +1,5 @@
 import * as L from "leaflet"
+import { inspectRoutes, type RouteLayer, type RouteOverlay } from "./route-overlay"
 import { drawBasemap } from "./basemap"
 import { setupMapZoom } from "./map-zoom"
 import type { CitySurface } from "./city-heatmap"
@@ -19,6 +20,7 @@ export type MapEvidence = {
 }
 export type BuildingChoices = (bin: string, content: HTMLElement) => void
 export type InvestigationMap = {
+  routes(id: RouteLayer, overlay?: RouteOverlay): void
   footprints(layer?: FootprintLayer): void
   heatmap(surface?: CitySurface, inspect?: (at: Position) => HTMLElement | undefined): void
   view(): MapView & { north: number; south: number; east: number; west: number }
@@ -60,6 +62,14 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
   new ResizeObserver(() => map.invalidateSize()).observe(map.getContainer())
   const notice = document.getElementById("notice")!
   let surface: CitySurface | undefined
+  const routes = new Map<RouteLayer, RouteOverlay>()
+  const paths = new Map<RouteLayer, L.LayerGroup>()
+  for (const id of ["busRoutes", "subwayRoutes"] as const) {
+    const pane = map.createPane(id)
+    pane.style.zIndex = id === "busRoutes" ? "350" : "360"
+    pane.style.pointerEvents = "none"
+    paths.set(id, L.layerGroup().addTo(map))
+  }
   let housing: FootprintLayer | undefined
   let inspect: ((at: Position) => HTMLElement | undefined) | undefined
   void drawBasemap(
@@ -68,6 +78,17 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
     () => surface,
     () => housing,
     (bin, at) => {
+      if (routes.size) {
+        const info = inspectRoutes(
+          routes,
+          { latitude: at.lat, longitude: at.lng },
+          map.options.crs!.scale(map.getZoom()),
+        )
+        if (info) {
+          map.openPopup(info, at)
+          return
+        }
+      }
       const info = inspect?.({ latitude: at.lat, longitude: at.lng })
       if (!info && !bin) return
       const content = document.createElement("div")
@@ -97,6 +118,20 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
     if (hadCredit && !credited.size) map.attributionControl.removeAttribution(osmCredit)
   }
   return {
+    routes(id, overlay) {
+      const group = paths.get(id)!
+      group.clearLayers()
+      if (routes.delete(id)) map.closePopup()
+      if (!overlay) return
+      routes.set(id, overlay)
+      const renderer = L.canvas({ pane: id, padding: 0.35 }).addTo(group)
+      for (const { lines, color, width } of overlay.strokes) {
+        L.polyline(
+          lines.map((line) => line.map(([lng, lat]) => L.latLng(lat, lng))),
+          { renderer, pane: id, color, weight: width, opacity: 0.88, interactive: false },
+        ).addTo(group)
+      }
+    },
     footprints(layer) {
       if (housing) map.closePopup()
       housing = layer
