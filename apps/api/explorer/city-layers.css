@@ -589,25 +589,28 @@ main:not(.home) #locate {
   font-weight: 760;
 }
 #park-options {
-  margin-top: 12px;
+  margin-top: 8px;
+  padding: 0;
   border: 1px solid var(--line);
   font-size: 13px;
 }
 #park-options > div {
-  max-height: min(224px, 32dvh);
+  max-height: min(144px, 24dvh);
   overflow-y: auto;
+  border-top: 1px solid var(--line);
 }
 #park-options summary,
 #park-options label {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 10px;
-  min-height: 38px;
+  padding: 4px 10px;
+  min-height: 34px;
   cursor: pointer;
 }
 #park-options summary {
   justify-content: space-between;
+  color: var(--ink);
   font-weight: 600;
 }
 #park-options summary::-webkit-details-marker {
@@ -615,9 +618,6 @@ main:not(.home) #locate {
 }
 #park-options[open] svg {
   transform: rotate(180deg);
-}
-#park-options label {
-  border-top: 1px solid var(--line);
 }
 #park-options label:hover {
   background: #f5f5f5;
