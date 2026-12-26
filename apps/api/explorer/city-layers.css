@@ -593,6 +593,10 @@ main:not(.home) #locate {
   border: 1px solid var(--line);
   font-size: 13px;
 }
+#park-options > div {
+  max-height: min(224px, 32dvh);
+  overflow-y: auto;
+}
 #park-options summary,
 #park-options label {
   display: flex;

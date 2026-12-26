@@ -196,26 +196,38 @@ for name in ["recreation", "incidents"]:
             )
 
     if name == "recreation":
+        # Exact primary labels from extract-places.py; additional court flags are
+        # permit categories. Never infer a sport from the park's name.
+        facilities = {
+            "Baseball field": "baseball",
+            "Basketball court": "basketball",
+            "Bocce court": "bocce",
+            "Cricket field": "cricket",
+            "Flag football field": "flagFootball",
+            "Football field": "football",
+            "Handball court": "handball",
+            "Hockey": "hockey",
+            "Multi-purpose play area": "multiPurpose",
+            "Netball court": "netball",
+            "Pickleball court": "pickleball",
+            "Rugby field": "rugby",
+            "Soccer field": "soccer",
+            "Softball field": "softball",
+            "Tennis court": "tennis",
+            "Track": "track",
+            "Volleyball court": "volleyball",
+        }
+        courts = {v.title(): v for k, v in facilities.items() if k.endswith(" court")}
         rows = []
         for lat, lon, _, title, ref in points():
             tags = []
             if ref.startswith("qnem-b8re"):
-                parts = title.split(" · ")
-                tags = [
-                    v.split()[0].lower()
-                    for v in parts[:-1]
-                    if v.endswith(" court")
-                    or v
-                    in (
-                        "Basketball",
-                        "Tennis",
-                        "Pickleball",
-                        "Handball",
-                        "Bocce",
-                        "Volleyball",
-                        "Netball",
-                    )
-                ]
+                parts = title.split(" · ")[:-1]
+                while parts and parts[-1] in courts:
+                    tags.append(courts[parts.pop()])
+                primary = parts[-1]
+                if primary != "Athletic facility":
+                    tags.append(facilities[primary])
             rows.append([lat, lon, title, ref, sorted(set(tags))])
         if len(rows) != meta["records"]:
             raise ValueError("Incomplete NYC Parks inventory")

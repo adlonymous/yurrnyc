@@ -106,6 +106,11 @@ test("offense, transit and court choices survive a reload", async ({ page }) => 
   await parks.press("Enter")
   const allParks = page.getByRole("checkbox", { name: "All parks & facilities" })
   await expect(allParks).toBeChecked()
+  await expect(page.locator("#park-options input")).toHaveCount(18)
+  await page.getByRole("checkbox", { name: "Soccer" }).check()
+  await page.getByRole("checkbox", { name: "Handball" }).check()
+  await expect(page.locator("#park-options summary")).toHaveText("Handball, Soccer")
+  await allParks.check()
   await page.getByRole("checkbox", { name: "Basketball" }).check()
   await page.getByRole("checkbox", { name: "Tennis" }).check()
   await expect(allParks).not.toBeChecked()
@@ -114,7 +119,6 @@ test("offense, transit and court choices survive a reload", async ({ page }) => 
     await page.getByRole("button", { name, exact: true }).click()
   }
   await expect(page.getByLabel(/Schedule sample/)).toHaveCount(0)
-  await expect(page.getByRole("button", { name: /Handball|Netball|Bocce/ })).toHaveCount(0)
   await page.keyboard.press("Escape")
   await expect(page).toHaveURL(/offense=BURGLARY/)
   await page.reload({ waitUntil: "networkidle" })
@@ -164,6 +168,7 @@ for (const vector of [false, true])
     await page.clock.setFixedTime(new Date("2026-12-15T13:00:00Z"))
     for (const [id, center, expected] of [
       ["basketball", "40.5195274,-74.1862863", "Basketball court"],
+      ["flagFootball", "40.8574323,-73.9244596", "Flag football field"],
       ["bikeLanes", "40.731451,-73.982485", "Protected"],
       ["bikeLanes", "40.678162,-73.996129", "Painted bike lane"],
       // The sign sits above the metered line. Tap farther along the same curb for rates.

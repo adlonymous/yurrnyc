@@ -1,6 +1,7 @@
 import { ChevronDown, createElement, Info } from "lucide"
 import {
   mapLayers,
+  facilityLayers,
   cellsPerDegree,
   tilesPerDegree,
   type LayerPoint,
@@ -24,7 +25,7 @@ import { historyMonths, marketMetrics, streetMetric, saleTypes } from "../src/st
 const inventories = new Set<MapLayer>(["recreation"])
 const root = "/nyc/layers"
 const el = (id: string) => document.getElementById(id)!
-const parkLayers: MapLayer[] = ["recreation", "basketball", "tennis", "pickleball", "volleyball"]
+const parkLayers: MapLayer[] = ["recreation", ...(Object.keys(facilityLayers) as MapLayer[])]
 const sections: [string, MapLayer[]][] = [
   [
     "Neighborhood conditions",
@@ -199,6 +200,8 @@ export function setupCityLayers(
   parkOptions.append(facilitySummary)
   const parksActive = () => parkLayers.some((id) => selected.has(id))
   const facilityInputs = new Map<MapLayer, HTMLInputElement>()
+  const facilityList = document.createElement("div")
+  parkOptions.append(facilityList)
   for (const id of parkLayers) {
     const input = document.createElement("input")
     input.type = "checkbox"
@@ -216,7 +219,7 @@ export function setupCityLayers(
     facilityInputs.set(id, input)
     const row = document.createElement("label")
     row.append(input, mapLayers[id][0])
-    parkOptions.append(row)
+    facilityList.append(row)
   }
   // Legacy shared amenity links retain their original presentation.
   const usesHeat = (id: MapLayer) => mapLayerPolicy[id].geometry === "area"
@@ -250,7 +253,7 @@ export function setupCityLayers(
   second.onchange = () => switchAxis(second, 1)
   const layerHelp: Partial<Record<MapLayer, string>> = {
     recreation:
-      "Choose one or more facility types. Dots show approximate locations, not entrances or court conditions.",
+      "Choose one or more types. NYC Parks lists primary sports and additional court permit categories. Locations are approximate. Access and condition are unverified.",
     incidents:
       "Filter by offense category. NYPD reports through Sep 2026 use approximate locations.",
     rodents:
@@ -683,7 +686,10 @@ export function setupCityLayers(
     offenseField.hidden = !selected.has("incidents")
     parkOptions.hidden = !parksActive()
     for (const [id, input] of facilityInputs) input.checked = selected.has(id)
-    facilitySelection.textContent = facilities.map((id) => mapLayers[id][0]).join(", ")
+    facilitySelection.textContent =
+      facilities.length > 2
+        ? `${facilities.length} facility types selected`
+        : facilities.map((id) => mapLayers[id][0]).join(", ")
     const count = selected.size - Math.max(0, facilities.length - 1) + Number(!!market.value)
     el("layer-count").textContent = count ? String(count) : ""
     const metric = streetMetric(market.value)

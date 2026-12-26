@@ -1,13 +1,31 @@
+/** Facility types share one NYC Parks dataset and one multi-select filter. */
+export const facilityLayers = {
+  baseball: ["Baseball", "#245890", "BS"],
+  basketball: ["Basketball", "#ba4508", "BK"],
+  bocce: ["Bocce", "#687521", "BC"],
+  cricket: ["Cricket", "#087754", "CR"],
+  flagFootball: ["Flag football", "#904b89", "FF"],
+  football: ["Football", "#88422a", "FB"],
+  handball: ["Handball", "#11697c", "HB"],
+  hockey: ["Hockey", "#34568d", "HK"],
+  multiPurpose: ["Multi-purpose play area", "#4d7246", "MP"],
+  netball: ["Netball", "#9e3d61", "NB"],
+  pickleball: ["Pickleball", "#306ea3", "PK"],
+  rugby: ["Rugby", "#67488e", "RG"],
+  soccer: ["Soccer", "#00764e", "SC"],
+  softball: ["Softball", "#916109", "SB"],
+  tennis: ["Tennis", "#517427", "TN"],
+  track: ["Track", "#a33f32", "TR"],
+  volleyball: ["Volleyball", "#b13173", "VB"],
+} as const
+
 /** Independent destination and street overlays built by build:mobility. */
 export const mobilityLayers = {
   bikeLanes: ["Bike lanes", "#00784d", "BL"],
   busLanes: ["Dedicated bus lanes", "#5724c7", "BUS"],
   citiBike: ["Citi Bike", "#006ac1", "CB"],
   meterZones: ["Metered parking", "#6c429a", "$"],
-  basketball: ["Basketball", "#ba4508", "BK"],
-  tennis: ["Tennis", "#517427", "TN"],
-  pickleball: ["Pickleball", "#306ea3", "PK"],
-  volleyball: ["Volleyball", "#b13173", "VB"],
+  ...facilityLayers,
 } as const
 
 /** Layer names are shared between the offline tile builder, URL and map controls. */

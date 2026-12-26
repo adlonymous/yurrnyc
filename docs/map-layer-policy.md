@@ -25,7 +25,20 @@ The [layer policy](../apps/api/src/map-layer-policy.ts) assigns every selectable
 | Dedicated bus lanes `busLanes` | DOT segments classified as Bus Lane | Thick violet lines. Hours vary. Shared and unclassified segments excluded. Hide during stop selection. |
 | Metered parking `meterZones` | DOT ParkNYC block faces | Purple lines at zoom 15+. Inspect rate and vehicle restrictions; never infer occupancy. |
 | Citi Bike `citiBike` | NYC District stations and recent GBFS counts | Blue for open docks, red for full, gray for unavailable. |
+| Baseball `baseball` | NYC Parks baseball fields | Primary sport. |
 | Basketball `basketball` | NYC Parks basketball facilities | Primary or additional sport. |
+| Bocce `bocce` | NYC Parks bocce courts | Primary or additional sport. |
+| Cricket `cricket` | NYC Parks cricket fields | Primary sport. |
+| Flag football `flagFootball` | NYC Parks flag football fields | Separate primary sport from football. |
+| Football `football` | NYC Parks football fields | Primary sport. |
+| Handball `handball` | NYC Parks handball courts | Primary or additional sport. |
+| Hockey `hockey` | NYC Parks hockey facilities | Primary sport. |
+| Multi-purpose play area `multiPurpose` | NYC Parks multi-purpose play areas | No inferred sport. |
+| Netball `netball` | NYC Parks netball courts | Primary or additional sport. |
+| Rugby `rugby` | NYC Parks rugby fields | Primary sport. |
+| Soccer `soccer` | NYC Parks soccer fields | Primary sport. |
+| Softball `softball` | NYC Parks softball fields | Primary sport. |
+| Track `track` | NYC Parks tracks | Primary sport. |
 | Tennis `tennis` | NYC Parks tennis facilities | Primary or additional sport. |
 | Pickleball `pickleball` | NYC Parks pickleball facilities | Primary or additional sport. |
 | Volleyball `volleyball` | NYC Parks volleyball facilities | Primary or additional sport. |
