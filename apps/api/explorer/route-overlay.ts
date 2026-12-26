@@ -1,4 +1,5 @@
 import { mapLayers } from "../src/map-layers"
+import { showDepartures } from "./departures"
 import type { RouteCoordinate, RouteNetwork } from "../src/transit-routes"
 import type { Position } from "./investigation-map"
 
@@ -55,13 +56,24 @@ export function registerStop(
   const services = new Set(popup.dataset.services?.split(",") ?? [])
   for (const route of stopServices(mode, sourceId, detail)) services.add(route)
   popup.dataset.services = [...services].join(",")
+  const stops = new Set(popup.dataset.stops?.split(",") ?? [])
+  stops.add(`${mode}:${sourceId.split(":")[0]}`)
+  popup.dataset.stops = [...stops].join(",")
+  if (!popup.querySelector(".departures")) {
+    const panel = document.createElement("section")
+    panel.className = "departures"
+    panel.setAttribute("aria-live", "polite")
+    popup.append(panel)
+  }
 }
 
 /** Popup focus is temporary and never changes the shared layer selection. */
 export function setupRouteFocus(paint: (strokes: RouteOverlay["strokes"]) => void) {
   let current: HTMLElement | undefined
   let generation = 0
+  let timer: number | undefined
   return (popup?: HTMLElement) => {
+    window.clearInterval(timer)
     const revision = ++generation
     if (current) {
       current.querySelector(".route-focus")?.remove()
@@ -73,6 +85,8 @@ export function setupRouteFocus(paint: (strokes: RouteOverlay["strokes"]) => voi
     if (layer !== "busRoutes" && layer !== "subwayRoutes") return
     const selected = new Set(popup.dataset.services?.split(",") ?? [])
     current = popup
+    void showDepartures(popup)
+    timer = window.setInterval(() => void showDepartures(popup), 60000)
     const note = document.createElement("small")
     note.className = "route-focus"
     note.setAttribute("role", "status")

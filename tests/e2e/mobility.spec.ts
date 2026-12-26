@@ -21,9 +21,7 @@ test("street work stays at the reported site while the NYPD axis retains its own
   await page.getByRole("button", { name: /contributing/ }).click()
   await expect(page.locator(".city-popup")).toContainText("BURGLARY · Reported")
 })
-test("offense and schedule survive a reload without taking court or lane selections", async ({
-  page,
-}) => {
+test("offense, transit and court choices survive a reload", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 812 })
   await page.goto("/#view=40.74106,-73.98963,16&overlays=")
   await page.locator("#open-picker").click()
@@ -38,23 +36,17 @@ test("offense and schedule survive a reload without taking court or lane selecti
   )
   await page.getByLabel("Offense category").selectOption("BURGLARY")
   await expect(reports).toHaveAttribute("aria-pressed", "true")
-  for (const name of [
-    "Basketball",
-    "Tennis",
-    "Protected bike lanes",
-    "Bus frequency",
-    "Street & sidewalk",
-  ]) {
+  for (const name of ["Basketball", "Tennis", "Bike", "Bus", "Street & sidewalk"]) {
     await page.getByRole("button", { name, exact: true }).click()
   }
-  await page.getByLabel(/Schedule sample/).selectOption("2")
+  await expect(page.getByLabel(/Schedule sample/)).toHaveCount(0)
+  await expect(page.getByRole("button", { name: /Handball|Netball|Bocce/ })).toHaveCount(0)
   await page.keyboard.press("Escape")
   await expect(page).toHaveURL(/offense=BURGLARY/)
-  await expect(page).toHaveURL(/schedule=2/)
   await page.reload({ waitUntil: "networkidle" })
   await expect(page.locator("#heat-note")).toContainText("BURGLARY")
   await expect(page.locator("#layer-count")).toHaveText("6")
-  await expect(page.locator("#mobility-status")).toContainText("Sat Dec 19")
+  await expect(page.locator("#mobility-status")).toContainText("Citi Bike")
   await page.locator("#open-picker").click()
   await expect(page.getByLabel("Offense category")).toHaveValue("BURGLARY")
   await page.locator("#clear-layers").click()
@@ -78,7 +70,7 @@ for (const vector of [false, true])
                 is_installed: 1,
                 is_renting: 1,
                 is_returning: 1,
-                last_reported: Math.floor(Date.now() / 1000),
+                last_reported: Date.parse("2026-12-15T13:00:00Z") / 1000,
                 num_bikes_available: 5,
                 num_docks_available: 7,
               },
@@ -87,14 +79,16 @@ for (const vector of [false, true])
         },
       }),
     )
+    await page.clock.setFixedTime(new Date("2026-12-15T13:00:00Z"))
     for (const [id, center, expected] of [
       ["basketball", "40.5195274,-74.1862863", "Basketball court"],
       ["bikeLanes", "40.731451,-73.982485", "Protected"],
       ["meterZones", "40.707649,-74.008276", "Commercial"],
-      ["busLanes", "40.674453,-73.969832", "Bus Lane"],
-      ["citiBike", "40.851788,-73.916418", "7 open docks"],
-      ["busFrequency", "40.686974,-73.990228", "B65"],
-      ["trainFrequency", "40.884667,-73.90087", "scheduled departures"],
+      ["bus", "40.674453,-73.969832", "Bus Lane"],
+      ["bikeLanes", "40.851788,-73.916418", "7 open docks"],
+      ["bus", "40.686974,-73.990228", "B65"],
+      ["transit", "40.650527,-73.962982", "Subway station"],
+      ["transit", "40.649458,-73.9633573", "Subway entrance"],
     ] as const) {
       await page.goto(`/${vector ? "?map=vector" : ""}#view=${center},17&overlays=${id}`, {
         waitUntil: "networkidle",
@@ -104,6 +98,8 @@ for (const vector of [false, true])
         await page.mouse.click(map.x + map.width / 2, map.y + map.height / 2)
         await expect(page.locator(".transport-popup")).toContainText(expected, { timeout: 700 })
       }).toPass({ timeout: 5500 })
+      if (id === "transit" || expected === "B65")
+        await expect(page.locator(".departures time").first()).toHaveText(/8:\d\d AM/)
       await page.goto("about:blank")
     }
   })

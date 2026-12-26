@@ -1,4 +1,22 @@
 import { expect, it } from "vitest"
+import { nextDepartures } from "../apps/api/explorer/departures"
+
+it("orders previous service-day departures alongside today's New York timetable", () => {
+  expect(
+    nextDepartures(
+      { "2026-12-25": ["holiday"], "2026-12-26": ["weekend"] },
+      [
+        ["holiday", "A", [86400 + 600]],
+        ["weekend", "B", [120, 900]],
+        ["weekday", "C", [420]],
+      ],
+      new Date("2026-12-26T05:05:00Z"),
+    ),
+  ).toEqual([
+    { seconds: 600, destination: "A" },
+    { seconds: 900, destination: "B" },
+  ])
+})
 import { dockAvailability, mobilityDataset } from "../apps/api/explorer/mobility"
 
 const station = {

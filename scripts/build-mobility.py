@@ -1,4 +1,4 @@
-"""Build self-hosted DOT lines, Citi Bike stations, MTA frequencies and Parks sites."""
+"""Build self-hosted DOT lines, Citi Bike stations, MTA timetables and Parks sites."""
 
 import csv
 import gzip
@@ -6,8 +6,8 @@ import hashlib
 import io
 import json
 import zipfile
-from collections import Counter, defaultdict
-from datetime import UTC, datetime
+from collections import defaultdict
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import requests
@@ -224,17 +224,42 @@ def table(z, name):
     )
 
 
-# GTFS feeds may disagree about coordinates for the same stop ID. Group only
-# identical positions so one division cannot move another division's departures.
-departures = defaultdict(lambda: [Counter(), Counter(), Counter()])
+stations = json.loads(
+    source("stations", "https://data.ny.gov/resource/39hk-dx4f.json?$limit=1000")
+)
+station_ids = {r["gtfs_stop_id"]: r["station_id"] for r in stations}
+if len(station_ids) != len(stations) or len(stations) >= 1000:
+    raise ValueError("Check MTA station crosswalk")
+save(
+    "stations",
+    [
+        [
+            float(r["gtfs_latitude"]),
+            float(r["gtfs_longitude"]),
+            "",
+            label(r["stop_name"], "Station", r.get("daytime_routes")),
+            f"39hk-dx4f · {r['station_id']}:{r['gtfs_stop_id']}",
+        ]
+        for r in stations
+    ],
+    "MTA Subway Stations · GTFS parent station points and daytime services",
+)
+calendar = defaultdict(list)
+departures = defaultdict(lambda: defaultdict(list))
 for feed in ["subway", "b", "bx", "m", "q", "si", "busco"]:
     z = zipfile.ZipFile(
         io.BytesIO(
             source(feed, f"https://rrgtfsfeeds.s3.amazonaws.com/gtfs_{feed}.zip")
         )
     )
-    weekday = services(z, "20261215", "tuesday")
-    weekend = services(z, "20261219", "saturday")
+    dates = list(table(z, "calendar"))
+    day = datetime.strptime(min(r["start_date"] for r in dates), "%Y%m%d")
+    while day.strftime("%Y%m%d") <= max(r["end_date"] for r in dates):
+        for service in sorted(
+            services(z, day.strftime("%Y%m%d"), day.strftime("%A").lower())
+        ):
+            calendar[day.date().isoformat()].append(feed + ":" + service)
+        day += timedelta(days=1)
     routes = {
         r["route_id"]: r["route_short_name"] or r["route_id"]
         for r in table(z, "routes")
@@ -246,15 +271,12 @@ for feed in ["subway", "b", "bx", "m", "q", "si", "busco"]:
         )
         for r in table(z, "trips")
     }
-    prefix = "Train " if feed == "subway" else "Bus "
-    stops = {}
-    for r in table(z, "stops"):
-        stops[r["stop_id"]] = (
-            float(r["stop_lat"]),
-            float(r["stop_lon"]),
-            r["stop_name"],
-            prefix + r["stop_id"],
-        )
+    stops = {
+        r["stop_id"]: station_ids.get(r.get("parent_station"))
+        if feed == "subway"
+        else r["stop_id"]
+        for r in table(z, "stops")
+    }
     # Do not count the final arrival as a boarding opportunity.
     previous = None
     visited = set()
@@ -270,23 +292,27 @@ for feed in ["subway", "b", "bx", "m", "q", "si", "busco"]:
         if last.get("pickup_type") == "1":
             continue
         service, route = trips[last["trip_id"]]
-        hour = last["departure_time"].strip().split(":")[0].zfill(2)
-        window = {"08": 0, "17": 1, "12": 2}.get(hour)
-        if window is not None and service in (weekend if window == 2 else weekday):
-            departures[stops[last["stop_id"]]][window][route] += 1
+        hour, minute, second = map(int, last["departure_time"].split(":"))
+        stop = stops[last["stop_id"]]
+        if not stop or not stop.isdigit() or hour >= 48:
+            raise ValueError(f"Unmapped stop or invalid time: {last}")
+        key = ("transit" if feed == "subway" else "bus") + ":" + stop
+        departures[key][feed + ":" + service, route].append(
+            hour * 3600 + minute * 60 + second
+        )
     print(feed, len(departures), flush=True)
 
-for mode in ["Train", "Bus"]:
-    rows = []
-    for (lat, lon, title, key), times in departures.items():
-        if not key.startswith(mode + " "):
-            continue
-        if 40.44 <= lat <= 40.96 and -74.3 <= lon <= -73.66:
-            rows.append([lat, lon, title, key, times])
+save("calendar", calendar, "MTA GTFS · New York service dates including exceptions")
+shards = defaultdict(dict)
+for key, groups in departures.items():
+    shards[int(key.split(":")[1]) % 256][key] = [
+        [service, route, sorted(times)] for (service, route), times in groups.items()
+    ]
+for shard, records in shards.items():
     save(
-        "trainFrequency" if mode == "Train" else "busFrequency",
-        rows,
-        "MTA GTFS · Scheduled departures by stop and destination, NYC local time, Dec 15 and 19, 2026. Excludes final arrivals. Not live service.",
+        f"times-{shard}",
+        records,
+        "MTA GTFS · scheduled boarding times in seconds from service midnight",
     )
 (output / "index.json").write_text(
     json.dumps({"inputs": inputs, "layers": inventory}, sort_keys=True)

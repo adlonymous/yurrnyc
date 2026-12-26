@@ -6,7 +6,6 @@ type Overlay = keyof typeof mobilityLayers | "recreation"
 type Line = [[number, number][], string, string]
 type Place = [number, number, string, string, string[]]
 type Station = [number, number, string, string]
-type Schedule = [number, number, string, string, Record<string, number>[]]
 type DockReport = {
   station_id: string
   is_installed: number
@@ -100,11 +99,7 @@ function details(title: string, lines: string[], source: string) {
 }
 
 /** Keep overlay points independent from heatmap axes and address investigation markers. */
-export function setupMobility(
-  map: InvestigationMap,
-  selected: Set<MapLayer>,
-  period: HTMLSelectElement,
-) {
+export function setupMobility(map: InvestigationMap, selected: Set<MapLayer>) {
   const group = map.group("city:mobility")
   const status = document.getElementById("mobility-status")!
   let generation = 0,
@@ -136,7 +131,7 @@ export function setupMobility(
   async function update() {
     const ids = [...selected].filter(isMobility)
     const { north, south, east, west, zoom } = map.view()
-    const key = ids.length ? [...ids, period.value, north, south, east, west, zoom].join(":") : ""
+    const key = ids.length ? [...ids, north, south, east, west, zoom].join(":") : ""
     if (key === previous) return
     previous = key
     const current = ++generation
@@ -152,8 +147,6 @@ export function setupMobility(
     group.clear()
     const messages: string[] = []
     if (selected.has("meterZones") && zoom < 15) messages.push("Zoom in for metered parking")
-    if (ids.some((id) => id.endsWith("Frequency")))
-      messages.push(`${period.selectedOptions[0]!.text} · larger dots = more departures`)
     if (selected.has("citiBike"))
       messages.push("Citi Bike: blue = open docks, red = full, gray = unknown")
     status.textContent = messages.join(" · ")
@@ -231,38 +224,6 @@ export function setupMobility(
                   openStation = { id: station, node: box.querySelector("p")! }
                   return box
                 },
-              })
-            }
-          } else {
-            const rows = await mobilityFile<Schedule[]>(file)
-            if (current !== generation) return
-            const stops = new Map<string, Schedule[]>()
-            for (const row of rows) {
-              if (!visible(row[0], row[1])) continue
-              const key = `${row[0]},${row[1]}`
-              if (!stops.has(key)) stops.set(key, [])
-              stops.get(key)!.push(row)
-            }
-            for (const rows of stops.values()) {
-              const [latitude, longitude, name] = rows[0]!
-              const entries = rows.flatMap((row) => Object.entries(row[4][period.selectedIndex]!))
-              const total = entries.reduce((sum, [, n]) => sum + n, 0)
-              if (!total) continue
-              const when = period.selectedOptions[0]!.text
-              group.add({
-                at: { latitude, longitude },
-                color,
-                radius: Math.min(12, 2 + Math.sqrt(total)),
-                weight: 1.5,
-                popup: () =>
-                  details(
-                    name,
-                    [
-                      `${total} scheduled departures · ${when} ET`,
-                      ...entries.map(([route, n]) => `${route}: ${n}`),
-                    ],
-                    `MTA GTFS · ${rows.map((r) => r[3]).join(", ")}`,
-                  ),
               })
             }
           }

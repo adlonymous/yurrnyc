@@ -5,7 +5,7 @@ for (const vector of [false, true]) {
     test.skip(!process.env.TRANSPORT || (vector && !process.env.VECTOR_MAP))
     await page.setViewportSize({ width: vector ? 390 : 980, height: 690 })
     for (const [center, layers, services] of [
-      ["40.649458,-73.9633573", "transit,busRoutes,subwayRoutes", "B · Q"],
+      ["40.649458,-73.9633573", "transit", "B · Q"],
       ["40.872562,-73.888156", "bus", "Bx25 · Bx26"],
     ] as const) {
       await page.goto(`/${vector ? "?map=vector" : ""}#view=${center},15&overlays=${layers}`, {
@@ -52,17 +52,11 @@ for (const vector of [false, true]) {
     }
     await page.goto(`${base}#view=40.647134,-73.961474,13&overlays=noise,sanitation`)
     await page.locator("#open-picker").click()
-    for (const name of [
-      "Subway entrances",
-      "Bus stops",
-      "Parking signs",
-      "Bus routes",
-      "Subway routes",
-    ])
+    for (const name of ["Subway", "Bus", "Parking signs"])
       await page.getByRole("button", { name, exact: true }).click()
     await page.keyboard.press("Escape")
     await page.reload({ waitUntil: "networkidle" })
-    await expect(page.locator("#layer-count")).toHaveText("7")
+    await expect(page.locator("#layer-count")).toHaveText("5")
     await expect(page.locator("#transport-status")).toContainText("Zoom in")
     await expect(page.locator("#heat-layer")).toHaveValue("noise")
     await expect(page.locator("#heat-second")).toHaveValue("sanitation")

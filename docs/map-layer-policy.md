@@ -25,17 +25,12 @@ The [layer policy](../apps/api/src/map-layer-policy.ts) assigns every selectable
 | Bus lanes `busLanes` | DOT local street facilities | Red lines. Inspect shared use and hours where given. |
 | Metered parking `meterZones` | DOT ParkNYC block faces | Purple lines at zoom 15+. Inspect rate and vehicle restrictions; never infer occupancy. |
 | Citi Bike `citiBike` | NYC District stations and recent GBFS counts | Blue for open docks, red for full, gray for unavailable. |
-| Subway frequency `trainFrequency` | Scheduled departures per sampled hour | Combine co-located stops, retain route and destination counts. |
-| Bus frequency `busFrequency` | Scheduled departures per sampled hour | Include boarding stops only. Larger dots show more scheduled departures. |
 | Basketball `basketball` | NYC Parks basketball facilities | Primary or additional sport. |
 | Tennis `tennis` | NYC Parks tennis facilities | Primary or additional sport. |
 | Pickleball `pickleball` | NYC Parks pickleball facilities | Primary or additional sport. |
-| Handball `handball` | NYC Parks handball facilities | Primary or additional sport. |
 | Volleyball `volleyball` | NYC Parks volleyball facilities | Primary or additional sport. |
-| Bocce `bocce` | NYC Parks bocce facilities | Primary or additional sport. |
-| Netball `netball` | NYC Parks netball facilities | Primary or additional sport. |
-| Subway routes `subwayRoutes` | MTA subway and Staten Island Railway service lines | Service-colored paths, independent of mapped entrances. |
-| Subway entrances `transit` | Entry-allowed MTA entrances, grouped by station | Route symbols at mapped entrances. Label the 2024 vintage. Count a station once when reporting station choices. |
+| Subway routes `subwayRoutes` | MTA subway and Staten Island Railway service lines | Service-colored paths included with Subway. |
+| Subway `transit` | Entry-allowed MTA entrances and station points | Show scheduled departures by station ID. Label the 2024 entrance vintage. Count a station once when reporting station choices. |
 | Parks & recreation `recreation` | Parks properties and athletic facilities, separately | Show verified property boundaries and facility locations. Current interior points are approximate; they cannot establish entrances or public access. |
 | Everyday essentials `amenities` | Mapped destinations by category and source ID | Separate groceries, pharmacies and laundry. Distinguish confirmed self-service tags. Keep OSM credit and license visible. No inference about in-building laundry. |
 

@@ -7,6 +7,7 @@ import {
 } from "../src/map-layers"
 import type { InvestigationMap, Position } from "./investigation-map"
 import { loadRouteNetwork, routeOverlay, registerStop, type RouteLayer } from "./route-overlay"
+import { mobilityFile } from "./mobility"
 
 type Transport = "parking" | "bus" | "transit" | RouteLayer
 type Row = [...LayerPoint, angle?: number]
@@ -71,10 +72,14 @@ function details(id: Transport, items: Row[], note: string) {
   const box = document.createElement("div")
   box.className = "city-popup transport-popup"
   const title = document.createElement("b")
-  title.textContent = mapLayers[id][0]
+  title.textContent =
+    id === "transit"
+      ? items[0]![4].startsWith("39hk-")
+        ? "Subway station"
+        : "Subway entrance"
+      : mapLayers[id][0]
   box.append(title)
   for (const [, , , label, source] of items) {
-    if (id === "bus" || id === "transit") registerStop(box, id, source.split(" · ")[1]!, label)
     const p = document.createElement("p"),
       link = document.createElement("a")
     link.href = `https://${id === "parking" ? "data.cityofnewyork.us" : "data.ny.gov"}/d/${source.split(" ")[0]}`
@@ -85,12 +90,13 @@ function details(id: Transport, items: Row[], note: string) {
     link.title = source
     p.append(label, document.createElement("br"), link)
     box.append(p)
+    if (id === "bus" || id === "transit") registerStop(box, id, source.split(" · ")[1]!, label)
   }
   box.append(
     id === "parking"
       ? "NYC DOT · Sign location only. Check posted rules."
       : id === "transit"
-        ? "MTA entrances (2024) · Daytime routes. Check current service and accessibility."
+        ? "MTA · Daytime routes. Check current service and accessibility."
         : note,
   )
   return box
@@ -156,6 +162,13 @@ export function setupTransport(map: InvestigationMap, selected: Set<MapLayer>) {
                 })
               : [id]
           const data = await Promise.all(tiles.map(rows))
+          if (id === "transit") {
+            try {
+              data.push(await mobilityFile<Row[]>("stations.bin"))
+            } catch {
+              if (current === generation) status.textContent = "Subway station points unavailable"
+            }
+          }
           if (current !== generation) return
           const sites = new Map<string, Row[]>()
           for (const tile of data)
@@ -170,10 +183,11 @@ export function setupTransport(map: InvestigationMap, selected: Set<MapLayer>) {
           for (const items of sites.values()) {
             const [latitude, longitude, , , , angle] = items[0]!
             const at = { latitude, longitude }
+            const station = items.some((row) => row[4].startsWith("39hk-"))
             group.add({
               at,
-              color: mapLayers[id][1],
-              radius: (id === "bus" ? 3 : 5) + (zoom >= 16 ? 1 : 0),
+              color: station ? "#111111" : mapLayers[id][1],
+              radius: (station ? 7 : id === "bus" ? 3 : 5) + (zoom >= 16 ? 1 : 0),
               weight: id === "parking" ? 3 : 1.5,
               ...(angle === undefined ? {} : { line: signLine(at, angle) }),
               popup: () => details(id, items, manifest.note),

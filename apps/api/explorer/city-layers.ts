@@ -24,26 +24,12 @@ const root = "/nyc/layers"
 const el = (id: string) => document.getElementById(id)!
 const sections: [string, MapLayer[]][] = [
   ["Neighborhood conditions", ["noise", "sanitation", "rodents", "incidents"]],
-  ["Public transit", ["transit", "bus", "busLanes", "subwayRoutes", "busRoutes"]],
-  ["Scheduled departures", ["trainFrequency", "busFrequency"]],
-  ["Cycling", ["bikeLanes", "citiBike"]],
+  ["Transit", ["transit", "bus", "bikeLanes"]],
   [
     "Parking & streets",
     ["parking", "meterZones", "illegal_parking", "roadwork", "street_conditions", "construction"],
   ],
-  [
-    "Parks & recreation",
-    [
-      "recreation",
-      "basketball",
-      "tennis",
-      "pickleball",
-      "handball",
-      "volleyball",
-      "bocce",
-      "netball",
-    ],
-  ],
+  ["Parks & recreation", ["recreation", "basketball", "tennis", "pickleball", "volleyball"]],
   ["Housing", ["complaints", "violations"]],
 ]
 function text(tag: string, value: string) {
@@ -156,16 +142,9 @@ export function setupCityLayers(
     refresh()
   }
   const marketLegend = el("market-legend")
-  const updateTransport = setupTransport(map, selected)
-  const period = document.createElement("select")
-  for (const [i, label] of [
-    "Tue Dec 15, 2026 · 8–9 AM",
-    "Tue Dec 15, 2026 · 5–6 PM",
-    "Sat Dec 19, 2026 · noon–1 PM",
-  ].entries())
-    period.add(new Option(label, String(i)))
-  period.onchange = () => refresh()
-  const updateMobility = setupMobility(map, selected, period)
+  const components = new Set<MapLayer>()
+  const updateTransport = setupTransport(map, components)
+  const updateMobility = setupMobility(map, components)
   const crime = document.createElement("select")
   crime.add(new Option("All reported offenses", ""))
   let offense = ""
@@ -255,7 +234,6 @@ export function setupCityLayers(
     month.value = month.max
     selected.clear()
     offense = crime.value = ""
-    period.selectedIndex = 0
     refresh()
   }
   el("copy-map").onclick = async () => {
@@ -271,7 +249,15 @@ export function setupCityLayers(
     const options = document.createElement("div")
     options.className = "city-layer-grid"
     for (const id of ids) {
-      const [label, color, letter] = mapLayers[id]
+      const [description, color, letter] = mapLayers[id]
+      const label =
+        id === "transit"
+          ? "Subway"
+          : id === "bus"
+            ? "Bus"
+            : id === "bikeLanes"
+              ? "Bike"
+              : description
       const option = document.createElement("button")
       option.style.setProperty("--route", color)
       const preview = text("span", letter)
@@ -287,10 +273,12 @@ export function setupCityLayers(
       options.append(option)
     }
     el("city-options").append(text("h3", name), options)
-    if (ids.includes("trainFrequency")) {
-      filter("Schedule sample · New York time", period)
+    if (ids.includes("transit")) {
       el("city-options").append(
-        text("p", "Dot size shows scheduled departures per hour. Tap for routes and destinations."),
+        text(
+          "p",
+          "Tap a stop, station or entrance for scheduled departures. Bike shows protected lanes and Citi Bike docks.",
+        ),
       )
     }
     if (ids.includes("recreation"))
@@ -539,6 +527,14 @@ export function setupCityLayers(
     )
   }
   function refresh() {
+    components.clear()
+    for (const id of selected) components.add(id)
+    if (selected.has("bus")) {
+      components.add("busRoutes")
+      components.add("busLanes")
+    }
+    if (selected.has("transit")) components.add("subwayRoutes")
+    if (selected.has("bikeLanes")) components.add("citiBike")
     void updateSites()
     void updateTransport()
     void updateMobility()
@@ -584,11 +580,6 @@ export function setupCityLayers(
     marketParams(): Record<string, string> {
       const params: Record<string, string> = {}
       if (selected.has("incidents") && offense) params.offense = offense
-      if (
-        (selected.has("trainFrequency") || selected.has("busFrequency")) &&
-        period.selectedIndex > 0
-      )
-        params.schedule = period.value
       if (!market.value) return params
       params.market = market.value
       const metric = streetMetric(market.value)
@@ -605,10 +596,18 @@ export function setupCityLayers(
       syncCut(params.get("cut"))
       setMonth(params.get("month") ?? month.max)
       selected.clear()
-      for (const id of value?.split(",") ?? [])
+      const legacy = new Map([
+        ["busFrequency", "bus"],
+        ["trainFrequency", "transit"],
+        ["busRoutes", "bus"],
+        ["busLanes", "bus"],
+        ["subwayRoutes", "transit"],
+        ["citiBike", "bikeLanes"],
+      ])
+      for (const key of value?.split(",") ?? []) {
+        const id = legacy.get(key) ?? key
         if (Object.hasOwn(mapLayers, id)) selected.add(id as MapLayer)
-      period.value = params.get("schedule") ?? "0"
-      if (period.selectedIndex < 0) period.selectedIndex = 0
+      }
       offense = selected.has("incidents") ? (params.get("offense") ?? "") : ""
       crime.value = offense
       show(false)
@@ -620,7 +619,7 @@ export function setupCityLayers(
       const mobility = await mobilityFile<{ layers: Partial<LayerInventory> }>("index.json").catch(
         () => undefined,
       )
-      for (const id of [...controls.keys(), "amenities" as const]) {
+      for (const id of Object.keys(mapLayers) as MapLayer[]) {
         if (isFootprintLayer(id)) continue
         const source = isMobility(id)
           ? mobility?.layers[mobilityDataset(id)]

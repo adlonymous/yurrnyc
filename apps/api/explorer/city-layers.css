@@ -626,6 +626,36 @@ main:not(.home) #locate {
   display: block;
   margin: 4px 0;
 }
+.departures {
+  min-height: 112px;
+  padding: 0;
+  margin: 8px 0;
+  font:
+    13px/1.4 Archivo,
+    sans-serif;
+  color: var(--ink);
+  text-transform: none;
+  letter-spacing: normal;
+}
+.departures div {
+  display: grid;
+  grid-template-columns: 68px 1fr;
+  border-top: 1px solid var(--line);
+  padding: 4px 0;
+}
+.departures time {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.departures strong {
+  display: block;
+  width: auto;
+  font:
+    700 14px/1.4 Archivo,
+    sans-serif;
+  letter-spacing: normal;
+  margin-bottom: 5px;
+}
 .route-focus {
   display: block;
   margin-top: 6px;

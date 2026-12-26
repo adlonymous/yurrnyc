@@ -71,6 +71,8 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
     paths.set(id, L.layerGroup().addTo(map))
   }
   let housing: FootprintLayer | undefined
+  // Keep stops selectable where DOT lane geometry crosses their coordinates.
+  map.createPane("mobility-lines").style.zIndex = "365"
   const focusPane = map.createPane("route-focus")
   focusPane.style.zIndex = "370"
   focusPane.style.pointerEvents = "none"
@@ -275,7 +277,13 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
           if (line) {
             L.polyline(
               line.map((p) => L.latLng(p.latitude, p.longitude)),
-              { color, weight, lineCap: "round", bubblingMouseEvents: false },
+              {
+                color,
+                weight,
+                lineCap: "round",
+                bubblingMouseEvents: false,
+                ...(name === "city:mobility" ? { pane: "mobility-lines" } : {}),
+              },
             )
               .bindPopup(popup, { autoPan: !city })
               .addTo(group)

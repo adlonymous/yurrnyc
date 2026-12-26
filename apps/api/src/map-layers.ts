@@ -4,15 +4,10 @@ export const mobilityLayers = {
   busLanes: ["Bus lanes", "#c32233", "BUS"],
   citiBike: ["Citi Bike", "#006ac1", "CB"],
   meterZones: ["Metered parking", "#6c429a", "$"],
-  trainFrequency: ["Subway frequency", "#005184", "T/h"],
-  busFrequency: ["Bus frequency", "#99430b", "B/h"],
   basketball: ["Basketball", "#ba4508", "BK"],
   tennis: ["Tennis", "#517427", "TN"],
   pickleball: ["Pickleball", "#306ea3", "PK"],
-  handball: ["Handball", "#5947a6", "HB"],
   volleyball: ["Volleyball", "#b13173", "VB"],
-  bocce: ["Bocce", "#14756a", "BC"],
-  netball: ["Netball", "#7d4931", "NB"],
 } as const
 
 /** Layer names are shared between the offline tile builder, URL and map controls. */
