@@ -1,6 +1,29 @@
 import { test, expect } from "@playwright/test"
 
 test.beforeEach(() => test.skip(!process.env.MOBILITY))
+test("layer help stays inside the picker without selecting overlays", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 720 })
+  await page.goto("/#view=40.74106,-73.98963,16&overlays=")
+  await page.locator("#open-picker").click()
+  await expect(page.locator("#city-options p")).toHaveCount(0)
+  for (const name of [
+    "Subway",
+    "Bus",
+    "Bike",
+    "Parking",
+    "Parks & recreation",
+    "Housing market",
+    "Advanced filters",
+  ]) {
+    const button = page.getByRole("button", { name: `About ${name}`, exact: true })
+    await button.click()
+    const tip = page.getByRole("tooltip")
+    await expect(tip).toBeInViewport({ ratio: 1 })
+    await expect(page.locator("#city-options [aria-pressed=true]")).toHaveCount(0)
+    await page.keyboard.press("Escape")
+    await expect(tip).toHaveCount(0)
+  }
+})
 test("Beverley Rd lists three scheduled Q trains in each direction", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 812 })
   await page.clock.setFixedTime(new Date("2026-12-26T06:25:00Z"))
@@ -65,7 +88,7 @@ test("offense, transit and court choices survive a reload", async ({ page }) => 
     .locator("+ .city-layer-grid")
     .getByRole("button", { name: "Streets & construction", exact: true })
   const info = page.getByRole("button", { name: "About Streets & construction" })
-  const tip = page.locator("#street-info-tip")
+  const tip = page.locator("#street_conditions-info-tip")
   await expect(tip).toBeHidden()
   await info.click()
   await expect(tip).toBeVisible()

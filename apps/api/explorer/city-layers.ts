@@ -220,39 +220,77 @@ export function setupCityLayers(
   }
   switcher.onchange = () => switchAxis(switcher, 2)
   second.onchange = () => switchAxis(second, 1)
-  const streetInfo = document.createElement("button")
-  streetInfo.className = "street-info"
-  streetInfo.setAttribute("aria-label", "About Streets & construction")
-  streetInfo.append(createElement(Info, { width: 16, height: 16 }))
-  const streetTip = text(
-    "div",
-    "Streets & construction includes street and sidewalk reports, street work permits and building permits. Permits don’t confirm work is underway.",
-  )
-  streetTip.id = "street-info-tip"
-  streetTip.setAttribute("role", "tooltip")
-  streetTip.hidden = true
-  streetInfo.setAttribute("aria-describedby", streetTip.id)
-  let pinned = false
-  function hideStreetTip() {
-    streetTip.hidden = true
-    pinned = false
+  const layerHelp: Partial<Record<MapLayer, string>> = {
+    street_conditions:
+      "Streets & construction includes street and sidewalk reports, street work permits and building permits. Permits don’t confirm work is underway.",
+    transit: "Tap a subway station or entrance for scheduled departures and routes.",
+    bus: "Orange lines show bus routes. Violet lines show dedicated bus lanes. Tap a stop for scheduled departures and connecting stops.",
+    bikeLanes:
+      "Green lines show protected bike lanes. Blue lines show painted lanes. Tap a Citi Bike station for bikes and open docks.",
+    parking:
+      "Parking shows blue sign marks and purple metered curbs. Zoom in and tap either for details.",
   }
-  streetInfo.onpointerenter = (e) => {
-    if (e.pointerType === "mouse") streetTip.hidden = false
+  const cityOptions = el("city-options")
+  let activeTip:
+    | { button: HTMLButtonElement; tip: HTMLElement; pinned: boolean; scrollTop: number }
+    | undefined
+  function hideTip() {
+    if (activeTip) activeTip.tip.hidden = true
+    activeTip = undefined
   }
-  streetInfo.onfocus = () => {
-    if (streetInfo.matches(":focus-visible")) streetTip.hidden = false
-  }
-  streetInfo.onblur = hideStreetTip
-  streetInfo.onclick = () => {
-    if (pinned) hideStreetTip()
-    else {
-      pinned = true
-      streetTip.hidden = false
+  function infoButton(id: string, label: string, description: string) {
+    const button = document.createElement("button")
+    button.className = "layer-info"
+    button.setAttribute("aria-label", `About ${label}`)
+    button.append(createElement(Info, { width: 16, height: 16 }))
+    const tip = text("div", description)
+    tip.id = `${id}-info-tip`
+    tip.className = "layer-tip"
+    tip.setAttribute("role", "tooltip")
+    tip.hidden = true
+    picker.append(tip)
+    button.setAttribute("aria-describedby", tip.id)
+    function open(pinned = false) {
+      if (activeTip?.button === button && activeTip.pinned) return
+      hideTip()
+      activeTip = { button, tip, pinned, scrollTop: cityOptions.scrollTop }
+      tip.hidden = false
+      const bounds = picker.getBoundingClientRect()
+      const anchor = button.getBoundingClientRect()
+      const left = anchor.left - bounds.left + (anchor.width - tip.offsetWidth) / 2
+      tip.style.left = `${Math.max(8, Math.min(left, bounds.width - tip.offsetWidth - 8))}px`
+      const above = anchor.top - bounds.top - tip.offsetHeight
+      tip.style.top = `${above >= 0 ? above : anchor.bottom - bounds.top}px`
     }
+    button.onpointerenter = (e) => {
+      if (e.pointerType === "mouse") open()
+    }
+    button.onfocus = () => {
+      if (button.matches(":focus-visible")) open()
+    }
+    button.onblur = () => {
+      if (activeTip?.button === button) hideTip()
+    }
+    button.onclick = () =>
+      activeTip?.button === button && activeTip.pinned ? hideTip() : open(true)
+    button.onpointerleave = tip.onpointerleave = (e) => {
+      if (activeTip?.button !== button || activeTip.pinned || button.matches(":focus-visible"))
+        return
+      if (
+        e.relatedTarget instanceof Node &&
+        (tip.contains(e.relatedTarget) || button.contains(e.relatedTarget))
+      )
+        return
+      hideTip()
+    }
+    return button
   }
+  cityOptions.addEventListener("scroll", () => {
+    if (activeTip && cityOptions.scrollTop !== activeTip.scrollTop) hideTip()
+  })
+  window.addEventListener("resize", hideTip)
   function show(open: boolean) {
-    hideStreetTip()
+    hideTip()
     if (open) loadOffenses()
     if (open) stopPlayback()
     if (open) intro.hidden = true
@@ -266,8 +304,8 @@ export function setupCityLayers(
   }
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !picker.hidden) {
-      if (!streetTip.hidden) {
-        hideStreetTip()
+      if (activeTip) {
+        hideTip()
         return
       }
       show(false)
@@ -275,8 +313,13 @@ export function setupCityLayers(
     }
   })
   document.addEventListener("pointerdown", (e) => {
-    if (e.target instanceof Node && !streetInfo.contains(e.target) && !streetTip.contains(e.target))
-      hideStreetTip()
+    if (
+      activeTip &&
+      e.target instanceof Node &&
+      !activeTip.button.contains(e.target) &&
+      !activeTip.tip.contains(e.target)
+    )
+      hideTip()
     if (e.target instanceof Node && !el("map-tools").contains(e.target)) {
       stopPlayback()
       show(false)
@@ -316,61 +359,45 @@ export function setupCityLayers(
         refresh()
       }
       controls.set(id, option)
-      if (id === "street_conditions") {
+      const help = layerHelp[id]
+      if (help) {
         // Reserve the first line's trailing space for the independent info button.
         preview.after(document.createElement("i"))
         const wrapper = document.createElement("div")
-        wrapper.className = "street-option"
-        const help = document.createElement("div")
-        help.className = "street-help"
-        help.onpointerleave = () => {
-          if (!pinned && !streetInfo.matches(":focus-visible")) hideStreetTip()
-        }
-        help.append(streetInfo, streetTip)
-        wrapper.append(option, help)
+        wrapper.className = "layer-option"
+        wrapper.append(option, infoButton(id, label, help))
         options.append(wrapper)
       } else options.append(option)
     }
-    el("city-options").append(text("h3", name), options)
-    if (ids.includes("transit")) {
-      el("city-options").append(
-        text(
-          "p",
-          "Bus shows routes and dedicated lanes. Bike shows protected and painted lanes plus Citi Bike docks. Tap a stop or station for departures.",
-        ),
-      )
-    }
+    const heading = text("h3", name)
     if (ids.includes("recreation"))
-      el("city-options").append(
-        text(
-          "p",
+      heading.append(
+        infoButton(
+          "parks",
+          name,
           "Select one or more sports. Dots show approximate facility locations, not entrances or court condition.",
         ),
       )
-    if (ids.includes("parking"))
-      el("city-options").append(
-        text(
-          "p",
-          "Parking shows blue sign marks and purple metered curbs. Zoom in and tap either for details.",
-        ),
-      )
+    el("city-options").append(heading, options)
   }
-  el("city-options").append(
-    text("h3", "Housing market"),
-    market,
-    text(
-      "p",
+  const housingHeading = text("h3", "Housing market")
+  housingHeading.append(
+    infoButton(
+      "market",
+      "Housing market",
       "StreetEasy has its own monthly timeline. Zillow shows November 2026. Turn off market shading to restore other heatmaps.",
     ),
-    text("h3", "Advanced filters"),
   )
-  filter("Offense category", crime)
-  el("city-options").append(
-    text(
-      "p",
+  const filtersHeading = text("h3", "Advanced filters")
+  filtersHeading.append(
+    infoButton(
+      "filters",
+      "Advanced filters",
       "Choosing a category turns on Crime reports. NYPD reports through Sep 2026 use approximate locations.",
     ),
   )
+  el("city-options").append(housingHeading, market, filtersHeading)
+  filter("Offense category", crime)
   async function read<T extends LayerCell | LayerPoint>(path: string, signal: AbortSignal) {
     const previous = cache.get(path)
     if (previous) return previous as T[]

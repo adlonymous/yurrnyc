@@ -506,6 +506,7 @@ main:not(.home) #locate {
   line-height: 1.35;
 }
 #layer-picker {
+  position: relative;
   width: min(372px, 100%);
   margin-bottom: 10px;
   overflow: hidden;
@@ -611,35 +612,39 @@ main:not(.home) #locate {
 .city-layer-grid button:hover span {
   outline: 1px solid var(--route);
 }
-.street-option {
+.layer-option {
   position: relative;
 }
-.street-option > button {
+.layer-option > button:first-child {
   width: 100%;
 }
-.street-option > button i {
+.layer-option > button i {
   float: right;
   width: 22px;
   height: 1em;
 }
-.street-help {
+.layer-option .layer-info {
   position: absolute;
   top: 47px;
   right: -3px;
   z-index: 2;
 }
-.city-layer-grid .street-info {
+#city-options .layer-info {
   display: grid;
   place-items: center;
   width: 24px;
   height: 24px;
   color: var(--link);
 }
-#street-info-tip {
+#city-options h3 .layer-info {
+  display: inline-grid;
+  vertical-align: middle;
+  margin: -4px 0 -4px 2px;
+}
+.layer-tip {
   position: absolute;
-  right: 3px;
-  top: calc(100% + 16px);
-  width: min(260px, 72vw);
+  z-index: 3;
+  width: min(260px, 100% - 16px);
   padding: 10px 12px;
   background: var(--ink);
   color: white;
@@ -647,14 +652,6 @@ main:not(.home) #locate {
   font:
     500 13px/1.4 Archivo,
     sans-serif;
-}
-#street-info-tip::before {
-  content: "";
-  position: absolute;
-  right: -3px;
-  bottom: 100%;
-  width: 24px;
-  height: 16px;
 }
 .city-layer-grid button[aria-pressed="true"] span {
   outline: 2px solid var(--route);
