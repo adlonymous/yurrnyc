@@ -32,7 +32,7 @@ export const mapLayers = {
   subwayRoutes: ["Subway routes", "#004d99", "M—"],
   recreation: ["All parks & facilities", "#316613", "P"],
   amenities: ["Everyday essentials", "#a81b67", "A"],
-  incidents: ["Reported incidents", "#5a4850", "I"],
+  incidents: ["Crime reports", "#5a4850", "C"],
   complaints: ["HPD complaints", "#aa426c", "H"],
   violations: ["HPD violations", "#a52918", "V"],
 } as const

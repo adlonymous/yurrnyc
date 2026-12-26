@@ -27,7 +27,17 @@ test("offense and schedule survive a reload without taking court or lane selecti
   await page.setViewportSize({ width: 390, height: 812 })
   await page.goto("/#view=40.74106,-73.98963,16&overlays=")
   await page.locator("#open-picker").click()
+  const conditions = page.locator("#city-options h3").filter({ hasText: "Neighborhood conditions" })
+  const reports = conditions
+    .locator("+ .city-layer-grid")
+    .getByRole("button", { name: "Crime reports" })
+  await expect(reports).toHaveAttribute("aria-pressed", "false")
+  await expect(page.locator("#city-options h3").last()).toHaveText("Advanced filters")
+  await expect(page.locator("#city-options h3:last-of-type + label select")).toHaveAccessibleName(
+    "Offense category",
+  )
   await page.getByLabel("Offense category").selectOption("BURGLARY")
+  await expect(reports).toHaveAttribute("aria-pressed", "true")
   for (const name of [
     "Basketball",
     "Tennis",

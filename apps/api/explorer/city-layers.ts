@@ -23,8 +23,7 @@ const inventories = new Set<MapLayer>(["recreation", "amenities"])
 const root = "/nyc/layers"
 const el = (id: string) => document.getElementById(id)!
 const sections: [string, MapLayer[]][] = [
-  ["Neighborhood conditions", ["noise", "sanitation", "rodents"]],
-  ["Crime reports · NYPD", ["incidents"]],
+  ["Neighborhood conditions", ["noise", "sanitation", "rodents", "incidents"]],
   ["Public transit", ["transit", "bus", "busLanes", "subwayRoutes", "busRoutes"]],
   ["Scheduled departures", ["trainFrequency", "busFrequency"]],
   ["Cycling", ["bikeLanes", "citiBike"]],
@@ -288,12 +287,6 @@ export function setupCityLayers(
       options.append(option)
     }
     el("city-options").append(text("h3", name), options)
-    if (ids.includes("incidents")) {
-      filter("Offense category", crime)
-      el("city-options").append(
-        text("p", "Reports through Sep 2026. Approximate locations, ranked by report density."),
-      )
-    }
     if (ids.includes("trainFrequency")) {
       filter("Schedule sample · New York time", period)
       el("city-options").append(
@@ -321,6 +314,14 @@ export function setupCityLayers(
     text(
       "p",
       "StreetEasy has its own monthly timeline. Zillow shows November 2026. Turn off market shading to restore other heatmaps.",
+    ),
+    text("h3", "Advanced filters"),
+  )
+  filter("Offense category", crime)
+  el("city-options").append(
+    text(
+      "p",
+      "Choosing a category turns on Crime reports. NYPD reports through Sep 2026 use approximate locations.",
     ),
   )
   async function read<T extends LayerCell | LayerPoint>(path: string, signal: AbortSignal) {
