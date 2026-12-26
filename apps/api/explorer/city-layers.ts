@@ -430,7 +430,7 @@ export function setupCityLayers(
     infoButton(
       "market",
       "Housing market",
-      "StreetEasy has its own monthly timeline. Zillow shows November 2026. Turn off market shading to restore other heatmaps.",
+      "StreetEasy has its own monthly timeline. Turn off market shading to restore other heatmaps.",
     ),
   )
   el("city-options").append(housingHeading, market)

@@ -89,7 +89,7 @@ export async function showAddressMarket(
 ) {
   target.replaceChildren()
   target.hidden = true
-  if (!zip) return
+  if (!zip || document.documentElement.hasAttribute("data-public-release")) return
   try {
     const data = await markets()
     if (signal.aborted) return
@@ -109,7 +109,7 @@ export function marketPicker(refresh: () => void) {
   const zillow = document.createElement("optgroup")
   zillow.label = "Zillow · ZIP"
   for (const [key, label] of Object.entries(labels)) zillow.append(new Option(label, key))
-  control.append(zillow)
+  if (!document.documentElement.hasAttribute("data-public-release")) control.append(zillow)
   control.onchange = refresh
   return control
 }
