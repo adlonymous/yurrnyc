@@ -6,6 +6,15 @@ test("homepage starts without an address and the logo resets the map", async ({ 
     if (request.url().includes("/v1/investigations")) investigations.push(request.url())
   })
   await page.goto("/")
+  const checkHeader = async () => {
+    const logo = (await page.locator("#home").boundingBox())!
+    const search = (await page.locator("header form").boundingBox())!
+    expect(logo.x).toBeLessThanOrEqual(24)
+    expect(search.x).toBeGreaterThan(logo.x + logo.width)
+    expect(Math.abs(logo.y + logo.height / 2 - search.y - search.height / 2)).toBeLessThan(1)
+    expect(page.viewportSize()!.width - search.x - search.width).toBeLessThanOrEqual(24)
+  }
+  await checkHeader()
   await expect(page.locator("aside")).toBeHidden()
   await expect(page.getByLabel("Street address and borough")).toHaveValue("")
   await expect(page.locator("#map")).toBeVisible()
@@ -24,6 +33,7 @@ test("homepage starts without an address and the logo resets the map", async ({ 
   expect(investigations).toEqual([])
   await page.setViewportSize({ width: 320, height: 720 })
   await page.reload()
+  await checkHeader()
   await expect(page.locator("#map-intro")).toBeInViewport()
   await page.getByLabel("Dismiss map introduction").press("Enter")
   await expect(page.locator("#map-intro")).toBeHidden()

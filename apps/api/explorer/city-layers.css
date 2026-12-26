@@ -1,7 +1,10 @@
 #home {
-  order: 2;
   color: white;
   text-decoration: none;
+  margin-right: auto;
+}
+header form {
+  order: 1;
   margin-left: auto;
 }
 #home strong {
@@ -9,7 +12,6 @@
 }
 #saved {
   gap: 6px;
-  margin-left: auto;
   min-height: 40px;
 }
 #saved:hover,
@@ -1018,7 +1020,26 @@ parking-status {
 }
 @media (max-width: 780px) {
   header:has(#home) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 12px;
+  }
+  header form {
+    order: 0;
+    width: 100%;
+    min-width: 0;
+    padding-left: 10px;
     gap: 6px;
+  }
+  header form > svg.lucide {
+    display: none;
+  }
+  header form button {
+    width: 40px;
+  }
+  header :is(#suggestions, #address-status:not(:empty)) {
+    left: auto;
+    width: calc(100vw - 32px);
   }
   #home strong {
     font-size: 20px;
@@ -1029,14 +1050,12 @@ parking-status {
     margin-right: 5px;
   }
   #saved {
-    margin-left: 0;
-    width: 32px;
-  }
-  #saved span {
-    display: none;
+    justify-self: start;
+    font-size: 13px;
   }
   header:has(#home) label {
-    font-size: 11px;
+    justify-self: end;
+    font-size: 12px;
   }
   header:has(#home) label svg {
     display: none;
@@ -1098,9 +1117,6 @@ parking-status {
   #home strong svg {
     width: 21px;
     height: 21px;
-  }
-  #saved {
-    width: 25px;
   }
   main.home {
     height: calc(100dvh - 104px);
