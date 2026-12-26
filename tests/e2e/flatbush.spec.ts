@@ -4,6 +4,28 @@ test.beforeEach(() => {
   test.skip(!process.env.FLATBUSH_3D || !process.env.VECTOR_MAP)
 })
 
+test("3D survives zooming out to the city and back to street level", async ({ page }) => {
+  test.setTimeout(60000)
+  await page.setViewportSize({ width: 700, height: 540 })
+  await page.goto("/?map=vector&flatbush=3d#view=40.64727,-73.96141,16")
+  const city = page.locator("#city-view")
+  await expect(page.locator(".vector-credit")).toContainText("Tiltshift")
+  let previous = 16
+  for (const zoom of [15, 14, 13, 12, 13, 14, 15, 16]) {
+    await page
+      .locator(zoom < previous ? ".maplibregl-ctrl-zoom-out" : ".maplibregl-ctrl-zoom-in")
+      .click()
+    previous = zoom
+    await expect
+      .poll(() => new URLSearchParams(new URL(page.url()).hash.slice(1)).get("view")?.split(",")[2])
+      .toBe(zoom.toFixed(2))
+    await expect(city).toHaveAttribute("aria-pressed", "true", { timeout: 1000 })
+  }
+  await expect(page.locator(".vector-credit")).toContainText("Tiltshift")
+  await page.locator("#flat-view").click()
+  await expect(city).toHaveAttribute("aria-pressed", "false")
+})
+
 test("3D stays discoverable outside Flatbush and on the fallback map", async ({ page }) => {
   const city = page.getByRole("button", { name: "3D", exact: true })
   await page.goto("/?map=vector", { waitUntil: "networkidle" })

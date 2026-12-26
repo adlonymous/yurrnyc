@@ -14,10 +14,6 @@ export function setupFlatbushView(map: Map, credit: HTMLElement, refreshLayers: 
     const { lng, lat } = map.getCenter()
     return Math.abs(lng + 73.96) < 0.019 && Math.abs(lat - 40.648) < 0.014
   }
-  function available() {
-    const minZoom = map.getContainer().clientWidth < 600 ? 14.8 : 15.5
-    return map.getZoom() >= minZoom && inFlatbush()
-  }
   function state(active: boolean, message = "") {
     flat.setAttribute("aria-pressed", String(!active))
     city.setAttribute("aria-pressed", String(active))
@@ -41,7 +37,6 @@ export function setupFlatbushView(map: Map, credit: HTMLElement, refreshLayers: 
       status.replaceChildren("3D is available in Flatbush. ", template.content.cloneNode(true))
       return
     }
-    if (!available()) map.jumpTo({ zoom: 17 })
     const request = ++revision
     state(true, "Loading 3D…")
     function failed(error: unknown) {
@@ -73,7 +68,15 @@ export function setupFlatbushView(map: Map, credit: HTMLElement, refreshLayers: 
     }
   }
   function update() {
-    if (!available() && city.getAttribute("aria-pressed") === "true") restore()
+    // Zooming around a cursor can move the center beyond the preview while it is still visible.
+    if (
+      city.getAttribute("aria-pressed") === "true" &&
+      !map.getBounds().intersects([
+        [-73.979, 40.634],
+        [-73.941, 40.662],
+      ])
+    )
+      restore()
     if (inFlatbush() && status.querySelector("a")) status.replaceChildren()
   }
   state(false)

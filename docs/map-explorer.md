@@ -56,7 +56,7 @@ Select a month in the records panel to filter the list. The map keeps its origin
 
 ## Real-time vector preview
 
-For the optional Flatbush 3D preview, run `pnpm build:flatbush` (Python 3 with `requests`) and `pnpm build` before starting the preview. Open `/?map=vector#view=40.64727,-73.96141,17&overlays=transit,bus,subwayRoutes`. At zoom 15.5 or closer (14.8 on narrow maps) in the preview area, switch between **2D** and **3D** beside zoom. Leaving the area restores 2D. Shared links open in 2D. Set `FLATBUSH_3D=1` with `VECTOR_MAP=1` and `TRANSPORT=1` to test the preview.
+For the optional Flatbush 3D preview, run `pnpm build:flatbush` (Python 3 with `requests`) and `pnpm build` before starting the preview. Open `/?map=vector#view=40.64727,-73.96141,17&overlays=transit,bus,subwayRoutes`. Switch between **2D** and **3D** beside zoom. Zooming preserves the mode while the preview area remains in view. Panning completely outside the preview restores 2D. Set `FLATBUSH_3D=1` with `VECTOR_MAP=1` and `TRANSPORT=1` to test the preview.
 
 The browser loads the [Tiltshift SDK](https://tiltshiftmaps.com/home/sdk/) and illustrated tiles from our own origin on demand. `scripts/build-flatbush.py` verifies SDK 0.1.1 release `2d78e076b2b0a7fe`, keeps a buffered subset of NYC survey tiles and omits custom landmark models. Keep the MIT license, dataset notices and [map credits](https://tiltshiftmaps.com/home/license/) with the build. The buildings are generalized and may predate redevelopment. Address pins and route overlays remain available. Area shading is lighter and HPD footprint colors and building picking resume in 2D to avoid assigning records to an overlapping roof.
 
