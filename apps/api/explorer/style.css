@@ -811,7 +811,7 @@ article:has(.map-dimension button:last-of-type[aria-pressed="true"]) #hpd-legend
     sans-serif;
   padding: 20px 14px 12px;
 }
-#map .maplibregl-popup-content button:not(.maplibregl-popup-close-button) {
+#map .maplibregl-popup-content button:not(.maplibregl-popup-close-button, .subway-line button) {
   padding: 6px 0;
   gap: 10px;
 }

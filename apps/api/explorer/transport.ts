@@ -17,6 +17,8 @@ import {
 import { mobilityFile } from "./mobility"
 import { appendParkingSign } from "./curb-details"
 import { busDisplayName } from "./departures"
+import { distanceMeters } from "@yurrnyc/geospatial/distance"
+import { createElement, ChevronRight } from "lucide"
 
 type Transport = "parking" | "bus" | "transit" | RouteLayer
 type Row = [...LayerPoint, angle?: number]
@@ -77,6 +79,88 @@ export function isTransport(id: MapLayer): id is Transport {
     id === "subwayRoutes"
   )
 }
+function subwayBadge(route: string) {
+  const badge = document.createElement("span")
+  badge.textContent = route
+  badge.style.backgroundColor = subwayColor(route)
+  if (["N", "Q", "R", "W", "L", "G"].includes(route)) badge.style.color = "#111"
+  return badge
+}
+
+function subwayLinePopup(
+  map: InvestigationMap,
+  at: Position,
+  services: string[],
+  names: Record<string, string>,
+  note: string,
+  stations: Row[],
+) {
+  const box = document.createElement("div")
+  box.className = "transport-popup subway-line"
+  const head = document.createElement("div")
+  head.className = "station-head"
+  const lines = new Map<string, string[]>()
+  for (const service of services) {
+    const code = service === "5 Peak" ? "5" : service
+    const title = names[service]! + (service === "5 Peak" ? " (peak)" : "")
+    const codes = lines.get(title) ?? []
+    codes.push(["ST", "SF", "SR"].includes(code) ? "S" : code)
+    lines.set(title, codes)
+  }
+  for (const [title, codes] of lines) {
+    const row = document.createElement("div")
+    row.className = "station-routes"
+    row.append(...codes.map(subwayBadge), title)
+    head.append(row)
+  }
+  box.append(head)
+  const selected = new Set(services.map((s) => (s === "5 Peak" ? "5" : s)))
+  const closest = stations
+    .flatMap((row) => {
+      const [latitude, longitude, , label, source] = row
+      const routes = stopServices("transit", source.split(" · ")[1]!, label).filter((s) =>
+        selected.has(s),
+      )
+      if (!routes.length) return []
+      const destination = { latitude, longitude }
+      return [{ row, destination, routes, meters: distanceMeters({ origin: at, destination }) }]
+    })
+    .sort((a, b) => a.meters - b.meters)
+    .slice(0, 2)
+  if (closest.length) {
+    const heading = document.createElement("div")
+    heading.className = "line-stations-title"
+    heading.textContent = "Nearest stations · Straight-line distance"
+    box.append(heading)
+  }
+  for (const { row, destination, routes, meters } of closest) {
+    const button = document.createElement("button")
+    const name = row[3].split(" · ")[0]!
+    const distance = document.createElement("span")
+    distance.textContent =
+      meters < 1000 ? `${Math.round(meters)} m` : `${(meters / 1000).toFixed(1)} km`
+    button.setAttribute(
+      "aria-label",
+      `${name}, ${routes.join(", ")}, ${distance.textContent}. View scheduled departures`,
+    )
+    button.append(name, distance, createElement(ChevronRight))
+    button.onclick = () => map.locate(destination, transitStopPopup("transit", [row]))
+    box.append(button)
+  }
+  const foot = document.createElement("div")
+  foot.className = "station-foot"
+  const link = document.createElement("a")
+  link.href = "https://data.ny.gov/d/s692-irgq"
+  link.target = "_blank"
+  link.rel = "noreferrer"
+  link.title = note
+  const date = note.match(/· (\w+ \d{4})\./)?.[1]
+  link.textContent = date ? `MTA · ${date} ↗` : "MTA ↗"
+  foot.append("Service may vary", link)
+  box.append(foot)
+  return box
+}
+
 /** Map markers and nearby results share the same stop IDs and timetable presentation. */
 export function transitStopPopup(mode: "bus" | "transit", items: Row[]) {
   const bus = mode === "bus"
@@ -112,12 +196,8 @@ export function transitStopPopup(mode: "bus" | "transit", items: Row[]) {
   const badges = document.createElement("div")
   badges.className = "station-routes"
   for (const route of routes) {
-    const badge = document.createElement("span")
-    badge.textContent = route
-    if (!bus) {
-      badge.style.backgroundColor = subwayColor(route)
-      if (["N", "Q", "R", "W", "L", "G"].includes(route)) badge.style.color = "#111"
-    }
+    const badge = bus ? document.createElement("span") : subwayBadge(route)
+    if (bus) badge.textContent = route
     badges.append(badge)
   }
   if (bus) {
@@ -149,6 +229,7 @@ export function setupTransport(
   const group = map.group("city")
   const status = document.getElementById("transport-status")!
   const active = new Map<RouteLayer, symbol>()
+  let stationRows: Row[] = []
   function updateRoutes() {
     for (const id of ["busRoutes", "subwayRoutes"] as const) {
       if (!selected.has(id)) {
@@ -160,7 +241,20 @@ export function setupTransport(
       active.set(id, token)
       void Promise.all([loadRouteNetwork(id), transportCatalog()])
         .then(([network, catalog]) => {
-          if (active.get(id) === token) map.routes(id, routeOverlay(id, network, catalog[id].note))
+          if (active.get(id) !== token) return
+          const note = catalog[id].note
+          map.routes(
+            id,
+            routeOverlay(
+              id,
+              network,
+              note,
+              id === "subwayRoutes"
+                ? (at, services) =>
+                    subwayLinePopup(map, at, services, network.names, note, stationRows)
+                : undefined,
+            ),
+          )
         })
         .catch(() => {
           if (active.get(id) !== token) return
@@ -211,6 +305,7 @@ export function setupTransport(
           if (id === "transit") {
             try {
               const stations = await mobilityFile<Row[]>("stations.bin")
+              stationRows = stations
               if (zoom < 15) data.length = 0
               data.push(stations)
             } catch {

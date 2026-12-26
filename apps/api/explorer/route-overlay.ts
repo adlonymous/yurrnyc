@@ -172,7 +172,12 @@ function nearLine(points: RouteCoordinate[], at: Position, pixels: number) {
   return false
 }
 /** Group paths by paint to keep the route network small in both renderers. */
-export function routeOverlay(id: RouteLayer, network: RouteNetwork, note: string): RouteOverlay {
+export function routeOverlay(
+  id: RouteLayer,
+  network: RouteNetwork,
+  note: string,
+  subwayPopup?: (at: Position, services: string[]) => HTMLElement,
+): RouteOverlay {
   const bus = id === "busRoutes"
   const groups = new Map<string, RouteCoordinate[][]>()
   for (const { services, points } of network.paths) {
@@ -189,14 +194,14 @@ export function routeOverlay(id: RouteLayer, network: RouteNetwork, note: string
         if (nearLine(path.points, at, pixels))
           for (const service of path.services) matches.add(service)
       if (!matches.size) return
+      const services = [...matches].sort((a, b) => a.localeCompare(b, "en", { numeric: true }))
+      if (!bus && subwayPopup) return subwayPopup(at, services)
       const box = document.createElement("div")
       box.className = "city-popup transport-popup"
       const title = document.createElement("b")
       title.textContent = mapLayers[id][0]
       box.append(title)
-      for (const service of [...matches].sort((a, b) =>
-        a.localeCompare(b, "en", { numeric: true }),
-      )) {
+      for (const service of services) {
         const row = document.createElement("p")
         row.textContent = `${service} · ${network.names[service]}`
         box.append(row)
@@ -223,7 +228,10 @@ export function inspectRoutes(
   const visible = focusedBus ? new Map(routes).set("busRoutes", focusedBus) : routes
   for (const layer of visible.values()) {
     const info = layer.inspect(at, pixels)
-    if (info) box.append(info)
+    if (info?.classList.contains("subway-line")) {
+      box.className = "station-popup city-popup route-inspection"
+      box.prepend(info)
+    } else if (info) box.append(info)
   }
   return box.childElementCount ? box : undefined
 }

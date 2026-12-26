@@ -424,8 +424,8 @@ main:not(.home) #locate {
   z-index: 600;
 }
 @media (max-width: 780px) {
-  article:has(#map .curb-popup) :is(#map-tools, #locate, #center),
-  #map:has(.curb-popup) :is(.leaflet-control-zoom, .maplibregl-ctrl-top-right),
+  article:has(#map .curb-popup, #map .route-inspection) :is(#map-tools, #locate, #center),
+  #map:has(.curb-popup, .route-inspection) :is(.leaflet-control-zoom, .maplibregl-ctrl-top-right),
   article:has(#map .station-popup, #map .curb-popup) :is(.map-dimension, #map-compass),
   article:has(#map .route-focus) :is(#map-tools, #locate, #center),
   #map:has(.route-focus) :is(.leaflet-control-zoom, .maplibregl-ctrl-top-right),
@@ -915,6 +915,62 @@ parking-status {
   font:
     800 17px Archivo,
     sans-serif;
+}
+.subway-line .station-head {
+  position: static;
+  display: grid;
+  gap: 8px;
+  font-size: 19px;
+}
+.subway-line .station-routes {
+  flex-wrap: nowrap;
+  max-width: none;
+  align-items: center;
+  gap: 10px;
+}
+.subway-line .station-routes span {
+  flex: none;
+  min-width: 32px;
+  height: 32px;
+  font-size: 20px;
+}
+.line-stations-title {
+  padding: 12px 14px 3px;
+  font:
+    550 12px/1.4 Archivo,
+    sans-serif;
+  color: var(--muted);
+}
+#map .subway-line button {
+  width: 100%;
+  padding: 10px 14px;
+  min-height: 44px;
+  font:
+    730 16px/1.2 Archivo,
+    sans-serif;
+  color: var(--ink);
+  gap: 6px;
+}
+.subway-line button + button {
+  border-top: 1px solid var(--line);
+}
+.subway-line button span {
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--muted);
+}
+.subway-line button svg {
+  flex: none;
+  color: var(--link);
+}
+#map .subway-line button:hover {
+  background: #f4f4f4;
+}
+.route-inspection > .city-popup {
+  padding: 12px 14px;
+  max-height: none;
 }
 .entrance-kind {
   display: block;

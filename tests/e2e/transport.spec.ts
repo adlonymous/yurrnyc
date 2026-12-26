@@ -66,6 +66,7 @@ for (const vector of [false, true]) {
       ["40.641752,-73.963239", "parking", "PAY-BY-CELL"],
       ["40.649279,-73.963448", "bus,busRoutes", "B35 ·"],
       ["40.648994,-73.963409", "transit,subwayRoutes", "6 Avenue Express"],
+      ["40.604715,-73.972257", "transit", "6 Avenue Local"],
     ]) {
       await page.goto(`${base}#view=${center},17&overlays=${id}&market=neighborhood`, {
         waitUntil: "networkidle",
@@ -77,7 +78,15 @@ for (const vector of [false, true]) {
         await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
         await expect(page.locator(".transport-popup")).toContainText(expected!, { timeout: 500 })
       }).toPass({ timeout: 5000 })
-      if (expected === "PAY-BY-CELL") {
+      if (expected === "6 Avenue Local") {
+        const route = page.locator(".subway-line")
+        await expect(route.locator(".station-routes span")).toHaveText("F")
+        await expect(route.locator("button")).toHaveCount(2)
+        await expect(route.locator("a")).toHaveAttribute("href", "https://data.ny.gov/d/s692-irgq")
+        await route.getByRole("button", { name: /Kings Hwy/ }).click()
+        await expect(page.locator(".subway-popup .station-head")).toContainText("Kings Hwy")
+        await expect(page.locator(".subway-popup .departures")).toBeVisible()
+      } else if (expected === "PAY-BY-CELL") {
         const curb = page.locator(".curb-popup")
         await expect(curb.locator("parking-status")).toHaveCount(1)
         await expect(curb.locator(".curb-hours")).toHaveText(
