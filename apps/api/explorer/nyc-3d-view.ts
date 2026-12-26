@@ -1,4 +1,5 @@
 import type { Map } from "maplibre-gl"
+import type { TiltshiftLayer } from "@tiltshift-maps/sdk"
 import { warmTiltshiftOverview } from "./tiltshift-overview"
 
 /** Keep the same illustrated city layer active across boroughs, searches and zoom levels. */
@@ -12,6 +13,7 @@ export function setupNyc3dView(map: Map, credit: HTMLElement, refreshLayers: () 
     !!status.textContent || params.get("mode") === "3d" || params.get("flatbush") === "3d"
   const attribution = document.createElement("span")
   let revision = 0
+  let active: TiltshiftLayer | undefined
   let lastZoom = map.getZoom()
   function warmWideView() {
     const zoom = map.getZoom()
@@ -38,6 +40,7 @@ export function setupNyc3dView(map: Map, credit: HTMLElement, refreshLayers: () 
   }
   function restore(message = "") {
     revision++
+    active = undefined
     map.off("zoom", warmWideView)
     map.off("idle", preloadGround)
     if (map.getLayer(id)) {
@@ -79,7 +82,8 @@ export function setupNyc3dView(map: Map, credit: HTMLElement, refreshLayers: () 
       attribution.innerHTML = ` · <a href="/tiltshift-NOTICE.md.txt" target="_blank" rel="noreferrer">Tiltshift</a> · ${layer.dataAttribution}`
       credit.append(attribution)
       rememberMode(true)
-      state(true, "Use 2D for building records")
+      active = layer
+      state(true)
       map.setMaxPitch(50)
       map.jumpTo({ pitch: 50 })
       // Give visible street-level assets priority before preparing the next zoom-out.
@@ -90,4 +94,5 @@ export function setupNyc3dView(map: Map, credit: HTMLElement, refreshLayers: () 
   }
   state(false)
   if (pending) city.click()
+  return () => active
 }

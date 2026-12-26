@@ -104,6 +104,46 @@ test("3D restores the Flatbush investigation and handles missing tiles", async (
   await expect(page.locator(".pin")).toBeVisible()
 })
 
+test("3D roof clicks resolve a source BIN and open the selected address", async ({ page }) => {
+  test.skip(!process.env.CITYWIDE)
+  test.setTimeout(60000)
+  await page.setViewportSize({ width: 1024, height: 780 })
+  for (const [view, citation, address] of [
+    ["40.74106,-73.98963,17", "1016278 · NYC footprint 507159", "175 5 AVE"],
+    ["40.641402,-73.962217,18", "3118784 · NYC footprint 686791", "383 E  17 ST"],
+    ["40.647457,-73.961381,18", "3117134 · NYC footprint 1073032", "1911 ALBEMARLE RD"],
+  ] as const) {
+    await page.goto(`/?map=vector&mode=3d#view=${view}&overlays=`, { waitUntil: "networkidle" })
+    await expect(async () => {
+      await page.mouse.click(512, 387)
+      await expect(page.locator(".model-bin")).toHaveText(`BIN ${citation}`, { timeout: 2000 })
+    }).toPass({ timeout: 14000 })
+    await expect(page.locator(".building-choices")).toContainText(address)
+  }
+  await page.getByRole("button", { name: /1911 ALBEMARLE RD/ }).click()
+  await expect(page.locator("#district")).toContainText("Flatbush")
+  await expect(page.locator("#city-view")).toHaveAttribute("aria-pressed", "true")
+})
+
+test("damaged 3D BIN data never falls through to the projected footprint", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 780 })
+  const lookups: string[] = []
+  page.on("request", (r) => {
+    if (r.url().includes("/v1/addresses?bin=")) lookups.push(r.url())
+  })
+  await page.route("**/tiltshift/bins/1_-5.bin", (route) => route.fulfill({ body: "damaged" }))
+  await page.goto("/?map=vector&mode=3d#view=40.647457,-73.961381,18&overlays=", {
+    waitUntil: "networkidle",
+  })
+  await expect(async () => {
+    await page.mouse.click(512, 387)
+    await expect(page.locator(".model-bin")).toContainText("unavailable", { timeout: 1500 })
+  }).toPass({ timeout: 12000 })
+  expect(lookups).toEqual([])
+  await page.locator("#flat-view").click()
+  await expect(page.locator(".model-bin")).toHaveCount(0)
+})
+
 test("NYC survey tiles load across boroughs without dropping 3D", async ({ page }) => {
   test.setTimeout(60000)
   await page.setViewportSize({ width: 690, height: 540 })

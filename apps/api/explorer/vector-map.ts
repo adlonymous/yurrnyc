@@ -12,6 +12,7 @@ import {
 import { PMTiles, Protocol, type Source } from "pmtiles"
 import { vectorPartSize } from "../src/vector-map"
 import { setupNyc3dView } from "./nyc-3d-view"
+import { createTiltshiftBinLookup } from "./tiltshift-bins"
 import type { BuildingChoices, InvestigationMap, MapEvidence, Position } from "./investigation-map"
 import { homeView } from "./investigation-map"
 import { inspectRoutes, setupRouteFocus, type RouteLayer, type RouteOverlay } from "./route-overlay"
@@ -363,6 +364,8 @@ export async function vectorMap(
   let revision = 0
   let frame = 0
   let loaded = false
+  let cityLayer: ReturnType<typeof setupNyc3dView> | undefined
+  const lookupBin = createTiltshiftBinLookup(sha256)
   let selected = ""
   let highlighted = ""
   let bounds: [[number, number], [number, number]] | undefined
@@ -553,7 +556,10 @@ export async function vectorMap(
   }
   map.once("load", () => {
     loaded = true
-    setupNyc3dView(map, credit, refreshGroundLayers)
+    cityLayer = setupNyc3dView(map, credit, () => {
+      if (!map.getLayer("nyc-3d") && popup.getElement()?.querySelector(".model-bin")) popup.remove()
+      refreshGroundLayers()
+    })
     for (const id of routes.keys()) paintRoutes(id)
     if (housing) map.setLayoutProperty("hpd-footprints", "visibility", "visible")
     paintHeat()
@@ -581,18 +587,46 @@ export async function vectorMap(
       // An illustrated roof can project across the footprint of another BIN.
       const illustrated = !!map.getLayer("nyc-3d")
       const info = inspect?.(at)
+      const layer = cityLayer?.()
+      const model = layer?.buildingAt(event.point)
       const bin = illustrated ? undefined : hit?.properties.bin
-      if (!info && !bin) return
+      if (!info && !bin && !model) return
       const body = document.createElement("div")
-      if (housing && bin) body.append(housing.inspect(String(bin)))
-      if (info) body.append(info)
-      if (bin) {
+      function showBuilding(bin: string) {
+        if (housing) body.append(housing.inspect(bin))
         const content = document.createElement("div")
         content.className = "building-choices"
         body.append(content)
-        choices(String(bin), content)
+        choices(bin, content)
       }
+      if (bin) showBuilding(String(bin))
+      if (info) body.append(info)
       popup.setLngLat(event.lngLat).setDOMContent(body).addTo(map)
+      if (layer && model) {
+        const highlight = layer.highlightBuilding(model, { color: "#ffce29" })
+        popup.once("close", () => highlight.remove())
+        const status = document.createElement("div")
+        status.className = "model-bin"
+        status.textContent = "Checking building records…"
+        body.prepend(status)
+        void lookupBin(model)
+          .then((citation) => {
+            if (!body.isConnected || cityLayer?.() !== layer) return
+            if (!citation) {
+              status.textContent =
+                map.getZoom() < 17
+                  ? "Zoom in to check this building."
+                  : "No verified BIN for this model."
+              return
+            }
+            const [number, footprint] = citation
+            status.textContent = `BIN ${number} · NYC footprint ${footprint}`
+            showBuilding(String(number))
+          })
+          .catch(() => {
+            status.textContent = "Building records unavailable. Try again."
+          })
+      }
     }
   })
   const adapter: InvestigationMap = {
