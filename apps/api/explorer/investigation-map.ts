@@ -82,19 +82,16 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
   focusPane.style.pointerEvents = "none"
   const focusPaths = L.layerGroup().addTo(map)
   let busFocus: ((services: string[]) => void) | undefined
-  const focusRoutes = setupRouteFocus((strokes, layer, services) => {
+  let focusedBus: RouteOverlay | undefined
+  const focusRoutes = setupRouteFocus((strokes, layer, services, overlay) => {
     const bus = layer === "busRoutes" && strokes.length > 0
+    focusedBus = bus ? overlay : undefined
+    map.getPane("busRoutes")!.style.visibility = bus ? "hidden" : "visible"
     map.getContainer().classList.toggle("bus-stop-focus", bus)
     busFocus?.(bus ? (services ?? []) : [])
     focusPaths.clearLayers()
     for (const id of paths.keys())
-      map.getPane(id)!.style.opacity = bus
-        ? id === "busRoutes"
-          ? "0.12"
-          : "1"
-        : strokes.length
-          ? "0.22"
-          : "1"
+      map.getPane(id)!.style.opacity = !bus && strokes.length ? "0.22" : "1"
     if (!strokes.length) return
     const renderer = L.canvas({ pane: "route-focus", padding: 0.35 }).addTo(focusPaths)
     const lines = strokes.map(({ lines }) =>
@@ -123,11 +120,12 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
     () => surface,
     () => housing,
     (bin, at) => {
-      if (routes.size) {
+      if (routes.size || focusedBus) {
         const info = inspectRoutes(
           routes,
           { latitude: at.lat, longitude: at.lng },
           map.options.crs!.scale(map.getZoom()),
+          focusedBus,
         )
         if (info) {
           map.openPopup(info, at)

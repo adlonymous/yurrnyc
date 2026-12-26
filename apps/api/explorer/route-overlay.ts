@@ -69,7 +69,12 @@ export function registerStop(
 
 /** Popup focus is temporary and never changes the shared layer selection. */
 export function setupRouteFocus(
-  paint: (strokes: RouteOverlay["strokes"], layer?: RouteLayer, services?: string[]) => void,
+  paint: (
+    strokes: RouteOverlay["strokes"],
+    layer?: RouteLayer,
+    services?: string[],
+    focusedBus?: RouteOverlay,
+  ) => void,
 ) {
   let current: HTMLElement | undefined
   let generation = 0
@@ -105,11 +110,12 @@ export function setupRouteFocus(
         const paths = network.paths
           .filter((p) => p.services.some((s) => selected.has(s)))
           .map((p) => ({ ...p, services: p.services.filter((s) => selected.has(s)) }))
-        const { strokes } = routeOverlay(layer, { names: network.names, paths }, "")
+        const focused = routeOverlay(layer, { names: network.names, paths }, "")
         paint(
-          strokes.map((stroke) => ({ ...stroke, width: layer === "busRoutes" ? 5 : 6 })),
+          focused.strokes.map((stroke) => ({ ...stroke, width: layer === "busRoutes" ? 5 : 6 })),
           layer,
           services,
+          layer === "busRoutes" ? focused : undefined,
         )
         note.textContent = `Highlighted: ${services.join(" · ")}`
         note.classList.add("routes-ready")
@@ -207,9 +213,15 @@ export function routeOverlay(id: RouteLayer, network: RouteNetwork, note: string
 }
 
 /** A single tap can hit both an elevated subway and a street bus route. */
-export function inspectRoutes(routes: Map<RouteLayer, RouteOverlay>, at: Position, pixels: number) {
+export function inspectRoutes(
+  routes: Map<RouteLayer, RouteOverlay>,
+  at: Position,
+  pixels: number,
+  focusedBus?: RouteOverlay,
+) {
   const box = document.createElement("div")
-  for (const layer of routes.values()) {
+  const visible = focusedBus ? new Map(routes).set("busRoutes", focusedBus) : routes
+  for (const layer of visible.values()) {
     const info = layer.inspect(at, pixels)
     if (info) box.append(info)
   }

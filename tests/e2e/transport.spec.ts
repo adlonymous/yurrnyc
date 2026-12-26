@@ -20,6 +20,7 @@ for (const vector of [false, true]) {
         '.leaflet-overlay-pane circle[fill="#fff"],.leaflet-overlay-pane path[fill="#fff"][stroke="#a33700"]',
       )
       if (!vector && layers === "bus") {
+        await expect(page.locator(".leaflet-busRoutes-pane")).toHaveCSS("visibility", "hidden")
         await expect(page.locator(".leaflet-tile-pane")).toHaveCSS("opacity", "1")
         await expect(page.locator(".leaflet-subwayRoutes-pane")).toHaveCSS("opacity", "1")
         await expect.poll(() => connected.count()).toBeGreaterThan(1)
@@ -30,6 +31,8 @@ for (const vector of [false, true]) {
       await expect(page.locator("#map.bus-stop-focus")).toHaveCount(0)
       await expect(pane).toHaveCount(0)
       await expect(connected).toHaveCount(0)
+      if (!vector)
+        await expect(page.locator(".leaflet-busRoutes-pane")).toHaveCSS("visibility", "visible")
       expect(new URLSearchParams(new URL(page.url()).hash.slice(1)).get("overlays")).toBe(layers)
       await page.goto("about:blank")
     }

@@ -428,17 +428,16 @@ export async function vectorMap(
   const markers: Marker[] = []
   const popup = new Popup({ maxWidth: "min(300px,85vw)", offset: 8, focusAfterOpen: false })
   let busFocus: ((services: string[]) => void) | undefined
-  const focusRoutes = setupRouteFocus((strokes, layer, services) => {
+  let focusedBus: RouteOverlay | undefined
+  const focusRoutes = setupRouteFocus((strokes, layer, services, overlay) => {
     if (!loaded) return
     const bus = layer === "busRoutes" && strokes.length > 0
+    focusedBus = bus ? overlay : undefined
+    map.setLayoutProperty("busRoutes", "visibility", bus ? "none" : "visible")
     map.getContainer().classList.toggle("bus-stop-focus", bus)
     busFocus?.(bus ? (services ?? []) : [])
     for (const id of ["busRoutes", "subwayRoutes"])
-      map.setPaintProperty(
-        id,
-        "line-opacity",
-        bus ? (id === "busRoutes" ? 0.1 : 0.88) : strokes.length ? 0.2 : 0.88,
-      )
+      map.setPaintProperty(id, "line-opacity", !bus && strokes.length ? 0.2 : 0.88)
     paintRoutes("routeFocus", strokes)
   })
   popup.on("close", () => focusRoutes())
@@ -657,7 +656,8 @@ export async function vectorMap(
         openEvidence(point.at, typeof point.popup === "function" ? point.popup() : point.popup)
     } else {
       const at = { latitude: event.lngLat.lat, longitude: event.lngLat.lng }
-      const route = routes.size && inspectRoutes(routes, at, adapter.worldPixels())
+      const route =
+        (routes.size || focusedBus) && inspectRoutes(routes, at, adapter.worldPixels(), focusedBus)
       if (route) {
         popup.setLngLat(event.lngLat).setDOMContent(route).addTo(map)
         return
