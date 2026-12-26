@@ -772,10 +772,12 @@ main:not(.home) #locate {
   padding: 11px 14px;
 }
 .curb-rule + .curb-rule,
-.curb-block + .curb-rule {
+.curb-block {
   border-top: 1px solid #ddd;
 }
 .curb-block {
+  font-size: 13px;
+  padding-block: 7px;
   font-weight: 750;
 }
 .curb-block div,
@@ -790,14 +792,36 @@ main:not(.home) #locate {
 .curb-hours {
   font-weight: 550;
 }
-.curb-rate {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
+parking-status {
+  display: block;
+  font-size: 17px;
+  font-weight: 780;
+  line-height: 1.2;
+}
+.meter-curb > parking-status {
+  padding: 12px 14px 0;
+}
+.curb-restriction {
+  margin-top: 8px;
+}
+.curb-note {
+  padding: 0 14px 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.curb-fact {
+  white-space: pre-line;
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 6px;
+  font-weight: 600;
+}
+.curb-fact + .curb-fact {
   margin-top: 5px;
 }
-.curb-rate span {
-  font-weight: 750;
+.curb-fact span:first-child {
+  font-weight: 400;
+  color: var(--muted);
 }
 .curb-rule details {
   padding: 0;
