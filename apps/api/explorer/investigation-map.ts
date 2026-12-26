@@ -10,6 +10,7 @@ export type Position = { latitude: number; longitude: number }
 export type MapView = Position & { zoom: number }
 export const homeView: MapView = { latitude: 40.734, longitude: -73.977, zoom: 13 }
 export type MapEvidence = {
+  stroke?: string
   station?: boolean
   line?: Position[]
   at: Position
@@ -21,6 +22,7 @@ export type MapEvidence = {
 }
 export type BuildingChoices = (bin: string, content: HTMLElement) => void
 export type InvestigationMap = {
+  onBusFocus(listener: (services: string[]) => void): void
   routes(id: RouteLayer, overlay?: RouteOverlay): void
   footprints(layer?: FootprintLayer): void
   heatmap(surface?: CitySurface, inspect?: (at: Position) => HTMLElement | undefined): void
@@ -79,13 +81,20 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
   focusPane.style.zIndex = "370"
   focusPane.style.pointerEvents = "none"
   const focusPaths = L.layerGroup().addTo(map)
-  const focusRoutes = setupRouteFocus((strokes, layer) => {
+  let busFocus: ((services: string[]) => void) | undefined
+  const focusRoutes = setupRouteFocus((strokes, layer, services) => {
     const bus = layer === "busRoutes" && strokes.length > 0
     map.getContainer().classList.toggle("bus-stop-focus", bus)
-    focusPane.style.zIndex = bus ? "650" : "370"
+    busFocus?.(bus ? (services ?? []) : [])
     focusPaths.clearLayers()
     for (const id of paths.keys())
-      map.getPane(id)!.style.opacity = bus ? "0.08" : strokes.length ? "0.22" : "1"
+      map.getPane(id)!.style.opacity = bus
+        ? id === "busRoutes"
+          ? "0.12"
+          : "1"
+        : strokes.length
+          ? "0.22"
+          : "1"
     if (!strokes.length) return
     const renderer = L.canvas({ pane: "route-focus", padding: 0.35 }).addTo(focusPaths)
     const lines = strokes.map(({ lines }) =>
@@ -154,6 +163,9 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
     if (hadCredit && !credited.size) map.attributionControl.removeAttribution(osmCredit)
   }
   return {
+    onBusFocus(listener) {
+      busFocus = listener
+    },
     routes(id, overlay) {
       const group = paths.get(id)!
       group.clearLayers()
@@ -282,7 +294,7 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
           group.clearLayers()
           clearCredit(name)
         },
-        add({ at, color, radius, weight, popup, count, line, station }) {
+        add({ at, color, radius, weight, popup, count, line, station, stroke }) {
           if (station) {
             const marker = L.marker([at.latitude, at.longitude], {
               alt: "MTA subway station",
@@ -332,7 +344,7 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
             bubblingMouseEvents: false,
             radius,
             weight,
-            color: "white",
+            color: stroke ?? "white",
             fillColor: color,
             fillOpacity: 1,
           }).addTo(group)

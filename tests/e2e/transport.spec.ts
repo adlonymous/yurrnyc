@@ -16,11 +16,20 @@ for (const vector of [false, true]) {
       await expect(page.locator(".route-focus")).toHaveText(`Highlighted: ${services}`)
       await expect(page.locator("#map.bus-stop-focus")).toHaveCount(layers === "bus" ? 1 : 0)
       const pane = page.locator(".leaflet-route-focus-pane canvas")
+      const connected = page.locator(
+        '.leaflet-overlay-pane circle[fill="#fff"],.leaflet-overlay-pane path[fill="#fff"][stroke="#a33700"]',
+      )
+      if (!vector && layers === "bus") {
+        await expect(page.locator(".leaflet-tile-pane")).toHaveCSS("opacity", "1")
+        await expect(page.locator(".leaflet-subwayRoutes-pane")).toHaveCSS("opacity", "1")
+        await expect.poll(() => connected.count()).toBeGreaterThan(1)
+      }
       if (!vector) await expect(pane).toBeVisible()
       await page.locator(".maplibregl-popup-close-button,.leaflet-popup-close-button").click()
       await expect(page.locator(".route-focus")).toHaveCount(0)
       await expect(page.locator("#map.bus-stop-focus")).toHaveCount(0)
       await expect(pane).toHaveCount(0)
+      await expect(connected).toHaveCount(0)
       expect(new URLSearchParams(new URL(page.url()).hash.slice(1)).get("overlays")).toBe(layers)
       await page.goto("about:blank")
     }

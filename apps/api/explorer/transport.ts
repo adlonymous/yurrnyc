@@ -10,6 +10,7 @@ import {
   loadRouteNetwork,
   routeOverlay,
   registerStop,
+  stopServices,
   subwayColor,
   type RouteLayer,
 } from "./route-overlay"
@@ -174,13 +175,20 @@ export function setupTransport(map: InvestigationMap, selected: Set<MapLayer>) {
   }
   let generation = 0,
     previous = ""
+  let focusedBusRoutes = new Set<string>()
+  map.onBusFocus((services) => {
+    focusedBusRoutes = new Set(services)
+    void update()
+  })
   async function update() {
     updateRoutes()
     const transport = [...selected].filter(isTransport)
     const ids = transport.filter((id) => id !== "busRoutes" && id !== "subwayRoutes")
+    // Nearby stops can open a route even with the citywide Bus overlay off.
+    if (focusedBusRoutes.size && !ids.includes("bus")) ids.push("bus")
     const { north, south, east, west, zoom } = map.view()
     const key = ids.length
-      ? [...transport, north, south, east, west, zoom].join(":")
+      ? [...transport, ...focusedBusRoutes, north, south, east, west, zoom].join(":")
       : transport.join(":")
     if (previous === key) return
     previous = key
@@ -234,6 +242,15 @@ export function setupTransport(map: InvestigationMap, selected: Set<MapLayer>) {
             const [latitude, longitude, , , , angle] = items[0]!
             const at = { latitude, longitude }
             const station = items.some((row) => row[4].startsWith("39hk-"))
+            const connected =
+              id === "bus" &&
+              focusedBusRoutes.size > 0 &&
+              items.some((row) =>
+                stopServices("bus", row[4], row[3]).some((service) =>
+                  focusedBusRoutes.has(service),
+                ),
+              )
+            if (id === "bus" && !selected.has("bus") && !connected) continue
             if (station) {
               // Keep the first station's real position and include nearby platforms in its popup.
               const { x, y } = map.screenPoint(at)
@@ -252,6 +269,9 @@ export function setupTransport(map: InvestigationMap, selected: Set<MapLayer>) {
               color: station ? "#0039a6" : mapLayers[id][1],
               radius: station ? stationRadius : (id === "bus" ? 3 : 5) + (zoom >= 16 ? 1 : 0),
               weight: station ? 0 : id === "parking" ? 3 : 1.5,
+              ...(connected
+                ? { color: "#fff", stroke: mapLayers.bus[1], radius: 5, weight: 2.5 }
+                : {}),
               ...(angle === undefined ? {} : { line: signLine(at, angle) }),
               popup: () => details(id, items, manifest.note),
             })

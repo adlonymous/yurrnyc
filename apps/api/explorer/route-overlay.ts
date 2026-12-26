@@ -69,7 +69,7 @@ export function registerStop(
 
 /** Popup focus is temporary and never changes the shared layer selection. */
 export function setupRouteFocus(
-  paint: (strokes: RouteOverlay["strokes"], layer?: RouteLayer) => void,
+  paint: (strokes: RouteOverlay["strokes"], layer?: RouteLayer, services?: string[]) => void,
 ) {
   let current: HTMLElement | undefined
   let generation = 0
@@ -109,6 +109,7 @@ export function setupRouteFocus(
         paint(
           strokes.map((stroke) => ({ ...stroke, width: layer === "busRoutes" ? 5 : 6 })),
           layer,
+          services,
         )
         note.textContent = `Highlighted: ${services.join(" · ")}`
         note.classList.add("routes-ready")

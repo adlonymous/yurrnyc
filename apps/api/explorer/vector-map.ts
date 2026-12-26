@@ -234,7 +234,7 @@ function style(release: string): StyleSpecification {
           "circle-color": ["get", "color"],
           "circle-radius": ["get", "radius"],
           "circle-stroke-width": ["get", "weight"],
-          "circle-stroke-color": "#fff",
+          "circle-stroke-color": ["coalesce", ["get", "stroke"], "#fff"],
         },
       },
       {
@@ -262,12 +262,6 @@ function style(release: string): StyleSpecification {
           "text-ignore-placement": true,
         },
         paint: { "text-color": "white" },
-      },
-      {
-        id: "bus-stop-fade",
-        type: "background",
-        layout: { visibility: "none" },
-        paint: { "background-color": "white", "background-opacity": 0.65 },
       },
     ],
   }
@@ -433,17 +427,18 @@ export async function vectorMap(
   let radiusLabel: Marker | undefined
   const markers: Marker[] = []
   const popup = new Popup({ maxWidth: "min(300px,85vw)", offset: 8, focusAfterOpen: false })
-  const focusRoutes = setupRouteFocus((strokes, layer) => {
+  let busFocus: ((services: string[]) => void) | undefined
+  const focusRoutes = setupRouteFocus((strokes, layer, services) => {
     if (!loaded) return
     const bus = layer === "busRoutes" && strokes.length > 0
-    if (map.getContainer().classList.contains("bus-stop-focus") !== bus) {
-      map.getContainer().classList.toggle("bus-stop-focus", bus)
-      map.setLayoutProperty("bus-stop-fade", "visibility", bus ? "visible" : "none")
-      for (const id of ["route-focus-outline", "route-focus"])
-        map.moveLayer(id, bus ? undefined : "street-names")
-    }
+    map.getContainer().classList.toggle("bus-stop-focus", bus)
+    busFocus?.(bus ? (services ?? []) : [])
     for (const id of ["busRoutes", "subwayRoutes"])
-      map.setPaintProperty(id, "line-opacity", strokes.length ? 0.2 : 0.88)
+      map.setPaintProperty(
+        id,
+        "line-opacity",
+        bus ? (id === "busRoutes" ? 0.1 : 0.88) : strokes.length ? 0.2 : 0.88,
+      )
     paintRoutes("routeFocus", strokes)
   })
   popup.on("close", () => focusRoutes())
@@ -464,21 +459,24 @@ export async function vectorMap(
       )
       map.getSource<GeoJSONSource>("reports")!.setData({
         type: "FeatureCollection",
-        features: displayed.map(({ at, color, radius, weight, count, line, station }, id) => ({
-          type: "Feature",
-          geometry: line
-            ? { type: "LineString", coordinates: line.map(coords) }
-            : { type: "Point", coordinates: coords(at) },
-          properties: {
-            id,
-            color,
-            radius,
-            weight,
-            revision,
-            ...(count ? { count } : {}),
-            ...(station ? { station } : {}),
-          },
-        })),
+        features: displayed.map(
+          ({ at, color, radius, weight, count, line, station, stroke }, id) => ({
+            type: "Feature",
+            geometry: line
+              ? { type: "LineString", coordinates: line.map(coords) }
+              : { type: "Point", coordinates: coords(at) },
+            properties: {
+              id,
+              color,
+              radius,
+              weight,
+              revision,
+              ...(count ? { count } : {}),
+              ...(station ? { station } : {}),
+              ...(stroke ? { stroke } : {}),
+            },
+          }),
+        ),
       })
     })
   }
@@ -710,6 +708,9 @@ export async function vectorMap(
     }
   })
   const adapter: InvestigationMap = {
+    onBusFocus(listener) {
+      busFocus = listener
+    },
     routes(id, overlay) {
       if (routes.delete(id)) popup.remove()
       if (overlay) routes.set(id, overlay)
