@@ -63,6 +63,7 @@ for (const vector of [false, true]) {
       ["40.649458,-73.9633573", "transit", "Church Av"],
       ["40.644919,-73.960078", "bus", "901805"],
       ["40.647134,-73.961474", "parking", "SANITATION BROOM"],
+      ["40.641752,-73.963239", "parking", "PAY-BY-CELL"],
       ["40.649279,-73.963448", "bus,busRoutes", "B35 ·"],
       ["40.648994,-73.963409", "transit,subwayRoutes", "6 Avenue Express"],
     ]) {
@@ -76,7 +77,17 @@ for (const vector of [false, true]) {
         await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
         await expect(page.locator(".transport-popup")).toContainText(expected!, { timeout: 500 })
       }).toPass({ timeout: 5000 })
-      if (id === "parking") {
+      if (expected === "PAY-BY-CELL") {
+        const curb = page.locator(".curb-popup")
+        await expect(curb.locator("parking-status")).toHaveCount(1)
+        await expect(curb.locator(".curb-hours")).toHaveText(
+          "Monday, Wednesday, Friday · 12 AM–3 AM",
+        )
+        await expect(curb).toContainText("Mon–Sat · 8 AM–10 PM")
+        await expect(curb).toContainText("2 hours")
+        await expect(curb.locator("details p")).toHaveCount(3)
+        await expect(curb.locator("details p").first()).toBeHidden()
+      } else if (id === "parking") {
         const curb = page.locator(".curb-popup")
         await expect(curb.locator(".station-head")).toContainText("North side")
         await expect(curb.locator(".curb-hours")).toHaveText("Monday, Thursday · 11:30 AM–1 PM")

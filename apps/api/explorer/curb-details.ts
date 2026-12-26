@@ -45,15 +45,31 @@ export function signSummary(description: string) {
   const clean = description
     .replace(/\s+\(SUPERSEDES [^)]+\)$/i, "")
     .replace(/\s+(?:<->|-->|<--)$/, "")
+    .replace(/(?:MOON & STARS \(SYMBOLS\)|W\/ \(MOON\/STARS SYMBOLS\)) /g, "")
+    .replace(/\bMIDNIGHT\b/g, "12AM")
+    .replace(/\bNOON\b/g, "12PM")
+  const time = (value: string) => value.replace(/([AP]M)$/i, " $1")
+  const meter = /^(\d+) HMP (\d{1,2}(?::\d\d)?[AP]M)-(\d{1,2}(?::\d\d)?[AP]M) EXCEPT SUNDAY$/.exec(
+    clean,
+  )
+  if (meter)
+    return {
+      title: "Metered parking",
+      hours: `Monday-Saturday · ${time(meter[2]!)}–${time(meter[3]!)}`,
+      limit: `${meter[1]} hour${meter[1] === "1" ? "" : "s"}`,
+    }
+  if (
+    /^BUS STOP SIGN \(BUS & HANDICAP SYMBOLS\) NO STANDING (W\/ SINGLE ARROW|<----->)$/.test(clean)
+  )
+    return { title: "No standing at bus stop", hours: "Anytime" }
   const anytime = /^NO (STANDING|STOPPING|PARKING) ANYTIME$/i.exec(clean)
   if (anytime) return { title: `No ${anytime[1]!.toLowerCase()}`, hours: "Anytime" }
   const schedule =
-    /^NO (PARKING|STANDING|STOPPING) (?:\(SANITATION BROOM SYMBOL\) )?((?:(?:MONDAY|TUESDAY|WEDNESDAY|THURSDAY|FRIDAY|SATURDAY|SUNDAY) )+)(\d{1,2}(?::\d\d)?[AP]M)-(\d{1,2}(?::\d\d)?[AP]M)$/i.exec(
+    /^NO (PARKING|STANDING|STOPPING) (?:\(SANITATION BROOM SYMBOL\) )?((?:(?:MONDAY|TUESDAY|WEDNESDAY|THURSDAY|FRIDAY|SATURDAY|SUNDAY)[ -])+)(\d{1,2}(?::\d\d)?[AP]M)-(\d{1,2}(?::\d\d)?[AP]M)$/i.exec(
       clean,
     )
   if (!schedule) return
   const [, rule, days, start, end] = schedule
-  const time = (value: string) => value.replace(/([AP]M)$/i, " $1")
   return {
     title: `No ${rule!.toLowerCase()}`,
     hours: `${streetName(days!.trim()).split(" ").join(", ")} · ${time(start!)}–${time(end!)}`,
@@ -145,12 +161,36 @@ function curbFact(label: string, value: string) {
   return fact
 }
 
+type PoleSign = {
+  category: string
+  description: string
+  summary: ReturnType<typeof signSummary>
+  arrow: string | undefined
+}
+const poleSigns = new WeakMap<HTMLElement, PoleSign[]>()
+
+function poleStatus(signs: PoleSign[], now: Date) {
+  if (!signs.length) return "Payment location only"
+  const active = signs.filter((s) => s.summary && parkingHoursActive(s.summary.hours, now))
+  const ban = active.find((s) => !s.summary?.limit)
+  if (ban) return ban.summary!.title + (ban.summary!.hours === "Anytime" ? " at any time" : " now")
+  if (signs.some((s) => !s.summary || parkingHoursActive(s.summary.hours, now) === undefined))
+    return "Additional restrictions may apply"
+  if (new Set(signs.map((s) => s.arrow)).size > 1) return "Rules vary by direction"
+  if (active.length) return "Metered hours now"
+  return signs.some((s) => s.summary?.limit)
+    ? "Outside posted meter hours"
+    : "Outside posted restrictions"
+}
+
 /** Co-located DOT signs retain individual wording, arrows, codes and record IDs. */
 export function appendParkingSign(box: HTMLElement, label: string, source: string) {
   const [category, description, street, side, code] = label.split(" · ")
   box.className = "city-popup transport-popup curb-popup"
   const location = `${street} · ${side}`
-  if (box.dataset.curb !== location) {
+  box.querySelector(".station-foot")?.remove()
+  let row = box.querySelector<HTMLElement>(".curb-rule:last-child")
+  if (box.dataset.curb !== location || !row) {
     box.dataset.curb = location
     box.append(
       curbHeading(
@@ -159,51 +199,57 @@ export function appendParkingSign(box: HTMLElement, label: string, source: strin
         false,
       ),
     )
+    row = node("div", "", "curb-rule")
+    poleSigns.set(row, [])
+    box.append(row)
   }
-  const row = node("div", "", "curb-rule")
-  const summary = signSummary(description ?? "")
-  row.append(
-    parkingStatus((now) => {
-      if (!summary) return "Check the posted rule"
-      if (summary.hours === "Anytime") return `${summary.title} at any time`
-      const active = parkingHoursActive(summary.hours, now)
-      if (active === undefined) return "Check the posted hours"
-      return active ? `${summary.title} now · Posted hours` : "This restriction is off now"
-    }),
-  )
-  const original = node("details", "")
-  if (summary) {
-    if (summary.hours !== "Anytime")
+  const signs = poleSigns.get(row)!
+  const raw = description ?? label
+  if (raw !== "PAY-BY-CELL LOCATOR NUMBER")
+    signs.push({
+      category: category!,
+      description: raw,
+      summary: signSummary(raw),
+      arrow: raw.match(/<->|-->|<--/)?.[0],
+    })
+  const original = row.querySelector("details") ?? node("details", "")
+  if (!original.childElementCount) original.append(node("summary", "Original sign wording"))
+  original.append(node("p", raw), node("small", [code, source].filter(Boolean).join(" · ")))
+  row.replaceChildren(parkingStatus((now) => poleStatus(signs, now)))
+  const meters = signs.filter((s) => s.summary?.limit)
+  const directions = new Set(signs.map((s) => s.arrow))
+  const arrowText = (arrow: string) =>
+    arrow === "<->" ? "↔ both ways" : arrow === "-->" ? "→ right" : "← left"
+  for (const sign of [...meters, ...signs.filter((s) => !s.summary?.limit)]) {
+    const { summary, arrow } = sign
+    if (summary?.limit) {
       row.append(
-        node(
-          "div",
-          summary.title + (category === "Street cleaning" ? " · Street cleaning" : ""),
-          "curb-restriction",
-        ),
-        node("div", summary.hours, "curb-hours"),
+        curbFact("Meter", summary.hours.replace("Monday-Saturday", "Mon–Sat")),
+        curbFact("Max stay", summary.limit),
+        curbFact("Cost", "Check the meter"),
       )
-    const arrow = description?.match(/<->|-->|<--/)?.[0]
-    if (arrow)
+    } else if (summary) {
+      if (summary.hours !== "Anytime" || signs.length > 1)
+        row.append(
+          node(
+            "div",
+            summary.title + (sign.category === "Street cleaning" ? " · Street cleaning" : ""),
+            "curb-restriction",
+          ),
+          node("div", summary.hours, "curb-hours"),
+        )
+    } else {
       row.append(
-        node(
-          "small",
-          `Sign arrow: ${arrow === "<->" ? "↔ both ways" : arrow === "-->" ? "→ right" : "← left"}`,
-        ),
+        node("div", sign.description.replace(/\s+\(SUPERSEDES [^)]+\)$/i, ""), "curb-restriction"),
       )
-  } else original.open = true
-  original.append(
-    node("summary", "Original sign wording"),
-    node("p", description ?? label),
-    node("small", [code, source].filter(Boolean).join(" · ")),
-  )
+    }
+    if (arrow && directions.size > 1) row.append(node("small", arrowText(arrow)))
+  }
+  const common = signs[0]?.arrow
+  if (common && directions.size === 1) row.append(node("small", `Sign arrow: ${arrowText(common)}`))
+  if (!signs.length) row.append(node("div", "Check the meter for hours, limits and rates."))
   row.append(original)
-  box.querySelector(".station-foot")?.remove()
-  box.querySelector(".curb-note")?.remove()
-  box.append(
-    row,
-    node("div", "Check other signs for permission, time limits and fees.", "curb-note"),
-    curbFooter(false),
-  )
+  box.append(curbFooter(false))
 }
 
 /** Show total parking cost for complete hourly tiers; keep conditional rates verbatim. */

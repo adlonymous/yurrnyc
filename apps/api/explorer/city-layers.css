@@ -804,10 +804,8 @@ parking-status {
 .curb-restriction {
   margin-top: 8px;
 }
-.curb-note {
-  padding: 0 14px 10px;
-  color: var(--muted);
-  font-size: 13px;
+.curb-rule parking-status {
+  margin-bottom: 8px;
 }
 .curb-fact {
   white-space: pre-line;
