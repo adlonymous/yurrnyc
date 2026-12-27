@@ -90,6 +90,10 @@ export function setupCityLayers(
     if (key !== "medianAskingRent") rents.append(new Option(label, key))
   market.insertBefore(rents, market.querySelector("optgroup"))
   const timeline = el("market-timeline")
+  const historyPanel = el("market-history") as HTMLDetailsElement
+  historyPanel.ontoggle = () => {
+    if (!historyPanel.open) stopPlayback()
+  }
   const month = el("market-month") as HTMLInputElement
   const slider = el("market-slider") as HTMLInputElement
   const play = el("market-play")
