@@ -22,13 +22,19 @@ await Promise.all([
       {
         name: "tiltshift-overview",
         setup(builder) {
-          builder.onLoad(
-            { filter: /\/@tiltshift-maps\/sdk\/dist\/map\.js$/ },
-            async ({ path }) => ({
-              contents: `import { fetchTiltshiftAsset as fetch } from ${JSON.stringify(resolve("explorer/tiltshift-overview.ts"))};\n${await readFile(path, "utf8")}`,
+          builder.onLoad({ filter: /\/@tiltshift-maps\/sdk\/dist\/map\.js$/ }, async ({ path }) => {
+            const sdk = await readFile(path, "utf8")
+            // Tiltshift 0.1.1: separate the base ground from water at pitched
+            // city zooms. The stock bias leaves triangles showing through rivers.
+            const ground = "if(M.x<.5)gl_Position.z+=.0000017*gl_Position.w;"
+            if (sdk.split(ground).length !== 2)
+              throw new Error("Review Tiltshift ground depth bias after SDK update")
+            const renderer = sdk.replace(ground, ground.replace(".0000017", ".00017"))
+            return {
+              contents: `import { fetchTiltshiftAsset as fetch } from ${JSON.stringify(resolve("explorer/tiltshift-overview.ts"))};\n${renderer}`,
               loader: "js",
-            }),
-          )
+            }
+          })
         },
       },
     ],

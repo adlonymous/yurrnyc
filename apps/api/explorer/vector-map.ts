@@ -547,6 +547,11 @@ export async function vectorMap(
   let inspect: ((at: Position) => HTMLElement | undefined) | undefined
   function refreshGroundLayers() {
     const illustrated = !!map.getLayer("nyc-3d")
+    // Project street names upright so distant labels don't flatten into the terrain.
+    map.setLayoutProperty("street-names", "text-pitch-alignment", illustrated ? "viewport" : "auto")
+    map.setLayoutProperty("street-names", "text-size", illustrated ? 12 : 11)
+    map.setLayoutProperty("street-names", "symbol-spacing", illustrated ? 340 : 240)
+    map.setPaintProperty("street-names", "text-color", illustrated ? "#242729" : "#565653")
     for (const id of ["curb", "street", "selected-outline"])
       map.setLayoutProperty(id, "visibility", illustrated ? "none" : "visible")
     map.setLayoutProperty(
@@ -554,7 +559,34 @@ export async function vectorMap(
       "visibility",
       housing && !illustrated ? "visible" : "none",
     )
-    paintHeat()
+    // The 3D layer sits below the existing overlay. Keep its GPU texture on mode changes.
+    if (heat && map.getLayer("city-heatmap")) {
+      const polygons = "polygons" in heat
+      map.setPaintProperty(
+        "city-heatmap",
+        polygons ? "fill-opacity" : "raster-opacity",
+        overlayOpacity(illustrated, polygons),
+      )
+    }
+  }
+  function overlayOpacity(
+    illustrated: boolean,
+    polygons: boolean,
+  ): number | ExpressionSpecification {
+    if (!illustrated) return polygons ? 0.76 : 1
+    // The raster already has per-pixel alpha. Preserve the scale at city zooms,
+    // then reveal more of the illustrated roofs and facades at street level.
+    return [
+      "interpolate",
+      ["linear"],
+      ["zoom"],
+      13,
+      polygons ? 0.7 : 0.88,
+      15,
+      polygons ? 0.46 : 0.57,
+      17,
+      polygons ? 0.29 : 0.36,
+    ]
   }
   function paintHeat() {
     if (!loaded) return
@@ -610,7 +642,7 @@ export async function vectorMap(
           paint: {
             "fill-color": ["get", "color"],
             "fill-outline-color": "#155366",
-            "fill-opacity": illustrated ? 0.24 : 0.76,
+            "fill-opacity": overlayOpacity(illustrated, true),
           },
         },
         "hpd-footprints",
@@ -634,7 +666,7 @@ export async function vectorMap(
         id: "city-heatmap",
         type: "raster",
         source: "city-heatmap",
-        paint: { "raster-fade-duration": 0, "raster-opacity": illustrated ? 0.27 : 1 },
+        paint: { "raster-fade-duration": 0, "raster-opacity": overlayOpacity(illustrated, false) },
       },
       "hpd-footprints",
     )
