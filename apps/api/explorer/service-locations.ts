@@ -62,6 +62,8 @@ function popup(entries: Entry[], data: ServiceInventory, origin?: Position) {
         ),
         link("NYS certification", data.sources[3]!.url),
       )
+    else if (layer === "hospitals")
+      row.append(text("div", "No emergency department listed in this dataset."))
     const credit = text("div", `${site.coordinateSource} · ${data.retrieved.slice(0, 10)}`)
     credit.append(
       document.createElement("br"),
@@ -98,7 +100,6 @@ export function setupServiceLocations(map: InvestigationMap, selected: Set<MapLa
     const buckets = new Map<string, Entry[]>()
     for (const layer of enabled) {
       for (const site of data.layers[layer]) {
-        if (layer === "hospitals" && site.emergency && selected.has("emergency")) continue
         if (
           site.latitude > north ||
           site.latitude < south ||

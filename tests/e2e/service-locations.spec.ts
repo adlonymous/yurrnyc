@@ -13,7 +13,7 @@ for (const [mode, query] of [
       waitUntil: "networkidle",
     })
     if (mode === "3D") await expect(page.locator(".vector-credit")).toContainText("Tiltshift")
-    await expect(page.locator("#layer-count")).toHaveText("2")
+    await expect(page.locator("#layer-count")).toHaveText("1")
     const box = (await page.locator("#map").boundingBox())!
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
     const popup = page.locator(".service-popup")
@@ -23,6 +23,23 @@ for (const [mode, query] of [
     await expect(popup.getByText("NYS certification")).toHaveAttribute("href", /2g9y-7kqm/)
   })
 }
+
+test("legacy ER links retain standalone sites in the combined layer", async ({ page }) => {
+  await page.goto("/map#view=40.61514,-74.02283,18&overlays=emergency", {
+    waitUntil: "networkidle",
+  })
+  const box = (await page.locator("#map").boundingBox())!
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  await expect(page.locator(".service-popup")).toContainText("Maimonides Health Bay Ridge")
+  await page.locator("#open-picker").click()
+  await expect(page.getByRole("button", { name: "Hospitals & ERs", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  )
+  await expect(
+    page.getByRole("button", { name: "Emergency departments", exact: true }),
+  ).toHaveCount(0)
+})
 
 test("facility toggles are opt-in and persist across reload", async ({ page }) => {
   let requests = 0

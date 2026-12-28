@@ -36,7 +36,7 @@ const sections: [string, MapLayer[]][] = [
   ["Transit", ["transit", "bus", "bikeLanes", "parking"]],
   ["Recreation", ["recreation"]],
   ["Housing", ["complaints", "violations"]],
-  ["Emergency services", ["firehouses", "precincts", "emergency"]],
+  ["Emergency services", ["firehouses", "precincts"]],
   ["Healthcare", ["hospitals", "clinics"]],
 ]
 const overlayLabels: Partial<Record<MapLayer, string>> = {
@@ -257,9 +257,8 @@ export function setupCityLayers(
     firehouses: "FDNY firehouses. Locations do not indicate response times.",
     precincts:
       "NYPD station addresses, not precinct boundaries. Central Park’s station lacks a confirmed map point.",
-    emergency:
-      "NYS Health emergency department certifications. Points show facility locations, not entrances, hours or capacity. Call 911 for emergencies.",
-    hospitals: "NYS Health hospital listings. Use Emergency departments for certified ERs.",
+    hospitals:
+      "Hospitals and standalone ERs. Tap a site to check for a listed emergency department. Points show facilities, not entrances or live availability. Call 911 for emergencies.",
     clinics:
       "Fixed diagnostic and treatment centers and extension clinics. Includes specialty care. Check access and hours with each facility.",
     recreation:
@@ -750,6 +749,7 @@ export function setupCityLayers(
       setMonth(params.get("month") ?? month.max)
       selected.clear()
       const legacy = new Map([
+        ["emergency", "hospitals"],
         ["busFrequency", "bus"],
         ["trainFrequency", "transit"],
         ["busRoutes", "bus"],

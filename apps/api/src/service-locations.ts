@@ -2,8 +2,7 @@
 export const serviceLayers = {
   firehouses: ["Fire stations", "#b52919", "FD"],
   precincts: ["Police stations", "#17458b", "PD"],
-  hospitals: ["Hospitals", "#006b62", "H"],
-  emergency: ["Emergency departments", "#ac124f", "ER"],
+  hospitals: ["Hospitals & ERs", "#006b62", "H"],
   clinics: ["Clinics", "#60449b", "CL"],
 } as const
 export type ServiceLayer = keyof typeof serviceLayers

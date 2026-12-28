@@ -75,10 +75,9 @@ const layers: ServiceInventory["layers"] = {
   firehouses: [],
   precincts: [],
   hospitals: [],
-  emergency: [],
   clinics: [],
 }
-const excluded = { firehouses: 0, precincts: 0, hospitals: 0, emergency: 0, clinics: 0 }
+const excluded = { firehouses: 0, precincts: 0, hospitals: 0, clinics: 0 }
 function point(row: Record<string, string> | undefined, coordinateSource: string) {
   const latitude = Number(row?.latitude),
     longitude = Number(row?.longitude)
@@ -199,9 +198,8 @@ for (const r of rows(2)) {
     address,
     emergency: certified.delete(r.fac_id!),
   }
-  if (site.emergency) add("emergency", site, position)
-  if (site.kind !== "Off-Campus Emergency Department")
-    add(site.kind === "Hospital" ? "hospitals" : "clinics", site, position)
+  const hospital = site.kind === "Hospital" || site.kind === "Off-Campus Emergency Department"
+  add(hospital || site.emergency ? "hospitals" : "clinics", site, position)
 }
 if (certified.size) throw new Error("Unmatched emergency department certificates")
 db.close()

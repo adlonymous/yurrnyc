@@ -33,7 +33,6 @@ export const mapLayerPolicy = {
   firehouses: { geometry: "destination", measure: "service-locations" },
   precincts: { geometry: "destination", measure: "service-locations" },
   hospitals: { geometry: "destination", measure: "service-locations" },
-  emergency: { geometry: "destination", measure: "service-locations" },
   clinics: { geometry: "destination", measure: "service-locations" },
   bikeLanes: { geometry: "street", measure: "bike-lanes" },
   busLanes: { geometry: "street", measure: "bus-lanes" },
