@@ -8,6 +8,11 @@ The [layer policy](../apps/api/src/map-layer-policy.ts) assigns every selectable
 
 | Layer | What the map measures | Display and limits |
 | --- | --- | --- |
+| Fire stations `firehouses` | FDNY firehouse addresses | Inventory points. No response times. |
+| Police stations `precincts` | NYPD precinct directory addresses | Matched sites only. No jurisdiction or safety inference. |
+| Hospitals `hospitals` | NYS Health hospital facility IDs | No implied emergency care. |
+| Emergency departments `emergency` | NYS Health Emergency Department service certifications | Facility location, not the ER entrance or current capacity. |
+| Clinics `clinics` | Diagnostic and treatment centers and fixed extension clinics | Excludes mobile and school-based records. Services and access vary. |
 | Noise `noise` | Distinct 311 requests by creation date | Continuous report density. Repeat calls count. No decibel or indoor noise estimate. |
 | Sanitation `sanitation` | Distinct sanitation requests by creation date | Continuous report density. Show complaint types on inspection. No cleanliness grade. |
 | Illegal parking `illegal_parking` | Distinct illegal parking requests by creation date | Continuous report density. Neither spaces nor tickets are counted. |

@@ -644,6 +644,7 @@ function showMap(view: MapView) {
   el("status").replaceChildren()
   hidden.clear()
   enabled.clear()
+  city.setServiceOrigin()
   map.reset()
   map.move(view)
   window.scrollTo(0, 0)
@@ -896,6 +897,7 @@ async function explore() {
   const status = el("status")
   active = []
   shortlist.update(null)
+  city.setServiceOrigin()
   map.reset()
   question.disabled = true
   el("context").textContent = ""
@@ -979,6 +981,7 @@ async function explore() {
   el("places").replaceChildren()
   el("nearby").replaceChildren()
   map.investigate(location, address, bin)
+  city.setServiceOrigin(location)
   el("center").hidden = false
   el("center").onclick = () => map.recenter()
   renderHousing(results[2]!)

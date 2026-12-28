@@ -18,6 +18,8 @@ import { rentBedrooms } from "../src/streeteasy-rent"
 import { isTransport, setupTransport, transportCatalog } from "./transport"
 import { mapLayerPolicy } from "../src/map-layer-policy"
 import { setupActivitySites } from "./activity-sites"
+import { setupServiceLocations, serviceSources } from "./service-locations"
+import { serviceLayers } from "../src/service-locations"
 import { setupRodentLots } from "./rodent-lots"
 import { isMobility, mobilityDataset, mobilityFile, setupMobility } from "./mobility"
 import { historyMonths, marketMetrics, streetMetric, saleTypes } from "../src/streeteasy-history"
@@ -34,6 +36,8 @@ const sections: [string, MapLayer[]][] = [
   ["Transit", ["transit", "bus", "bikeLanes", "parking"]],
   ["Recreation", ["recreation"]],
   ["Housing", ["complaints", "violations"]],
+  ["Emergency services", ["firehouses", "precincts", "emergency"]],
+  ["Healthcare", ["hospitals", "clinics"]],
 ]
 const overlayLabels: Partial<Record<MapLayer, string>> = {
   recreation: "Parks & facilities",
@@ -250,6 +254,14 @@ export function setupCityLayers(
   switcher.onchange = () => switchAxis(switcher, 2)
   second.onchange = () => switchAxis(second, 1)
   const layerHelp: Partial<Record<MapLayer, string>> = {
+    firehouses: "FDNY firehouses. Locations do not indicate response times.",
+    precincts:
+      "NYPD station addresses, not precinct boundaries. Central Park’s station lacks a confirmed map point.",
+    emergency:
+      "NYS Health emergency department certifications. Points show facility locations, not entrances, hours or capacity. Call 911 for emergencies.",
+    hospitals: "NYS Health hospital listings. Use Emergency departments for certified ERs.",
+    clinics:
+      "Fixed diagnostic and treatment centers and extension clinics. Includes specialty care. Check access and hours with each facility.",
     recreation:
       "Choose one or more types. NYC Parks lists primary sports and additional court permit categories. Locations are approximate. Access and condition are unverified.",
     incidents:
@@ -444,6 +456,7 @@ export function setupCityLayers(
     return rows
   }
   const updateSites = setupActivitySites(map, components, dates, read<LayerPoint>)
+  const services = setupServiceLocations(map, selected)
   const rodentLots = setupRodentLots(map, dates, () => selected.has("rodents"))
   async function draw(signal: AbortSignal) {
     if (market.value) {
@@ -661,6 +674,7 @@ export function setupCityLayers(
       components.add("construction")
     }
     void updateSites()
+    void services.update()
     void rodentLots.update()
     void updateTransport()
     void updateMobility()
@@ -714,6 +728,7 @@ export function setupCityLayers(
   return {
     selected,
     setNearbyInspections: rodentLots.setNearby,
+    setServiceOrigin: services.setOrigin,
     market,
     marketParams(): Record<string, string> {
       const params: Record<string, string> = {}
@@ -761,7 +776,7 @@ export function setupCityLayers(
         () => undefined,
       )
       for (const id of Object.keys(mapLayers) as MapLayer[]) {
-        if (isFootprintLayer(id) || id === "amenities") continue
+        if (isFootprintLayer(id) || id === "amenities" || Object.hasOwn(serviceLayers, id)) continue
         const source = isMobility(id)
           ? mobility?.layers[mobilityDataset(id)]
           : isTransport(id)
@@ -773,6 +788,7 @@ export function setupCityLayers(
           text("p", source ? `Snapshot ${source.snapshot}` : ""),
         )
       }
+      await serviceSources(target)
       target.append(text("h3", "HPD complaints and violations"))
       const response = await fetch("/nyc/hpd-footprints/manifest.json")
       if (!response.ok) {

@@ -20,6 +20,7 @@ type LayerPolicy =
       geometry: "destination"
       measure:
         | "entrances"
+        | "service-locations"
         | "boarding-stops"
         | "park-sites"
         | "places-by-category"
@@ -29,6 +30,11 @@ type LayerPolicy =
 
 /** Target map layer policy v1. Existing density tiles require migration before rendering by geometry. */
 export const mapLayerPolicy = {
+  firehouses: { geometry: "destination", measure: "service-locations" },
+  precincts: { geometry: "destination", measure: "service-locations" },
+  hospitals: { geometry: "destination", measure: "service-locations" },
+  emergency: { geometry: "destination", measure: "service-locations" },
+  clinics: { geometry: "destination", measure: "service-locations" },
   bikeLanes: { geometry: "street", measure: "bike-lanes" },
   busLanes: { geometry: "street", measure: "bus-lanes" },
   meterZones: { geometry: "street", measure: "metered-curbs" },

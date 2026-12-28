@@ -1,3 +1,5 @@
+import { serviceLayers } from "./service-locations.ts"
+
 /** Facility types share one NYC Parks dataset and one multi-select filter. */
 export const facilityLayers = {
   baseball: ["Baseball", "#245890", "BS"],
@@ -30,6 +32,7 @@ export const mobilityLayers = {
 
 /** Layer names are shared between the offline tile builder, URL and map controls. */
 export const mapLayers = {
+  ...serviceLayers,
   ...mobilityLayers,
   noise: ["Noise", "#8635ad", "N"],
   sanitation: ["Sanitation", "#007847", "S"],

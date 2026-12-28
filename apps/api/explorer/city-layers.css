@@ -62,6 +62,7 @@ aside #status:not(:empty) {
 #transport-status:not(:empty),
 #mobility-status:not(:empty),
 #site-status:not(:empty),
+#service-status:not(:empty),
 #layer-status:not(:empty) {
   background: white;
   border-radius: 4px;
@@ -567,6 +568,20 @@ body.welcoming
 .city-popup b {
   font-size: 17px;
 }
+.service-popup {
+  max-height: min(36dvh, 300px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.service-popup > div + div {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  margin-top: 10px;
+}
+.service-popup a {
+  display: inline-block;
+  padding-block: 5px;
+}
 #open-picker {
   gap: 9px;
   min-height: 46px;
@@ -593,6 +608,7 @@ body.welcoming
 #inspection-status:not(:empty),
 #transport-status:not(:empty),
 #site-status:not(:empty),
+#service-status:not(:empty),
 #mobility-status:not(:empty) {
   width: fit-content;
   margin: 0 0 6px auto;
@@ -603,6 +619,7 @@ body.welcoming
 #map-tools:has(#layer-picker:not([hidden])) #inspection-status,
 #layer-picker:not([hidden]) ~ #transport-status,
 #layer-picker:not([hidden]) ~ #site-status,
+#layer-picker:not([hidden]) ~ #service-status,
 #layer-picker:not([hidden]) ~ #mobility-status {
   display: none;
 }

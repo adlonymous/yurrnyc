@@ -2,6 +2,7 @@ import { DatabaseSync } from "node:sqlite"
 import { mkdirSync, writeFileSync, renameSync, existsSync, rmSync } from "node:fs"
 import { gzipSync } from "node:zlib"
 import { stagingDatabasePath } from "./staging-export.ts"
+import { serviceLayers } from "../apps/api/src/service-locations.ts"
 import {
   mapLayers,
   mobilityLayers,
@@ -182,6 +183,7 @@ if (
   Object.keys(mapLayers).some(
     (id) =>
       !Object.hasOwn(mobilityLayers, id) &&
+      !Object.hasOwn(serviceLayers, id) &&
       !["bus", "busRoutes", "subwayRoutes"].includes(id) &&
       !Object.hasOwn(inventory, id),
   )
