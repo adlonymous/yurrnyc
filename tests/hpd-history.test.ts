@@ -1,5 +1,10 @@
 import { createHash } from "node:crypto"
-import { summarizeHousing } from "../apps/api/src/hpd-events"
+import {
+  housingTrends,
+  summarizeHousing,
+  violationSeverity,
+  type HpdEvent,
+} from "../apps/api/src/hpd-events"
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -41,8 +46,8 @@ const request = (body: unknown) =>
     method: "POST",
     body: JSON.stringify(body),
   })
-function fixture(status: string) {
-  const files = hpdSlices().map((slice, i) => {
+function fixture(status: string, years = 1, violationsPerSlice = 1, description?: string) {
+  const files = hpdSlices(years, description !== undefined).map((slice, i) => {
     const date = `${slice.start}T00:00:00.000`
     const records = !slice.date
       ? ["11,1000001,Active", "22,1000002,Active", "33,1000002,Inactive"]
@@ -54,7 +59,15 @@ function fixture(status: string) {
             `${i}4,${i},11,,${date},UNSANITARY CONDITION,PESTS,MICE,N,OPEN,OPEN`,
             `${i}5,${i},99,1000001,${date},UNSANITARY CONDITION,MOLD,N/A,N,OPEN,OPEN`,
           ]
-        : [`${i},11,1000001,${date},C,510,${status},TEST,${date}`]
+        : Array.from(
+            { length: violationsPerSlice },
+            (_, j) =>
+              `${i * violationsPerSlice + j},11,1000001,${date},C,510,${status},TEST,${date}${years === 1 ? "" : `,${date},,${date},,${status === "Close" ? date : ""}`}`,
+          )
+    if (description !== undefined && slice.date === "received_date")
+      records.forEach(
+        (row, index) => (records[index] = row + (index === 1 ? `,${date},"${description}"` : `,,`)),
+      )
     const csv = [slice.fields, ...records].join("\n")
     writeFileSync(join(dir, slice.file), csv)
     return {
@@ -137,4 +150,145 @@ it("uses half-open NYC dates and rejects radius or out-of-coverage requests", as
   expect(
     (await request({ ...input, period: { ...hpdPeriod, fromInclusive: "2024-12-01" } })).status,
   ).toBe(422)
+})
+
+it("compares only full winters and counts two winters even with a gap", () => {
+  const problem = (date: string, duplicate = false): HpdEvent => ({
+    date,
+    sourceId: date,
+    bin: "1000001",
+    kind: "problem",
+    major: "HEAT/HOT WATER",
+    minor: "ENTIRE BUILDING",
+    code: "NO HEAT",
+    complaintId: date,
+    problemStatus: "CLOSE",
+    complaintStatus: "CLOSE",
+    duplicate,
+  })
+  const events = [
+    problem("2023-12-01"),
+    problem("2024-02-29"),
+    problem("2024-12-01", true),
+    problem("2025-03-01"),
+    problem("2026-01-01"),
+  ]
+  const period = { fromInclusive: "2023-12-01", toExclusive: "2026-03-01" }
+  const trends = housingTrends(events, period)
+  expect(trends.winters.map((w) => w.reportedProblems.heat)).toEqual([2, 0, 1])
+  expect(trends.recurring).toEqual(["heat"])
+  expect(housingTrends(events, { ...period, fromInclusive: "2023-12-02" }).recurring).toEqual([])
+  expect(housingTrends(events, { ...period, toExclusive: "2026-02-28" }).recurring).toEqual([])
+  expect(["A", "B", "C", "I"].map(violationSeverity)).toEqual([
+    "non-hazardous",
+    "hazardous",
+    "immediately hazardous",
+    "severity unspecified",
+  ])
+})
+
+it("preserves old replay while pinning multi-year status, class and certification", async () => {
+  const legacy = (await (await request(input)).json()) as { query: object }
+  expect(legacy).not.toHaveProperty("trends")
+  expect(hpdSlices()).toHaveLength(9)
+  expect(hpdSlices(5)).toHaveLength(41)
+  expect(() => hpdSlices(2)).toThrow()
+  fixture("Open", 3)
+  const snapshotId = await importHpdHistory(runtime, dir)
+  const query = { ...input, period: { fromInclusive: "2023-12-01", toExclusive: "2026-12-01" } }
+  const first = (await (await request(query)).json()) as { query: object; evidence: HpdEvent[] }
+  expect(first).toMatchObject({
+    query: { snapshotId },
+    snapshot: {
+      transformVersion: 3,
+      fromInclusive: "2023-12-01",
+      stats: { conflicting: 12, unlinked: 12 },
+    },
+    total: 48,
+    trends: {
+      recurring: ["heat", "hotWater", "pests"],
+      winters: [2023, 2024, 2025].map((year) => ({
+        fromInclusive: `${year}-12-01`,
+        reportedProblems: { heat: 1, hotWater: 1, pests: 1, mold: 0 },
+      })),
+      violationClasses: [
+        {
+          violationClass: "C",
+          severity: "immediately hazardous",
+          total: 12,
+          open: 12,
+          certified: 0,
+        },
+      ],
+    },
+  })
+  expect(first.evidence.find((e) => e.kind === "violation")).toMatchObject({
+    originalCorrectByDate: "2026-09-01T00:00:00.000",
+    severity: "immediately hazardous",
+    newCorrectByDate: null,
+    certifiedDate: null,
+    currentStatus: "TEST",
+  })
+  fixture("Close", 3)
+  await importHpdHistory(runtime, dir)
+  expect(await (await request(query)).json()).toMatchObject({
+    trends: { violationClasses: [{ open: 0, certified: 12 }] },
+  })
+  expect(await (await request(first.query)).json()).toEqual(first)
+  expect(await (await request(legacy.query)).json()).toEqual(legacy)
+})
+
+it("keeps winter counts and pinned correction evidence across page boundaries", async () => {
+  fixture("Open", 3, 24)
+  const snapshotId = await importHpdHistory(runtime, dir)
+  const query = {
+    ...input,
+    snapshotId,
+    period: { fromInclusive: "2023-12-01", toExclusive: "2026-12-01" },
+  }
+  const first = (await (await request(query)).json()) as {
+    query: typeof query
+    nextCursor: string
+    trends: ReturnType<typeof housingTrends>
+    evidence: HpdEvent[]
+  }
+  expect(first.evidence).toHaveLength(250)
+  expect(first.trends.violationClasses).toMatchObject([{ total: 288, open: 288, certified: 0 }])
+  expect(first.trends.winters[0]?.reportedProblems.heat).toBe(1)
+  fixture("Close", 3, 24)
+  await importHpdHistory(runtime, dir)
+  const page = { ...first.query, cursor: first.nextCursor }
+  const second = (await (await request(page)).json()) as typeof first
+  expect(second.trends).toEqual(first.trends)
+  expect(second.evidence).toHaveLength(74)
+  expect(second.evidence.find((e) => e.kind === "violation")).toMatchObject({
+    violationStatus: "Open",
+    certifiedDate: null,
+  })
+  expect(second.nextCursor).toBeNull()
+  expect((await request({ ...page, period: hpdPeriod })).status).toBe(400)
+})
+
+it("pins reviewed HPD wording and leaves absent outcomes unknown", async () => {
+  const legacy = (await (await request(input)).json()) as { query: object }
+  fixture("Open", 3, 1, "unknown text")
+  await expect(importHpdHistory(runtime, dir)).rejects.toThrow("Unreviewed HPD status")
+  const description =
+    "HPD conducted an inspection of this complaint. The conditions observed by the inspector did not violate the housing laws enforced by HPD. The complaint has been closed."
+  fixture("Open", 3, 1, description)
+  const snapshotId = await importHpdHistory(runtime, dir)
+  const result = (await (await request({ ...input, snapshotId })).json()) as {
+    evidence: HpdEvent[]
+  }
+  expect(result).toMatchObject({ snapshot: { transformVersion: 4 } })
+  const problems = result.evidence.filter((e) => e.kind === "problem")
+  expect(problems.find((e) => e.duplicate)).toMatchObject({
+    problemStatusDate: expect.stringMatching(/^2026-/),
+    outcome: { description, label: "Inspected · No violation found" },
+  })
+  expect(problems.find((e) => !e.duplicate)).toMatchObject({
+    problemStatusDate: null,
+    outcome: null,
+  })
+  expect(await (await request(legacy.query)).json()).toEqual(legacy)
 })

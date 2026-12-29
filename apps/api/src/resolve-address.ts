@@ -72,7 +72,10 @@ export async function resolveAddress(db: D1Database, input: typeof AddressOrigin
       ...point,
       addressVersion,
       source: JSON.parse(release.manifest),
-      method: "address_point",
+      method: point.alias?.method ?? "address_point",
+      ...(point.alias && {
+        locationAccuracy: "Approximate building location; not a verified entrance.",
+      }),
     },
   }
 }

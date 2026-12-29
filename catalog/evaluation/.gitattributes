@@ -1,0 +1,2 @@
+sources/*.csv text eol=lf
+sources/*.json text eol=lf

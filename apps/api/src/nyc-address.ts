@@ -3,6 +3,14 @@ export const nycBoroughs = ["MANHATTAN", "BRONX", "BROOKLYN", "QUEENS", "STATEN 
 
 /** Footprint parcel references can disagree, especially for condos. */
 export type NycAddressPoint = {
+  alias?: {
+    method: "pad" | "geosearch"
+    bbl: string
+    kind: "range" | "single" | "vanity" | "geosearch"
+    coordinateSource: "same_bin" | "geosearch"
+    geosearchVersion?: string
+    geosearchBbl?: string
+  }
   addressPointId: string
   address: string
   suffix: string
@@ -27,6 +35,16 @@ const streetTypes = new Map(
     HIGHWAY: "HWY",
   }),
 )
+
+/** Keep incomplete street types searchable while the user types past the abbreviation. */
+export function streetSearchPrefix(street: string) {
+  if (/^GRAND CONC(?:O|OU|OUR|OURS)$/.test(street)) return "GRAND CONC"
+  return street.replace(/ ([A-Z]+)\.?$/, (match, token: string) => {
+    for (const [name, short] of streetTypes)
+      if (token.length >= 3 && name.startsWith(token)) return ` ${short}`
+    return match
+  })
+}
 
 /** Normalize street type and ordinal spelling without removing house number punctuation. */
 export function addressLookupKey(borough: string, number: string, street: string) {
@@ -53,15 +71,41 @@ const streetAliases = new Map([
   ["5:MCCLEAN AVE", "MC CLEAN AVE"],
 ])
 
-/** Require borough context. Only a clearly marked trailing unit can be discarded. */
-export function parseNycAddress(text: string) {
-  const parts = text
+const avenues =
+  "FIRST SECOND THIRD FOURTH FIFTH SIXTH SEVENTH EIGHTH NINTH TENTH ELEVENTH TWELFTH".split(" ")
+/** Normalize listing locality and state punctuation before exact matching or prefix lookup. */
+export function normalizeListingAddress(text: string) {
+  return text
     .trim()
     .toUpperCase()
     .replace(/\s+/g, " ")
-    .match(
-      /^(\d+(?:-\d+)?)([A-Z]| \d+\/\d+)? (.+?), *(MANHATTAN|BRONX|BROOKLYN|QUEENS|STATEN ISLAND)(?:,? (?:NY )?(\d{5}))?$/,
+    .replace(/\s*,\s*/g, ", ")
+    .replace(/,? (?:APARTMENT |APT\.? |UNIT |# *)[A-Z0-9-]+(?=,|$)/g, "")
+    .replace(/,? (?:NEW YORK|N\.?Y\.?)(?= \d{5}$|$)/, (state, offset, whole: string) =>
+      /,\s*(MANHATTAN|BRONX|BROOKLYN|QUEENS|STATEN ISLAND|NEW YORK|ASTORIA|FLUSHING|LONG ISLAND CITY|JAMAICA)$/.test(
+        whole.slice(0, offset),
+      )
+        ? ""
+        : state,
     )
+    .replace(/, NEW YORK(?= \d{5}$|$)/, ", MANHATTAN")
+    .replace(/, (ASTORIA|FLUSHING|LONG ISLAND CITY|JAMAICA)(?= \d{5}$|$)/, ", QUEENS")
+    .replace(/, THE BRONX\b/, ", BRONX")
+    .replace(/ ([^,]+?) (MANHATTAN|BRONX|BROOKLYN|QUEENS|STATEN ISLAND)(?= \d{5}$|$)/, " $1, $2")
+    .replace(
+      /^(\d+[A-Z]? )([A-Z]+)(?= AVE(?:NUE|\.)?, MANHATTAN\b)/,
+      (match, prefix: string, word: string) => {
+        const index = avenues.indexOf(word)
+        return index < 0 ? match : `${prefix}${index + 1}`
+      },
+    )
+}
+
+/** Require borough context. Only a clearly marked trailing unit can be discarded. */
+export function parseNycAddress(text: string) {
+  const parts = normalizeListingAddress(text).match(
+    /^(\d+(?:-\d+)?)([A-Z]| \d+\/\d+)? (.+?), *(MANHATTAN|BRONX|BROOKLYN|QUEENS|STATEN ISLAND)(?:,? (?:NY )?(\d{5}))?$/,
+  )
   if (!parts) return null
   const street = parts[3]!.replace(/,? (?:APT\.? |UNIT |# *)[A-Z0-9-]+$/, "")
   if (street.includes(",") || street.includes("#")) return null

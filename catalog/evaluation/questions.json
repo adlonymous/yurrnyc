@@ -1,0 +1,80 @@
+{
+  "housing_conditions": {
+    "subjects": {
+      "complaints": ["distinct HPD complaints", "separate complaints to HPD", "housing complaints"],
+      "violations": ["HPD violations", "housing code citations", "building violations"],
+      "open": ["HPD violations marked open", "unresolved citations", "outstanding housing violations"],
+      "heat": ["heat reports", "heating complaints", "reports about heat"],
+      "hotWater": ["hot water complaints", "reports about hot water", "hot water problems"],
+      "mold": ["mold reports", "mould complaints", "reports of mold"],
+      "pests": ["pest complaints", "reports of pests", "pest problems"]
+    },
+    "count": ["How many {topic} did HPD record {period}?", "What’s the count of {topic} {period}?", "Were there any {topic} {period}?"],
+    "latest": ["When were the latest {topic} {period}?", "Show the most recent {topic} {period}.", "What was the newest date for {topic} {period}?"],
+    "periods": {
+      "in November 2026": "2026-11-01",
+      "in the past 3 months": "2026-09-01",
+      "in the past 6 months": "2026-06-01",
+      "over the full year": "2025-12-01",
+      "during the selected period": null
+    }
+  },
+  "gaps": {
+    "building_identity": [
+      "Which entrance does the broker mean by the rear building?",
+      "Does this listing use a vanity address?",
+      "Is the advertised apartment in the annex?",
+      "Which tower contains unit 3A?",
+      "Can you identify the building from the lobby photos?"
+    ],
+    "housing_conditions": [
+      "Was the leak in apartment 4B repaired?",
+      "Has the mold behind the sink been fixed?",
+      "Is the heat working in my unit today?",
+      "Was the broken intercom repaired?",
+      "Has the landlord fixed the hot water in this apartment?"
+    ],
+    "rent_regulation": [
+      "Is this apartment rent stabilized?",
+      "What is the legal regulated rent for this unit?",
+      "Does rent control apply to the garden apartment?",
+      "When did this unit leave rent stabilization?",
+      "What is the preferential rent on this lease?"
+    ],
+    "parking": [
+      "Is parking available after midnight?",
+      "How many parking spaces are available today?",
+      "How does weekend parking availability change?",
+      "What is the overnight curb occupancy rate?",
+      "How long will I circle for a spot tomorrow?"
+    ],
+    "rodent_inspections": [
+      "Which visits belong to the same extermination job?",
+      "Did two visits share a case number?",
+      "Which follow-ups trace back to the initial visit?",
+      "Is the second treatment part of the same case?",
+      "How many unique jobs did the health department complete?"
+    ],
+    "recreation": [
+      "How many hoops have intact nets?",
+      "Is the playground slide usable today?",
+      "Is the basketball court closed for resurfacing?",
+      "Are the tennis nets up today?",
+      "Is the court lighting working tonight?"
+    ],
+    "transport": [
+      "How long is the walk to a step-free subway entrance?",
+      "Which accessible station is fastest on foot?",
+      "Can I reach the subway without stairs?",
+      "What route avoids broken elevators today?",
+      "How long does it take to reach the platform with a stroller?"
+    ],
+    "construction": [
+      "Are crews on site today?",
+      "Has excavation actually begun?",
+      "Is demolition underway next door?",
+      "Are workers using jackhammers this morning?",
+      "Has scaffolding gone up yet?"
+    ]
+  }
+}

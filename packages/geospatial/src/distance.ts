@@ -1,5 +1,5 @@
 import { Schema } from "effect"
-import geodesic from "geographiclib-geodesic"
+export { distanceMeters } from "./distance-meters.ts"
 
 /** WGS84 decimal degrees, with named axes to avoid reversed GeoJSON coordinate order. */
 export const GeographicPoint = Schema.Struct({
@@ -12,17 +12,3 @@ export const DistanceRequest = Schema.Struct({
   origin: GeographicPoint,
   destination: GeographicPoint,
 })
-
-/** Unrounded WGS84 surface distance in meters for inclusive radius comparisons. */
-export function distanceMeters({ origin, destination }: typeof DistanceRequest.Type): number {
-  const inverse = geodesic.Geodesic.WGS84.Inverse(
-    origin.latitude,
-    origin.longitude,
-    destination.latitude,
-    destination.longitude,
-  )
-  if (inverse.s12 === undefined || !Number.isFinite(inverse.s12)) {
-    throw new RangeError("WGS84 distance unavailable for coordinates")
-  }
-  return inverse.s12
-}

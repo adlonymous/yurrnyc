@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MCP server docs · YurrNYC</title>
+    <link rel="stylesheet" href="/docs.css" />
+    <script type="module" src="/docs.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav aria-label="YurrNYC">
+        <a href="/" aria-label="YurrNYC home">
+          <svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true">
+            <circle cx="20" cy="20" r="20" fill="#ffcf16" />
+            <path d="M10 10 20 21 30 10M20 21V33" stroke="#111" stroke-width="5" fill="none" />
+            <g fill="white" stroke="#111" stroke-width="2.5">
+              <circle cx="11" cy="11" r="3.5" />
+              <circle cx="29" cy="11" r="3.5" />
+              <circle cx="20" cy="31" r="3.5" />
+            </g></svg
+          >YurrNYC
+        </a>
+        <a href="/map">Explore the map <span aria-hidden="true">→</span></a>
+      </nav>
+    </header>
+    <main>
+      <h1>YurrNYC MCP server</h1>
+      <p class="intro">
+        Connect an AI assistant to NYC records using the Model Context Protocol (MCP). Ask about a
+        building, compare neighborhoods or count violations across a ZIP code.
+      </p>
+      <h2>Connect your assistant</h2>
+      <p>
+        The staging server is private. Ask the YurrNYC administrator for an MCP token. Signing in to
+        the map doesn’t grant API access.
+      </p>
+      <ol>
+        <li>
+          In your client’s MCP settings, add a remote server named <strong>YurrNYC</strong>. Choose
+          <strong>Streamable HTTP</strong>.
+        </li>
+        <li>
+          Paste this server URL:
+          <pre><code id="endpoint">https://yurrnyc-mcp-staging.adlonymous.workers.dev/mcp</code></pre>
+        </li>
+        <li>
+          Choose bearer authentication and save your token in the client’s secret store. If your
+          client uses custom headers, set <code>Authorization</code> to
+          <code>Bearer YOUR_TOKEN</code>, replacing the placeholder. Keep the token out of chat.
+        </li>
+        <li>
+          Connect and check that <code>search</code> and <code>execute</code> appear in the tool
+          list.
+        </li>
+      </ol>
+      <h2>Ask your first question</h2>
+      <p>Try this prompt in your connected assistant:</p>
+      <blockquote>
+        Use YurrNYC to count open Class C housing violations in ZIP 11226. Tell me when the records
+        were collected and cite the sources.
+      </blockquote>
+      <p>
+        “Open” means open when the city data was collected. The count covers violations linked to
+        identified buildings. Several violations can belong to one building.
+      </p>
+      <h2>Call the tools directly</h2>
+      <p>
+        Both tools accept a JavaScript function as a string in the <code>code</code> field. Use
+        <code>search</code> to find tables that share a building identification number (BIN).
+      </p>
+      <pre><code id="search">async catalog =&gt; catalog.tables
+  .filter(table =&gt; table.fields.includes("bin"))
+  .map(table =&gt; table.name)</code></pre>
+      <p>
+        Pass this function to <code>execute</code> to count violations. Matching by BIN counts each
+        violation once, even if the building has several addresses.
+      </p>
+      <pre><code id="execute">async nyc =&gt; {
+  const data = await nyc.query({
+    from: "housing",
+    where: [
+      ["violationClass", "=", "C"],
+      ["violationStatus", "=", "Open"]
+    ],
+    matching: {
+      from: "addresses",
+      on: "bin",
+      where: [["zip", "=", "11226"]]
+    },
+    count: true
+  })
+  return data.rows[0].count
+}</code></pre>
+      <p>
+        Read the count in <code>result</code>. Check <code>sources</code> for query IDs, dataset
+        versions, coverage and warnings. Each read-only program can make 16 reads in 20 seconds and
+        return up to 64 KB.
+      </p>
+      <h2>Connection problems</h2>
+      <p>
+        For a <strong>401</strong>, check your token and the <code>Bearer</code> prefix. For a
+        <strong>403</strong>, use a native MCP client. The server rejects requests with a browser
+        Origin header.
+      </p>
+      <a href="/">← Back to Welcome</a>
+    </main>
+  </body>
+</html>

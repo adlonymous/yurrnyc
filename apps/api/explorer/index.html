@@ -3,22 +3,61 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>YurrNYC · Address explorer</title>
+    <title>YurrNYC · Explore New York</title>
     <link rel="stylesheet" href="/style.css" />
     <script type="module" src="/explorer.js"></script>
   </head>
   <body>
     <header>
-      <strong><i data-lucide="building-2"></i>Yurr<span>NYC</span></strong>
+      <a id="home" href="/" aria-label="YurrNYC home" title="Return to the welcome page"
+        ><strong>
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <circle cx="20" cy="20" r="20" fill="var(--accent)" />
+            <path
+              d="M10 10 20 21 30 10M20 21V33"
+              stroke="var(--ink)"
+              stroke-width="5"
+              fill="none"
+            />
+            <g fill="white" stroke="var(--ink)" stroke-width="2.5">
+              <circle cx="11" cy="11" r="3.5" />
+              <circle cx="29" cy="11" r="3.5" />
+              <circle cx="20" cy="31" r="3.5" />
+            </g></svg
+          >YurrNYC
+        </strong></a
+      >
+      <div id="welcome-copy" hidden>
+        <h2>Open intelligence<br />for NYC<span>.</span></h2>
+        <p>
+          Check a building’s history, find nearby transit and compare rents. Darker areas show
+          higher asking rents on StreetEasy.
+        </p>
+      </div>
       <form>
         <i data-lucide="search"></i
         ><input
           aria-label="Street address and borough"
-          placeholder="Street address, borough"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-controls="suggestions"
+          aria-expanded="false"
+          autocomplete="off"
+          maxlength="200"
+          placeholder="Search address"
+          disabled
           required
-          value="2860 Grand Concourse, Bronx"
         /><button aria-label="Search address"><i data-lucide="arrow-right"></i></button>
+        <div id="suggestions" role="listbox" aria-label="Address matches" hidden></div>
+        <div id="address-status" role="status"></div>
       </form>
+      <div class="welcome-actions">
+        <button id="explore-map" hidden><i data-lucide="map"></i>Explore the map</button>
+        <a href="/docs"><i data-lucide="book-open"></i>MCP docs</a>
+      </div>
+      <button id="saved" title="Open shortlist" aria-label="Open saved addresses">
+        <i data-lucide="bookmark"></i><span>Saved</span>
+      </button>
       <label
         ><i data-lucide="calendar-days"></i
         ><select aria-label="Date range">
@@ -29,16 +68,14 @@
         </select></label
       >
     </header>
-    <main>
-      <aside>
-        <nav aria-label="Investigation">
-          <button id="overview" aria-pressed="true">Overview</button>
-          <button id="ask" aria-pressed="false">
-            <i data-lucide="messages-square"></i> Ask YurrNYC
-          </button>
-        </nav>
+    <main class="home">
+      <aside hidden>
+        <button id="close-address" aria-label="Close investigation" title="Back to map">
+          <i data-lucide="x"></i>
+        </button>
         <div id="status" role="status"></div>
         <div id="chat" hidden>
+          <button id="overview"><i data-lucide="arrow-left"></i> Overview</button>
           <div id="context"></div>
           <div id="thread" role="log" aria-label="Conversation">
             <h2>What would you like to check?</h2>
@@ -67,37 +104,311 @@
           </div>
         </div>
         <div id="panel" hidden>
-          <section>
-            <small>Selected building</small>
-            <h1></h1>
-            <div id="identity"></div>
+          <section class="station">
+            <div class="address-title">
+              <h1></h1>
+              <button
+                id="expand-address"
+                aria-controls="panel"
+                aria-expanded="false"
+                aria-label="Expand address details"
+                title="Expand address details"
+              >
+                <i data-lucide="maximize-2"></i><i data-lucide="minimize-2"></i>
+              </button>
+            </div>
+            <div id="district"></div>
+            <div id="lot-summary"></div>
+            <div class="station-actions">
+              <div id="shortlist"></div>
+              <button id="share">Copy link</button>
+            </div>
           </section>
           <section>
-            <h2><i data-lucide="building"></i> Building history</h2>
+            <h2>Nearby transit <span>Within 500 m</span></h2>
+            <div id="places"></div>
+            <p class="place-credit">Straight-line distances · MTA</p>
+          </section>
+          <section>
+            <h2>
+              Building issues
+              <span id="issue-period"></span>
+            </h2>
             <div id="housing"></div>
+            <button id="all-hpd">All building records <i data-lucide="arrow-right"></i></button>
           </section>
           <section>
-            <h2><i data-lucide="layers"></i> Neighborhood</h2>
+            <h2>Neighborhood conditions <button id="visibility">Hide all</button></h2>
             <div id="radius" role="group" aria-label="Search radius">
               <button>100 m</button><button aria-pressed="true">250 m</button><button>500 m</button>
             </div>
+            <p id="condition-period"></p>
+            <p class="map-hint">Select a letter to map reports or a row to read them.</p>
             <div id="layers"></div>
             <p>
               Multiple reports can describe one incident. Inspections alone don’t confirm rodents.
             </p>
           </section>
+          <section id="address-market" aria-label="Housing market by ZIP" hidden></section>
+          <section>
+            <h2>Building details</h2>
+            <p id="identity"></p>
+            <div id="properties"></div>
+            <div id="trends"></div>
+          </section>
+          <section>
+            <h2>Places & street activity</h2>
+            <div id="nearby"></div>
+          </section>
+          <section>
+            <details id="sources">
+              <summary>Sources & changes</summary>
+              <div id="coverage"></div>
+              <p>
+                Neighborhood:
+                <a href="https://data.cityofnewyork.us/d/9nt8-h7nd" target="_blank" rel="noreferrer"
+                  >NYC Planning 2020 Neighborhood Tabulation Areas</a
+                >. Statistical boundaries may differ from local names.
+              </p>
+              <p>
+                Independent project. Sources may be incomplete or revised. No agency endorsement.
+              </p>
+              <p>
+                NYC Open Data: normalized OTI addresses (uf93-f8nk) matched by building ID to
+                footprints (5zhs-2jue). Rounded street, boundary and park geometry from OTI, DCP and
+                NYC Parks.
+                <a href="/nyc/build.json" target="_blank" rel="noreferrer">Map build & sources</a>.
+              </p>
+              <p>
+                HPD complaints and violations (ygpa-z7cr, wvxf-dwi5) use registered buildings
+                (kj4p-ruqc). NYC 311 (erm2-nwe9) and DOHMH inspections (p937-wjvj) are filtered by
+                topic, dates and distance. Inspection intensity varies.
+                <a
+                  href="https://www.nyc.gov/site/doh/health/health-topics/rat-inspections.page"
+                  target="_blank"
+                  rel="noreferrer"
+                  >DOHMH guidance</a
+                >.
+              </p>
+              <p>
+                <a
+                  href="https://opendata.cityofnewyork.us/overview/#termsofuse"
+                  target="_blank"
+                  rel="noreferrer"
+                  >NYC Open Data terms</a
+                >
+                ·
+                <a
+                  href="https://data.ny.gov/api/views/77gx-ii52/files/ef0c1840-ad54-4240-92fd-6397c49fde46?filename=OPEN-NY_20Terms_20of_20Use.pdf"
+                  target="_blank"
+                  rel="noreferrer"
+                  >Open NY terms</a
+                >
+              </p>
+            </details>
+          </section>
+          <button id="ask"><i data-lucide="messages-square"></i> Ask YurrNYC</button>
         </div>
       </aside>
+      <div id="analysis-panel" role="region" aria-label="Lot analysis" hidden>
+        <div class="analysis-title">
+          <h2>Lot analysis</h2>
+          <button id="close-analysis" aria-label="Close analysis"><i data-lucide="x"></i></button>
+        </div>
+        <select id="analysis-lot" aria-label="Select a tax lot"></select>
+        <div id="analysis-results" aria-live="polite"></div>
+        <details id="analysis-years" hidden>
+          <summary>Year built in view</summary>
+          <div id="analysis-chart"></div>
+        </details>
+        <details id="analysis-scenario" hidden>
+          <summary>Floor area calculator</summary>
+          <label for="scenario-far">Hypothetical floor area ratio</label>
+          <input id="scenario-far" type="range" min="0.5" max="12" step="0.25" value="4" />
+          <output for="scenario-far" id="scenario-result"></output>
+          <p>
+            Illustration only. Tax lots can differ from zoning lots. Height, yards, floor area
+            exclusions and other rules still need review.
+          </p>
+        </details>
+        <details id="analysis-sources">
+          <summary>Sources</summary>
+          <div id="lot-links"></div>
+          <p id="development-source"></p>
+          <a href="https://data.cityofnewyork.us/d/64uk-42ks" target="_blank" rel="noreferrer"
+            >PLUTO</a
+          >
+          ·
+          <a href="https://data.cityofnewyork.us/d/i38t-6if2" target="_blank" rel="noreferrer"
+            >Tax map</a
+          >
+          ·
+          <a href="https://data.cityofnewyork.us/d/fdkv-4t4z" target="_blank" rel="noreferrer"
+            >Zoning</a
+          >
+          ·
+          <a href="https://zoningresolution.planning.nyc.gov/" target="_blank" rel="noreferrer"
+            >Zoning Resolution</a
+          >
+        </details>
+      </div>
       <article aria-label="Neighborhood map">
         <div id="map"></div>
-        <button id="center" aria-label="Recenter map"><i data-lucide="locate-fixed"></i></button>
+        <nav id="workspaces" aria-label="Map workspace">
+          <button id="workspace-explore">Explore</button>
+          <button id="workspace-development">Development</button>
+          <button id="toggle-analysis" aria-controls="analysis-panel" aria-expanded="false">
+            Analysis
+          </button>
+        </nav>
+        <div id="development-tools" hidden>
+          <select id="development-lens" aria-label="Development layer">
+            <option value="homes">Homes per lot</option>
+            <option value="density">Homes per acre</option>
+            <option value="age">Year built</option>
+            <option value="land">Land use</option>
+            <option value="zoning">Zoning district</option>
+            <option value="far">Built floor area ratio</option>
+          </select>
+          <div id="development-key"></div>
+          <div id="development-status" role="status"></div>
+          <button id="zoom-lots" hidden>Zoom to see lots</button>
+        </div>
+        <div class="map-dimension" role="group" aria-label="Map view">
+          <button id="flat-view" aria-pressed="true" title="Show the flat map">2D</button>
+          <button id="city-view" aria-pressed="false" title="Show NYC in 3D" disabled>3D</button>
+          <span id="dimension-status" role="status"></span>
+        </div>
+        <div id="map-compass" role="group" aria-label="Map rotation" hidden>
+          <button aria-label="Rotate left" title="Rotate left 15°">
+            <svg width="12" height="16" viewBox="0 0 12 16" aria-hidden="true">
+              <path
+                d="M8 3 3 8l5 5"
+                stroke="currentColor"
+                stroke-width="2.5"
+                fill="none"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+          <button
+            id="north"
+            aria-label="Reset map to north"
+            title="Drag to rotate or click to face north"
+          >
+            <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+              <circle cx="13" cy="13" r="12" fill="white" stroke="#999" />
+              <path fill="#d52822" d="M13 2 18 13H8Z" />
+              <path fill="#333" d="M13 24 18 13H8Z" />
+              <circle cx="13" cy="13" r="1.6" fill="white" />
+            </svg>
+          </button>
+          <button aria-label="Rotate right" title="Rotate right 15°">
+            <svg width="12" height="16" viewBox="0 0 12 16" aria-hidden="true">
+              <path
+                d="m4 3 5 5-5 5"
+                stroke="currentColor"
+                stroke-width="2.5"
+                fill="none"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+        <button id="center" hidden aria-label="Recenter map">
+          <i data-lucide="locate-fixed"></i>
+        </button>
+        <button id="locate" title="Show my location" aria-label="Show my location">
+          <i data-lucide="locate-fixed"></i>
+        </button>
+        <div id="map-tools">
+          <div id="layer-picker" hidden>
+            <h2>
+              Map layers<button id="close-picker" aria-label="Close map layers">
+                <i data-lucide="x"></i>
+              </button>
+            </h2>
+            <div id="city-options"></div>
+            <div class="picker-actions">
+              <button id="clear-layers">Clear all</button
+              ><button id="copy-map">Copy map link</button>
+            </div>
+          </div>
+          <div id="transport-status" role="status"></div>
+          <div id="mobility-status" role="status"></div>
+          <div id="site-status" role="status"></div>
+          <div id="service-status" role="status"></div>
+          <div id="inspection-status" role="status"></div>
+          <div class="map-controls">
+            <button id="open-picker" aria-expanded="false" aria-controls="layer-picker">
+              <i data-lucide="layers"></i>Layers<span id="layer-count" aria-hidden="true"></span>
+            </button>
+            <span id="layer-status" aria-live="polite"></span>
+            <div id="market-legend" hidden>
+              <select id="rent-bedrooms" aria-label="Apartment size" hidden></select>
+              <b></b>
+              <div class="hpd-scale" id="market-scale"></div>
+              <details id="market-history">
+                <summary title="Market history and coverage">
+                  <span id="market-date"></span>
+                </summary>
+                <div id="market-timeline" hidden>
+                  <div>
+                    <button id="market-play" type="button">Play</button>
+                    <input type="month" id="market-month" aria-label="Market month" />
+                  </div>
+                  <input id="market-slider" type="range" aria-label="Market timeline" min="0" />
+                </div>
+                <span id="market-note"></span>
+              </details>
+            </div>
+            <div id="hpd-legend" hidden>
+              <select id="hpd-measure" aria-label="Building shading"></select>
+              <div id="hpd-ramp" hidden></div>
+              <div class="hpd-scale"><span>1</span> NYC count rank <span>100</span></div>
+              <div id="hpd-map-note" aria-live="polite"></div>
+              <button id="hpd-zoom" hidden>Zoom to buildings →</button>
+            </div>
+            <div id="heat-legend" hidden>
+              <section id="heat-pair" hidden>
+                <select id="heat-second" aria-label="Vertical heatmap"></select>
+                <canvas
+                  width="100"
+                  height="100"
+                  aria-label="Purple increases to the right, green increases upward. Navy means both rank high."
+                ></canvas>
+                <p>1–100 each<br />Dark blue: both high<br />Blank: missing data</p>
+              </section>
+              <select id="heat-layer" aria-label="Displayed heatmap"></select>
+              <span id="heat-note"></span>
+              <div>1 <i></i>100</div>
+              <span>Tap a shaded area for its rank</span>
+            </div>
+          </div>
+        </div>
+        <div id="layer-credit" hidden>
+          ©
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer"
+            >OpenStreetMap contributors</a
+          >
+        </div>
         <div id="notice" hidden>Street map unavailable · Run pnpm build:basemap locally</div>
       </article>
     </main>
     <dialog aria-labelledby="heading">
-      <button id="close" aria-label="Close records"><i data-lucide="x"></i></button>
-      <h2 id="heading"></h2>
+      <div class="record-header">
+        <button id="close" aria-label="Close records"><i data-lucide="x"></i></button>
+        <small id="record-source"></small>
+        <h2 id="heading"></h2>
+        <div id="record-context"></div>
+      </div>
       <div id="details"></div>
+    </dialog>
+    <dialog id="map-sources" aria-label="Map sources">
+      <form method="dialog"><button>Close</button></form>
+      <div></div>
     </dialog>
   </body>
 </html>

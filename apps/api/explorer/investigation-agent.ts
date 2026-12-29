@@ -1,4 +1,4 @@
-import { summarizeHousing, type HpdEvent } from "../src/hpd-events"
+import { summarizeHousing, type HpdEvent } from "../src/hpd-events.ts"
 import type { ServiceRequest } from "../src/service-requests"
 
 /** Uses only the evidence returned by the pinned investigation, including every page. */
@@ -8,8 +8,16 @@ export type InvestigationRecord =
       location: { latitude: number; longitude: number }
       distanceMeters: number
       sourceId: string
-    } & (ServiceRequest | { inspectedAt: string }))
+    } & (ServiceRequest | { inspectedAt: string; result?: string }))
 
+/** DOHMH inspections include follow-up treatments as well as findings. */
+export function inspectionNote(items: readonly InvestigationRecord[]) {
+  const results = items.flatMap((i) => ("inspectedAt" in i && i.result ? [i.result] : []))
+  if (!results.length)
+    return "The extract has no inspection outcomes. It cannot confirm rats at the building."
+  const failed = results.filter((r) => r.includes("Rat Activity")).length
+  return `${failed} of ${results.length} nearby visits recorded a failure for rat activity. These findings don’t establish current conditions at this building.`
+}
 const subjects = {
   noise: "noise requests",
   illegal_parking: "illegal parking requests",
@@ -148,7 +156,7 @@ export function answerQuestion(plan: Plan, evidence: InvestigationRecord[]) {
         ? "Requests don’t measure parking availability. Several can describe the same incident."
         : "Multiple requests can refer to one incident. They don’t establish conditions at this building."
       : source === "rodent_inspections"
-        ? "The extract has no inspection outcomes. It cannot confirm rats at the building."
+        ? inspectionNote(items)
         : subject === "open" || subject === "violations"
           ? "Status was recorded at extraction. Older violations may still be open."
           : subject === "complaints"

@@ -19,12 +19,19 @@ const sources = [
     count: 1082840,
   },
 ]
-await Promise.all(
+const receipts = await Promise.all(
   sources.map(async (source) => {
     const url = new URL(`https://data.cityofnewyork.us/resource/${source.dataset}.csv`)
+    const countUrl = new URL(`https://data.cityofnewyork.us/resource/${source.dataset}.json`)
+    countUrl.searchParams.set("$select", "count(*)")
+    const countResponse = await fetch(countUrl, { signal: AbortSignal.timeout(30000) })
+    if (!countResponse.ok) throw new Error(`Address count unavailable: ${source.dataset}`)
+    const rows = Number((await countResponse.json())[0]?.count)
+    if (!Number.isSafeInteger(rows) || Math.abs(rows - source.count) > source.count * 0.05)
+      throw new Error(`Address count outside review threshold: ${source.dataset}`)
     url.searchParams.set("$select", source.columns)
     url.searchParams.set("$order", source.order)
-    url.searchParams.set("$limit", String(source.count + 1))
+    url.searchParams.set("$limit", String(rows + 1))
     const response = await fetch(url, { signal: AbortSignal.timeout(240000) })
     if (!response.ok || !response.body)
       throw new Error(`NYC address download failed: ${response.status} ${source.dataset}`)
@@ -32,6 +39,11 @@ await Promise.all(
       join(directory, `${source.dataset}.csv`),
       new Uint8Array(await response.arrayBuffer()),
     )
+    return rows
   }),
+)
+await writeFile(
+  join(directory, "counts.json"),
+  JSON.stringify({ points: receipts[0], footprints: receipts[1] }),
 )
 await writeFile(join(directory, "retrieved.txt"), new Date().toISOString())

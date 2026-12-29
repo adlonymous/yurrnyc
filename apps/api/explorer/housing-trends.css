@@ -1,0 +1,74 @@
+.housing-trends {
+  margin-top: 12px;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+.housing-trends summary {
+  color: var(--ink);
+  font-weight: 700;
+  padding: 12px 0;
+}
+.housing-trends > summary {
+  font-size: 15px;
+}
+.housing-trends p {
+  margin: 0 0 10px;
+}
+.housing-trends table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: right;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+.housing-trends caption,
+.housing-trends b {
+  text-align: left;
+  font-size: 14px;
+  font-weight: 780;
+  color: var(--ink);
+  padding: 6px 0;
+}
+.housing-trends b {
+  display: block;
+}
+.housing-trends tr {
+  border-bottom: 1px solid var(--line);
+}
+.housing-trends th:first-child {
+  text-align: left;
+}
+.housing-trends thead {
+  font-size: 12px;
+  color: var(--muted);
+}
+.housing-trends button {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 36px;
+  text-align: left;
+}
+.housing-trends button:hover {
+  color: var(--ink);
+}
+.housing-trends td button {
+  margin-left: auto;
+  min-width: 32px;
+  justify-content: end;
+}
+.housing-trends td {
+  height: 38px;
+}
+.housing-trends button:disabled {
+  color: var(--muted);
+  cursor: wait;
+}
+.housing-trends b:focus-visible {
+  outline: 3px solid var(--link);
+}
+.housing-trends b + div p {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  color: var(--ink);
+}

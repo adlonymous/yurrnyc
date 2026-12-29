@@ -4,6 +4,13 @@ The harness should answer two questions independently: **Did we retrieve and int
 
 ## Test suites
 
+Run `pnpm evaluate` for the offline [Housing Connect benchmark](../catalog/evaluation/README.md).
+CI replays the same pinned Worker inputs and uploads `coverage/investigations.json`.
+Use the report to distinguish address misses, answer failures, missing citations and unsupported questions.
+Renter usefulness still needs observation with people actively looking for apartments.
+
+Use **1911 Albemarle Rd, Brooklyn** (BIN 3117134, BBL 3051000080) as the single-address regression benchmark. Run `CITYWIDE=1 SMOKE_URL=http://127.0.0.1:8794 pnpm exec playwright test tests/e2e/albemarle.spec.ts` against the December 2026 local releases. It checks address resolution, property and HPD evidence, and all nearby layers at 100, 250 and 500 meters. The expected counts capture a reproducible baseline, not independent verification of real-world conditions.
+
 | Suite | Representative checks |
 | --- | --- |
 | Unit and contract | Parse agency schemas, preserve unknown statuses, validate query inputs, and distinguish missing coverage from zero results. |

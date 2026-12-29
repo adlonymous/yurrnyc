@@ -1,0 +1,56 @@
+[
+  {
+    "file": "kj4p-ruqc-register.csv",
+    "rows": 100,
+    "sha256": "bf2ff895caa2a35660ee6c010258bc2744c054546ba2a9f984c941109708c021",
+    "retrievedAt": "2026-12-22T06:37:25.810Z"
+  },
+  {
+    "file": "ygpa-z7cr-2025-12-01.csv",
+    "rows": 408,
+    "sha256": "68323f482eb74eb4d0dfe6c34e814830dabf22b379af44aaf2bb151abb8d2bf0",
+    "retrievedAt": "2026-12-22T06:40:09.174Z"
+  },
+  {
+    "file": "ygpa-z7cr-2026-03-01.csv",
+    "rows": 218,
+    "sha256": "218a0179c93f48874a9cf136c5fc61a64f7a8f59cf07c7faf8e29805fa269103",
+    "retrievedAt": "2026-12-22T06:40:04.663Z"
+  },
+  {
+    "file": "ygpa-z7cr-2026-06-01.csv",
+    "rows": 209,
+    "sha256": "432452e4a1573b922fc121b19cea84b6438bdc6a43ae801893ca7598e6f7a690",
+    "retrievedAt": "2026-12-22T06:39:49.063Z"
+  },
+  {
+    "file": "ygpa-z7cr-2026-09-01.csv",
+    "rows": 352,
+    "sha256": "fea0d711a880d7372ef35f2aa9ce28b4a0547d4188d818ea83a1c4b081afe0e1",
+    "retrievedAt": "2026-12-22T06:40:37.816Z"
+  },
+  {
+    "file": "wvxf-dwi5-2025-12-01.csv",
+    "rows": 104,
+    "sha256": "86befb8f12b97aa36b923d1cf24f2cebb738805ed2bf2a32938df6db792595ff",
+    "retrievedAt": "2026-12-22T06:42:22.410Z"
+  },
+  {
+    "file": "wvxf-dwi5-2026-03-01.csv",
+    "rows": 167,
+    "sha256": "7b243c8652d82b504951c62896ee15f20a73653e0de54034ed073704a0293354",
+    "retrievedAt": "2026-12-22T06:42:09.361Z"
+  },
+  {
+    "file": "wvxf-dwi5-2026-06-01.csv",
+    "rows": 196,
+    "sha256": "a3711c49b238d5beb8e59869a4f87384e9c230e44bed624bd3eeb6e7487ef296",
+    "retrievedAt": "2026-12-22T06:42:20.954Z"
+  },
+  {
+    "file": "wvxf-dwi5-2026-09-01.csv",
+    "rows": 194,
+    "sha256": "36020946dfcb5ab429aeac702b037e8556ca0ff5987a1caaec005efdfe6a9141",
+    "retrievedAt": "2026-12-22T06:42:59.894Z"
+  }
+]

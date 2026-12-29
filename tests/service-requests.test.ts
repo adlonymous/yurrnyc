@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto"
+import { Client } from "@modelcontextprotocol/sdk/client/index.js"
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -131,6 +133,103 @@ it("restricts dates and refuses unsupported topics", async () => {
   expect(
     (await ask({ ...query, period: { ...hpdPeriod, fromInclusive: "2024-12-01" } })).status,
   ).toBe(422)
+})
+it("replays a map query over MCP stdio across both pagination boundaries", async () => {
+  const client = new Client({ name: "yurrnyc-contract", version: "1.0.0" })
+  const transport = new StdioClientTransport({
+    command: process.execPath,
+    args: ["scripts/investigation-mcp.ts"],
+    env: { YURRNYC_PORT: (await runtime.ready).port },
+  })
+  await client.connect(transport)
+  try {
+    const { tools } = await client.listTools()
+    expect(tools.map((t) => t.name).sort()).toEqual([
+      "building_facts",
+      "housing_conditions",
+      "neighborhood",
+      "rodent_inspections",
+      "service_requests",
+    ])
+    expect(tools.every((t) => t.annotations?.readOnlyHint)).toBe(true)
+    const call = (args: Record<string, unknown>, name = "service_requests") =>
+      client.callTool({ name, arguments: args })
+    const direct = (await (await ask({ ...query, topic: "noise" })).json()) as {
+      query: Record<string, unknown>
+      queryId: string
+      nextCursor: string
+      evidence: { sourceId: string }[]
+    }
+    const last = (await (
+      await ask({ ...direct.query, cursor: direct.nextCursor })
+    ).json()) as typeof direct
+    const ids: string[] = []
+    let args: Record<string, unknown> | null = direct.query
+    let pages = 0
+    while (args) {
+      const response = await call(args)
+      expect(response.isError).toBe(false)
+      const data = response.structuredContent as {
+        queryId: string
+        total: number
+        evidence: { sourceId: string }[]
+        nextArguments: Record<string, unknown> | null
+      }
+      expect(data).toMatchObject({
+        queryId: direct.queryId,
+        total: 260,
+        summary: { noise: 260 },
+        query: direct.query,
+      })
+      expect(data.evidence.length).toBeLessThanOrEqual(20)
+      ids.push(...data.evidence.map((e) => e.sourceId))
+      args = data.nextArguments
+      if (!pages) expect((await call({ ...args, topic: "sanitation" })).isError).toBe(true)
+      expect(++pages).toBeLessThanOrEqual(14)
+    }
+    expect(ids).toEqual([...direct.evidence, ...last.evidence].map((e) => e.sourceId))
+    expect((await call({ area: query.area }, "housing_conditions")).isError).toBe(true)
+    expect(
+      (await call({ area: query.area }, "rodent_inspections")).structuredContent,
+    ).toMatchObject({ status: 503 })
+    expect(
+      (await call({ area: { ...query.area, origin: { address: "99 Main Street, Manhattan" } } }))
+        .structuredContent,
+    ).toMatchObject({ status: 404 })
+  } finally {
+    await client.close()
+  }
+})
+it("reads Worker pages in Code Mode without requiring a city index", async () => {
+  const client = new Client({ name: "city-worker", version: "1" })
+  await client.connect(
+    new StdioClientTransport({
+      command: process.execPath,
+      args: ["scripts/city-mcp.ts"],
+      env: {
+        YURRNYC_PORT: (await runtime.ready).port,
+        YURRNYC_INDEX: join(directory, "missing.sqlite"),
+      },
+    }),
+  )
+  try {
+    const response = await client.callTool({
+      name: "execute",
+      arguments: {
+        code: `
+      const page=await nyc.service_requests(${JSON.stringify({ ...query, topic: "noise" })})
+      const next=await nyc.service_requests(page.nextArguments)
+      return [page.total, next.total, page.queryId === next.queryId]
+    `,
+      },
+    })
+    expect(response.structuredContent).toMatchObject({
+      result: [260, 260, true],
+      sources: [{ datasets: ["erm2-nwe9"], hasMore: true }, { hasMore: true }],
+    })
+  } finally {
+    await client.close()
+  }
 })
 it("rejects duplicate request IDs across quarters without replacing the release", async () => {
   fixture(true)

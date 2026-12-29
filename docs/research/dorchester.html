@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One block, three views · YurrNYC</title>
+<style>
+@font-face{font-family:Archivo;src:url("../../apps/api/node_modules/@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2");font-weight:100 900}
+*{box-sizing:border-box}body{margin:0;color:#111;font:500 16px/1.4 Archivo,Arial,sans-serif;font-variant-numeric:tabular-nums}header{background:#111;color:white;padding:14px max(5%,calc(50% - 560px));display:flex;align-items:center;gap:18px;font-size:14px}strong{font-size:23px;letter-spacing:-1px;color:#ffcf16;font-weight:850}main{width:min(90%,1120px);margin:32px auto}h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,4vw,53px);line-height:1.05;letter-spacing:-.045em;font-weight:840}p{margin-top:10px;max-width:70ch}section{display:grid;grid-template-columns:1.55fr 1fr;gap:4%;margin:28px 0 24px}article,aside{border-top:4px solid;padding-top:12px;min-width:0}h2{font-size:22px;letter-spacing:-.03em}h3{font-size:16px;text-align:center}small,footer{color:#545454;font-size:13px}#maps{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px;background:#f4f4f1;padding:14px 0}svg{width:100%;display:block;max-height:354px;overflow:visible}svg text{font:650 9px Archivo,Arial,sans-serif;fill:#535553;letter-spacing:.45px}path{stroke:white;stroke-width:1.7;cursor:pointer}path.active{stroke:#111;stroke-width:5}path:hover{stroke:#ffcf16;stroke-width:5}figure{margin:0;min-width:0}figcaption{display:flex;justify-content:center;gap:4px 10px;flex-wrap:wrap;font-size:12px}i{width:10px;height:10px;display:inline-block;margin-right:4px}label{display:block;font-size:13px;font-weight:700;margin:16px 0 4px}select{font:650 16px Archivo,Arial,sans-serif;color:#111;width:100%;background:white;border:1px solid #888;border-radius:2px;padding:9px 6px}select:focus-visible{outline:3px solid #2468bd}table{width:100%;border-collapse:collapse;font-size:15px;margin:17px 0}th,td{text-align:right;border-bottom:1px solid #ccc;padding:7px 0}th:first-child{text-align:left;font-weight:500}thead th{font-size:13px}tbody tr:first-child td{font-size:26px;font-weight:800}#question{border-top:2px solid;padding:13px 0;font-size:17px;line-height:1.4}footer{border-top:1px solid #ccc;padding-top:14px}a{color:#004eaa}footer p{max-width:none;margin-top:5px}
+@media(max-width:840px){section{display:block}aside{margin-top:24px}main{margin:22px auto}h3{font-size:14px}figcaption{font-size:11px;gap:3px 6px}#maps{padding:10px 0}header{gap:10px;font-size:12px}}
+</style>
+<style>path[data-id="39"]{stroke:#111;stroke-width:3;stroke-dasharray:5 4;cursor:default}</style>
+<header><strong>YurrNYC</strong>Development study · Brooklyn 5160</header>
+<main>
+<h1>Same zoning. Two homes next to 24.</h1>
+<p>On Dorchester Road, two adjacent lots differ in area by just 152 square feet. What explains the difference in housing?</p>
+<section>
+<article>
+<h2>One block, three views</h2>
+<small>15 tax lots · 363 recorded homes · Each outline is the same lot in all three views.</small>
+<div id="maps"></div>
+<p><small>Dashed outline: 1715 Dorchester Road. Select another lot on any map to move the solid outline. Street grid rotated for comparison.</small></p>
+</article>
+<aside>
+<h2>Compare two lots</h2>
+<label for="pick">Selected address</label>
+<select id="pick"></select>
+<div aria-live="polite" id="comparison"></div>
+<div id="question"><b>What changed since construction?</b><p>Check the zoning maps in effect when each building was built, then look up alterations and occupancy records. Today’s district alone can’t explain the difference.</p></div>
+</aside>
+</section>
+<footer>Source check · December 28, 2026
+<p><a href="https://data.cityofnewyork.us/d/64uk-42ks">PLUTO 26v3</a> · <a href="https://data.cityofnewyork.us/d/i38t-6if2">Digital Tax Map</a> · <a href="https://data.cityofnewyork.us/d/fdkv-4t4z">Zoning Tax Lot Database</a> · <a href="https://zoningresolution.planning.nyc.gov/">Zoning Resolution</a></p>
+<p>Joined by borough, block and lot. Years are approximate. Counts describe existing residential units on each tax lot. Zoning shows the primary district only. These views do not establish legal status, allowable construction, apartment quality or occupancy.</p></footer>
+</main>
+<script>
+const lots=[{"id":1,"address":"1710 Cortelyou Road","homes":131,"year":1960,"area":33120,"district":"R7A","floors":6.0,"path":"M141.5,56.7L141.6,136.2L93.5,136.4L93.5,126.8L45.2,127.0L45.0,62.8L93.4,43.2L93.4,56.9L141.5,56.7Z"},{"id":10,"address":"1726 Cortelyou Road","homes":2,"year":1899,"area":7269,"district":"R7A","floors":2.75,"path":"M141.5,56.7L93.4,56.9L93.4,43.2L141.4,23.6L141.5,56.7Z"},{"id":21,"address":"398 East 18 Street","homes":16,"year":1927,"area":5500,"district":"R7A","floors":4.0,"path":"M141.7,162.7L93.6,162.9L93.5,136.4L141.6,136.2L141.7,162.7Z"},{"id":24,"address":"404 East 18 Street","homes":2,"year":1899,"area":4500,"district":"R4A","floors":2.5,"path":"M141.7,184.4L93.6,184.5L93.6,162.9L141.7,162.7L141.7,184.4Z"},{"id":26,"address":"408 East 18 Street","homes":2,"year":1899,"area":4000,"district":"R4A","floors":2.5,"path":"M141.7,184.4L141.8,203.6L93.7,203.8L93.6,184.5L141.7,184.4Z"},{"id":28,"address":"412 East 18 Street","homes":2,"year":1899,"area":4000,"district":"R4A","floors":2.75,"path":"M93.7,223.1L93.7,203.8L141.8,203.6L141.8,222.9L93.7,223.1Z"},{"id":30,"address":"420 East 18 Street","homes":1,"year":1899,"area":4000,"district":"R4A","floors":2.5,"path":"M141.8,242.1L93.7,242.3L93.7,223.1L141.8,222.9L141.8,242.1Z"},{"id":32,"address":"424 East 18 Street","homes":1,"year":1899,"area":4000,"district":"R4A","floors":2.5,"path":"M141.9,261.4L93.8,261.6L93.7,242.3L141.8,242.1L141.9,261.4Z"},{"id":34,"address":"428 East 18 Street","homes":2,"year":1899,"area":4000,"district":"R4A","floors":2.5,"path":"M141.9,280.6L112.9,280.7L93.8,280.8L93.8,261.6L141.9,261.4L141.9,280.6Z"},{"id":36,"address":"1725 Dorchester Road","homes":24,"year":1930,"area":5422,"district":"R4A","floors":6.0,"path":"M112.9,280.7L141.9,280.6L142.0,319.5L113.0,332.1L112.9,280.7Z"},{"id":39,"address":"1715 Dorchester Road","homes":2,"year":1899,"area":5270,"district":"R4A","floors":2.5,"path":"M113.0,332.1L93.9,340.5L93.8,300.1L93.8,280.8L112.9,280.7L113.0,332.1Z"},{"id":41,"address":"1711 Dorchester Road","homes":2,"year":1899,"area":4289,"district":"R4A","floors":2.75,"path":"M93.9,340.5L74.2,349.0L74.1,300.1L93.8,300.1L93.9,340.5Z"},{"id":43,"address":"1705 Dorchester Road","homes":37,"year":1926,"area":6697,"district":"R4A","floors":6.0,"path":"M46.0,361.3L45.8,300.2L74.1,300.1L74.2,349.0L46.0,361.3Z"},{"id":48,"address":"415 East 17 Street","homes":72,"year":1939,"area":20000,"district":"R7A","floors":6.0,"path":"M93.7,223.1L93.7,242.3L93.8,261.6L93.8,280.8L93.8,300.1L74.1,300.1L45.8,300.2L45.5,204.0L93.7,203.8L93.7,223.1Z"},{"id":58,"address":"383 East 17 Street","homes":67,"year":1941,"area":16000,"district":"R7A","floors":6.0,"path":"M45.2,127.0L93.5,126.8L93.5,136.4L93.6,162.9L93.6,184.5L93.7,203.8L45.5,204.0L45.2,127.0Z"}]
+const base=lots.find(l=>l.id===39),pick=document.querySelector('#pick')
+for(const l of lots)if(l!==base)pick.add(new Option(l.address,l.id))
+const views=[
+ ['Homes',l=>l.homes<3?0:l.homes<40?1:2,[['1–2','#c1e1d8'],['3–39','#529e99'],['40+','#07596b']]],
+ ['Built',l=>l.year<1920?0:l.year<1940?1:2,[['Pre-1920','#f6dba0'],['1920–39','#d38241'],['1940+','#863717']]],
+ ['Zoning',l=>l.district==='R4A'?0:1,[['R4A','#b8cbea'],['R7A','#344f90']]]
+]
+function draw(){
+ const selected=lots.find(l=>l.id===Number(pick.value))
+ document.querySelector('#maps').innerHTML=views.map(([title,bin,colors])=>`<figure><h3>${title}</h3><svg viewBox="0 -18 190 420" aria-label="${title} by tax lot"><text x="95" y="1" text-anchor="middle">CORTELYOU RD</text><text x="95" y="395" text-anchor="middle">DORCHESTER RD</text><text transform="translate(27,213)rotate(-90)" text-anchor="middle">E 17 ST</text><text transform="translate(163,213)rotate(-90)" text-anchor="middle">E 18 ST</text>${[...lots.filter(l=>l!==selected),selected].map(l=>`<path data-id="${l.id}" d="${l.path}" class="${l===selected?'active':''}" fill="${colors[bin(l)][1]}"><title>${l.address}: ${l.homes} homes · c. ${l.year} · ${l.district}</title></path>`).join('')}</svg><figcaption>${colors.map(([label,color])=>`<span><i style="background:${color}"></i>${label}</span>`).join('')}</figcaption></figure>`).join('')
+ const rows=[['Homes','homes'],['Lot area (sq ft)','area'],['Floors','floors'],['Built (approx.)','year'],['Primary zoning','district']]
+ document.querySelector('#comparison').innerHTML=`<table><thead><tr><th>Tax lot</th><th>1715 Dorchester</th><th>Selected</th></tr></thead><tbody>${rows.map(([label,k])=>`<tr><th>${label}</th>${[base,selected].map(l=>`<td>${k==='area'?l[k].toLocaleString('en-US'):l[k]}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+}
+pick.value='36';pick.onchange=draw
+document.querySelector('#maps').onclick=e=>{const id=e.target.dataset.id;if(!id||id==='39')return;pick.value=id;draw()}
+draw()
+</script>
+</html>

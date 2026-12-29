@@ -1,5 +1,7 @@
 # Roadmap
 
+See the [overlay backlog](overlay-backlog.md) for deferred environmental, physical, socioeconomic, demographic and development layers, plus parking and accessibility follow-ups.
+
 ## Phase 0 — Research and feasibility
 
 ### 0.1 — Establish documentation
@@ -48,7 +50,7 @@ Record chosen services, entity and capability contracts, geographic semantics, s
 | 3. Unified data plane | NYC identity resolution, spatial and temporal queries, housing and sanitation history | An address investigation returns independently verified IDs, evidence, and coverage warnings. |
 | 4. Map explorer | Self-hosted basemap, overlapping layers, radius and date controls, saved investigations | Reopening a saved query restores its filters and results. Features reconcile with records. |
 | 5. Expanded coverage | Construction, roadwork, safety, parking, transit, recreation, amenities, ownership, rent regulation, and environment | Each capability ships with verified mappings, coverage limits, tests, and a map representation where applicable. |
-| 6. Agent | Follow-up investigations, personal preferences, shared map state, citations, and gap capture | A renter can follow a claim to evidence and ask about the active map selection. |
+| 6. Investigation tools | Visual exploration, read-only MCP tools and optional local rule-based chat. Evaluate a built-in LLM only if it improves renter decisions beyond the visual workflow. | Renters can investigate without a model. Clients can replay pinned map queries and cite the same records. |
 | 7. Evaluation experiments | Model and tool comparisons, feedback from viewings, and regression tracking | Replay shows changes in accuracy, usefulness, latency, and cost against a pinned baseline. |
 | 8. Marketplace | Demand catalog, verified submissions, bounties, licensed providers, and metered access | A request can be fulfilled under explicit quality, licensing, privacy, and spending controls. |
 
