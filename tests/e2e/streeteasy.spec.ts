@@ -1,5 +1,29 @@
 import { test, expect } from "@playwright/test"
 
+test("housing controls keep the map legend and shared link in sync on phones", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.goto("/?map=leaflet#view=40.65,-73.953,13&market=twoBed&month=2019-01")
+  await page.locator("#open-picker").click()
+  const panel = page.locator(".market-controls")
+  await expect(panel.getByRole("radio", { name: "Rentals" })).toBeChecked()
+  await expect(panel.getByLabel("Bedrooms")).toHaveValue("twoBed")
+  await panel.getByLabel("Bedrooms").selectOption("studio")
+  await expect(page.locator("#rent-bedrooms")).toHaveValue("studio")
+  await panel.getByRole("radio", { name: "Rentals" }).press("ArrowRight")
+  await expect(panel.getByRole("radio", { name: "Sales" })).toBeChecked()
+  await panel.getByLabel("Home type").selectOption({ label: "Condo" })
+  await panel.getByLabel("Month").fill("2024-04")
+  await expect(page).toHaveURL(/market=medianAskingPrice/)
+  await expect(page).toHaveURL(/cut=2/)
+  await expect(page).toHaveURL(/month=2024-04/)
+  await panel.getByRole("radio", { name: "By ZIP" }).click()
+  await expect(panel.getByLabel("Month")).toBeHidden()
+  await expect(panel).toContainText("Zillow")
+  await panel.getByRole("radio", { name: "Off" }).click()
+  await expect(page.locator("#market-measure")).toHaveValue("")
+  await expect(page).not.toHaveURL(/market=/)
+})
+
 for (const vector of [false, true]) {
   test(`StreetEasy historical frames, sales and playback in ${vector ? "MapLibre" : "Leaflet"}`, async ({
     page,
@@ -66,6 +90,8 @@ test("rent opens by default and an explicitly cleared map survives reload", asyn
   await expect(page.locator("#market-measure")).toHaveValue("")
   await expect(page.locator("#market-legend")).toBeHidden()
   await page.getByLabel("YurrNYC home").click()
+  await expect(page.locator("#welcome-copy")).toBeVisible()
+  await page.locator("#explore-map").click()
   await expect(page.locator("#market-legend")).toBeVisible()
 })
 
@@ -90,7 +116,7 @@ for (const vector of [false, true]) {
     const popup = page.locator("#map .market-summary")
     await expect(popup).toContainText("Prospect Park South")
     await expect(popup.locator(".selected-rent")).toContainText("$3,750")
-    await page.goto(`${base}40.65,-73.953,13&market=twoBed`)
+    await page.goto(`${base}40.65,-73.953,13&market=twoBed`, { waitUntil: "networkidle" })
     await expect(popup).toHaveCount(0)
     await tap()
     await expect(popup).toContainText("Flatbush")

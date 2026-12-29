@@ -1,6 +1,27 @@
 import { test, expect } from "@playwright/test"
 
-test("homepage starts without an address and the logo resets the map", async ({ page }) => {
+test("Welcome links to standalone MCP docs with a copyable endpoint", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  await page.setViewportSize({ width: 320, height: 650 })
+  await page.goto("/")
+  const docs = page.getByRole("link", { name: "MCP docs" })
+  await expect(docs).toBeInViewport()
+  await docs.press("Enter")
+  await expect(page).toHaveURL(/\/docs$/)
+  await page.reload()
+  await expect(page.getByRole("heading", { name: "YurrNYC MCP server" })).toBeVisible()
+  await page.getByRole("button", { name: "Copy URL" }).click()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    "https://yurrnyc-mcp-staging.adlonymous.workers.dev/mcp",
+  )
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320)
+  await page.getByRole("link", { name: "Explore the map" }).click()
+  await expect(page).toHaveURL(/\/map$/)
+  await expect(docs).toBeHidden()
+})
+
+test("the root always welcomes visitors and the logo returns home", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("yurrnyc.welcomeSeen", "1"))
   const investigations: string[] = []
   page.on("request", (request) => {
     if (request.url().includes("/v1/investigations")) investigations.push(request.url())
@@ -10,6 +31,7 @@ test("homepage starts without an address and the logo resets the map", async ({ 
   await expect(page.locator("#map-compass")).toBeHidden()
   await expect(page.locator("#open-picker")).toBeHidden()
   await page.getByRole("button", { name: "Explore the map" }).press("Enter")
+  await expect(page).toHaveURL(/\/map$/)
   await expect(page.locator("#open-picker")).toBeFocused()
   const checkHeader = async () => {
     const logo = (await page.locator("#home").boundingBox())!
@@ -31,6 +53,9 @@ test("homepage starts without an address and the logo resets the map", async ({ 
   await page.getByRole("button", { name: "Noise", exact: true }).click()
   await expect(page).toHaveURL(/overlays=noise/)
   await page.getByRole("link", { name: "YurrNYC home" }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.locator("#welcome-copy")).toBeVisible()
+  await page.locator("#explore-map").click()
   await expect(page.locator("#layer-picker")).toBeHidden()
   await expect(page.locator("#layer-count")).toHaveText("1")
   await expect(page.locator("#market-measure")).toHaveValue("neighborhood")
@@ -41,6 +66,29 @@ test("homepage starts without an address and the logo resets the map", async ({ 
   await expect(page.locator("#welcome-copy")).toBeHidden()
   await expect(page.getByLabel("Search address")).toBeInViewport()
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320)
+})
+
+test("map and welcome routes survive reload, back, forward and legacy links", async ({ page }) => {
+  await page.goto("/map")
+  await expect(page.locator("#open-picker")).toBeVisible()
+  await page.goto("/?first=1")
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.locator("#welcome-copy")).toBeVisible()
+  await page.locator("#explore-map").click()
+  await page.getByRole("button", { name: "Layers", exact: true }).click()
+  await page.getByRole("button", { name: "Noise", exact: true }).click()
+  await expect(page).toHaveURL(/\/map#.*overlays=noise/)
+  await page.goBack()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.locator("#welcome-copy")).toBeVisible()
+  await page.goForward()
+  await expect(page).toHaveURL(/\/map#.*overlays=noise/)
+  await expect(page.locator("#welcome-copy")).toBeHidden()
+  await expect(page.locator("#layer-count")).toHaveText("1")
+  await page.goto("/?first=1#view=40.648216,-73.962187,17&overlays=")
+  await expect(page).toHaveURL(/\/map#view=/)
+  await expect(page.locator("#welcome-copy")).toBeHidden()
+  await expect(page.locator("#open-picker")).toBeVisible()
 })
 
 test("first visit on mobile fits the address form and shared links bypass welcome", async ({

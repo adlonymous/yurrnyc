@@ -7,6 +7,7 @@ import {
   type MapView,
 } from "./investigation-map"
 import { setupCityLayers, parseMapView, mapCoordinates } from "./city-layers"
+import { setupDevelopment } from "./development"
 import { inspectionSource } from "./rodent-lots"
 import { mapLayers } from "../src/map-layers"
 import { showAddressMarket } from "./zillow-market-layer"
@@ -23,6 +24,7 @@ import {
   Maximize2,
   Minimize2,
   Bookmark,
+  BookOpen,
   Layers,
   X,
 } from "lucide"
@@ -62,6 +64,7 @@ createIcons({
     Maximize2,
     Minimize2,
     Bookmark,
+    BookOpen,
     Layers,
   },
 })
@@ -69,36 +72,30 @@ const el = (id: string) => document.getElementById(id)!
 const main = document.querySelector("main")!
 const sidebar = document.querySelector("aside")!
 const field = document.querySelector("input")!
-const welcomeKey = "yurrnyc.welcomeSeen"
 const welcome = el("welcome-copy")
 const enterMap = el("explore-map") as HTMLButtonElement
-const initialQuery = new URLSearchParams(location.search)
-if (!location.hash && !initialQuery.has("mode") && !initialQuery.has("flatbush")) {
-  let seen = false
-  try {
-    seen = localStorage.getItem(welcomeKey) === "1"
-  } catch {
-    // The map is still usable without persistent storage.
-  }
-  if (!seen) {
-    document.body.classList.add("welcoming")
-    welcome.hidden = enterMap.hidden = false
-    enterMap.disabled = true
-    main.inert = true
-    field.placeholder = "Search a NYC address"
-  }
+function syncExplorerRoute() {
+  const url = new URL(location.href)
+  url.searchParams.delete("first")
+  // Existing shared maps, investigations and 3D links used the root path.
+  if (
+    url.pathname === "/" &&
+    (url.hash || url.searchParams.has("mode") || url.searchParams.has("flatbush"))
+  )
+    url.pathname = "/map"
+  if (url.href !== location.href) history.replaceState(history.state, "", url)
+  const welcoming = url.pathname === "/"
+  document.body.classList.toggle("welcoming", welcoming)
+  welcome.hidden = enterMap.hidden = !welcoming
+  main.inert = welcoming
+  field.placeholder = welcoming ? "Search a NYC address" : "Search address"
 }
+syncExplorerRoute()
+enterMap.disabled = true
 function finishWelcome() {
   if (welcome.hidden) return
-  welcome.hidden = enterMap.hidden = true
-  document.body.classList.remove("welcoming")
-  main.inert = false
-  field.placeholder = "Search address"
-  try {
-    localStorage.setItem(welcomeKey, "1")
-  } catch {
-    // Dismiss for this visit only.
-  }
+  history.pushState(null, "", "/map" + location.search)
+  syncExplorerRoute()
   window.dispatchEvent(new Event("resize"))
 }
 enterMap.onclick = () => {
@@ -604,7 +601,9 @@ const city = setupCityLayers(map, dates, () => {
   if (sidebar.hidden) syncMap()
   else if (active.length) syncView()
 })
+const development = setupDevelopment(map, city)
 function syncMap() {
+  if (!welcome.hidden) return
   const current = map.view()
   const view = mapCoordinates(current)
   const params = new URLSearchParams({
@@ -645,21 +644,13 @@ function showMap(view: MapView) {
   hidden.clear()
   enabled.clear()
   city.setServiceOrigin()
+  development.address()
   map.reset()
   map.move(view)
   window.scrollTo(0, 0)
   city.refresh()
 }
 el("close-address").onclick = () => showMap(returnView)
-const home = el("home") as HTMLAnchorElement
-home.href = location.pathname + location.search
-home.onclick = (e) => {
-  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-  e.preventDefault()
-  finishWelcome()
-  dates.selectedIndex = 0
-  restore("")
-}
 let locationRequest = 0
 el("locate").onclick = () => {
   const id = ++locationRequest
@@ -730,14 +721,26 @@ el("share").onclick = async () => {
   }
 }
 function restore(hash: string) {
+  development.route()
   const params = new URLSearchParams(hash.slice(1))
+  if (development.active()) {
+    params.delete("overlays")
+    params.delete("market")
+  }
   if (!hash || (!params.has("address") && params.has("view"))) {
     restoring = true
     dates.value = [...dates.options].some((o) => o.value === params.get("date"))
       ? params.get("date")!
       : dates.options[0]!.value
-    city.restore(params.get("overlays"), hash ? params.get("market") : homeMarket, params)
-    showMap(parseMapView(params.get("view")) ?? homeView)
+    city.restore(
+      params.get("overlays"),
+      hash || development.active() ? params.get("market") : homeMarket,
+      params,
+    )
+    showMap(
+      parseMapView(params.get("view")) ??
+        (development.active() ? { latitude: 40.64085, longitude: -73.9618, zoom: 17 } : homeView),
+    )
     restoring = false
     syncMap()
     return
@@ -1005,7 +1008,14 @@ async function explore() {
   }
   renderHousingTrends(el("trends"), origin, signal, snapshots.housing_conditions)
   const [propertyId] = await Promise.all([
-    renderProperties(el("properties"), el("lot-summary"), origin, signal, snapshots.properties),
+    renderProperties(
+      el("properties"),
+      el("lot-summary"),
+      origin,
+      signal,
+      snapshots.properties,
+      development.address,
+    ),
     renderNearbyPlaces(
       el("places"),
       map,
@@ -1035,6 +1045,8 @@ async function explore() {
   return true
 }
 function search(next: Origin, pins: Record<string, string> = {}) {
+  development.close()
+  development.address()
   finishWelcome()
   locationRequest++
   if (sidebar.hidden) {
@@ -1066,10 +1078,12 @@ for (const b of document.querySelectorAll<HTMLButtonElement>("#radius button")) 
     void explore()
   }
 }
-window.addEventListener("hashchange", () => {
-  finishWelcome()
+window.addEventListener("popstate", () => {
+  syncExplorerRoute()
   restore(window.location.hash)
+  window.dispatchEvent(new Event("resize"))
 })
 restore(window.location.hash)
+development.refresh()
 field.disabled = false
 enterMap.disabled = false

@@ -10,6 +10,7 @@ export type Position = { latitude: number; longitude: number }
 export type MapView = Position & { zoom: number }
 export const homeView: MapView = { latitude: 40.734, longitude: -73.977, zoom: 13 }
 export type MapEvidence = {
+  parcel?: "selected" | "pinned" | "ordinary"
   lots?: [number, number][][][]
   stroke?: string
   station?: boolean
@@ -38,7 +39,12 @@ export type InvestigationMap = {
   recenter(): void
   locate(at: Position, popup: HTMLElement): void
   closeInspectionHistory(): void
-  group(name: string): { clear(): void; add(point: MapEvidence): void }
+  closeLotPopup(): void
+  group(name: string): {
+    clear(): void
+    add(point: MapEvidence): void
+    syncLots?(lots: Map<string, MapEvidence>): void
+  }
 }
 export const sourceButton = '<button id="credits">NYC Open Data · Sources & changes</button>'
 export const osmCredit =
@@ -281,6 +287,9 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
       map.closePopup()
       if (bounds) map.fitBounds(bounds, { padding: [22, 22], maxZoom: 18, animate: false })
     },
+    closeLotPopup() {
+      if (map.getContainer().querySelector(".lot-popup")) map.closePopup()
+    },
     closeInspectionHistory() {
       if (map.getContainer().querySelector(".inspection-history")) map.closePopup()
     },
@@ -294,29 +303,46 @@ export function leafletMap(choices: BuildingChoices): InvestigationMap {
       const city = name === "city" || name.startsWith("city:")
       const parent = city ? map : overlays
       group.addTo(parent)
+      const polygons = new Map<string, L.Polygon>()
+      function addLot({ lots, color, weight, popup }: MapEvidence) {
+        return L.polygon(
+          lots!.map((poly) => poly.map((ring) => ring.map(([x, y]) => L.latLng(y, x)))),
+          {
+            pane: "inspection-lots",
+            renderer: lotRenderer,
+            color,
+            weight,
+            fillOpacity: 0.52,
+            bubblingMouseEvents: false,
+            smoothFactor: 0,
+          },
+        )
+          .addTo(group)
+          .on("click", (e: L.LeafletMouseEvent) =>
+            map.openPopup(typeof popup === "function" ? popup() : popup, e.latlng),
+          )
+      }
       return {
+        syncLots(lots) {
+          for (const [id, polygon] of polygons) {
+            if (lots.has(id)) continue
+            group.removeLayer(polygon)
+            polygons.delete(id)
+          }
+          for (const [id, lot] of lots) {
+            const polygon = polygons.get(id)
+            if (!polygon) polygons.set(id, addLot(lot))
+            else if (polygon.options.color !== lot.color) polygon.setStyle({ color: lot.color })
+          }
+        },
         clear() {
+          polygons.clear()
           group.clearLayers()
           clearCredit(name)
         },
         add({ at, color, radius, weight, popup, count, line, station, stroke, lots }) {
           if (lots) {
-            L.polygon(
-              lots.map((poly) => poly.map((ring) => ring.map(([x, y]) => L.latLng(y, x)))),
-              {
-                pane: "inspection-lots",
-                renderer: lotRenderer,
-                color,
-                weight,
-                fillOpacity: 0.52,
-                bubblingMouseEvents: false,
-                smoothFactor: 0,
-              },
-            )
-              .addTo(group)
-              .on("click", (e: L.LeafletMouseEvent) =>
-                map.openPopup(typeof popup === "function" ? popup() : popup, e.latlng),
-              )
+            addLot({ at, lots, color, radius, weight, popup })
             return
           }
           if (station) {

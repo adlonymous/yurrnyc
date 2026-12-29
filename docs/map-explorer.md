@@ -1,5 +1,7 @@
 # Local map explorer
 
+`/` opens Welcome on every visit. Search for an address or choose **Explore the map** to enter `/map`. Bookmark `/map` to go straight to the explorer. The YurrNYC logo returns to Welcome. Older links with a saved map or investigation fragment still open directly.
+
 This page describes the current renderer. The [map layer specification](map-layer-policy.md) defines which datasets should retain density shading and which require building, street, site or destination geometry.
 
 Open `http://127.0.0.1:8787/` after import, `pnpm build:streeteasy` and `pnpm build:zillow`. The homepage shows StreetEasy neighborhood asking rents with no selected address. **Layers → Clear all** saves a blank map in the URL. The logo restores all-size rent shading. **Copy map link** shares the visible area, layers, apartment size and dates, including your map center if you used location. Map overlays use the current release.

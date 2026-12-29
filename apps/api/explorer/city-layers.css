@@ -168,11 +168,50 @@ body.welcoming
 #explore-map {
   color: var(--accent);
 }
-#explore-map {
-  gap: 9px;
+.welcome-actions {
+  display: none;
+}
+.welcoming .welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
   margin-top: 14px;
+}
+.welcome-actions a,
+#explore-map {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   min-height: 44px;
   font-size: 17px;
+}
+.welcome-actions a {
+  color: white;
+  text-decoration: none;
+  font-weight: 650;
+  font-size: 15px;
+  padding: 0 12px;
+  border: 1px solid #888;
+  border-radius: 4px;
+}
+.welcome-actions a:hover,
+.welcome-actions a:focus-visible {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.welcome-actions a svg {
+  width: 18px;
+}
+@media (max-width: 385px) {
+  .welcome-actions a,
+  #explore-map {
+    font-size: 14px;
+    gap: 5px;
+  }
+  .welcome-actions a {
+    padding: 0 7px;
+  }
 }
 #explore-map:hover {
   text-decoration: underline;
@@ -428,13 +467,91 @@ body.welcoming
   color: var(--ink);
   font-weight: 750;
 }
-#market-measure {
-  width: 100%;
+.city-layer-grid.building-layers {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.building-layers small,
+.market-source {
+  display: block;
+  color: #545454;
+  font-size: 12px;
+  font-weight: 520;
+  line-height: 1.3;
+}
+.building-layers small {
+  margin-top: 2px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.market-modes {
+  display: flex;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+}
+.market-modes label {
+  position: relative;
+  flex: 1 1 0;
+  display: grid;
+  place-items: center;
   min-height: 40px;
+  font-size: 13px;
+  font-weight: 690;
+  cursor: pointer;
+}
+.market-modes label + label {
+  border-left: 1px solid var(--ink);
+}
+.market-modes label:hover {
+  background: #f2f2f2;
+}
+.market-modes label:has(:checked) {
+  background: var(--ink);
+  color: white;
+  box-shadow: inset 0 -3px var(--accent);
+}
+.market-modes input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.market-modes label:has(:focus-visible) {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+  z-index: 1;
+}
+.market-source {
+  margin: 10px 0 4px;
+}
+.market-controls > label[hidden] {
+  display: none;
+}
+.market-controls > label:not([hidden]) {
+  display: grid;
+  grid-template-columns: 28% minmax(0, 1fr);
+  align-items: center;
+  min-height: 44px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 650;
+}
+.market-controls :is(select, input[type="month"]) {
+  min-width: 0;
+  min-height: 42px;
   color: var(--ink);
   background: white;
   font: inherit;
-  padding: 6px;
+  font-weight: 540;
+  text-align: right;
+  cursor: pointer;
+}
+.market-controls input[type="month"] {
+  justify-self: end;
+  max-width: 100%;
+  border: 0;
 }
 #market-legend b,
 .market-summary b {
@@ -1334,7 +1451,7 @@ parking-status {
   #layer-picker {
     position: fixed;
     left: 10px;
-    bottom: 10px;
+    bottom: max(42px, env(safe-area-inset-bottom));
     width: calc(100% - 20px);
     margin: 0;
     z-index: 600;

@@ -9,7 +9,7 @@
   </head>
   <body>
     <header>
-      <a id="home" href="/" aria-label="YurrNYC home" title="Return to the NYC map"
+      <a id="home" href="/" aria-label="YurrNYC home" title="Return to the welcome page"
         ><strong>
           <svg viewBox="0 0 40 40" aria-hidden="true">
             <circle cx="20" cy="20" r="20" fill="var(--accent)" />
@@ -51,7 +51,10 @@
         <div id="suggestions" role="listbox" aria-label="Address matches" hidden></div>
         <div id="address-status" role="status"></div>
       </form>
-      <button id="explore-map" hidden><i data-lucide="map"></i>Explore the map</button>
+      <div class="welcome-actions">
+        <button id="explore-map" hidden><i data-lucide="map"></i>Explore the map</button>
+        <a href="/docs"><i data-lucide="book-open"></i>MCP docs</a>
+      </div>
       <button id="saved" title="Open shortlist" aria-label="Open saved addresses">
         <i data-lucide="bookmark"></i><span>Saved</span>
       </button>
@@ -207,8 +210,70 @@
           <button id="ask"><i data-lucide="messages-square"></i> Ask YurrNYC</button>
         </div>
       </aside>
+      <div id="analysis-panel" role="region" aria-label="Lot analysis" hidden>
+        <div class="analysis-title">
+          <h2>Lot analysis</h2>
+          <button id="close-analysis" aria-label="Close analysis"><i data-lucide="x"></i></button>
+        </div>
+        <select id="analysis-lot" aria-label="Select a tax lot"></select>
+        <div id="analysis-results" aria-live="polite"></div>
+        <details id="analysis-years" hidden>
+          <summary>Year built in view</summary>
+          <div id="analysis-chart"></div>
+        </details>
+        <details id="analysis-scenario" hidden>
+          <summary>Floor area calculator</summary>
+          <label for="scenario-far">Hypothetical floor area ratio</label>
+          <input id="scenario-far" type="range" min="0.5" max="12" step="0.25" value="4" />
+          <output for="scenario-far" id="scenario-result"></output>
+          <p>
+            Illustration only. Tax lots can differ from zoning lots. Height, yards, floor area
+            exclusions and other rules still need review.
+          </p>
+        </details>
+        <details id="analysis-sources">
+          <summary>Sources</summary>
+          <div id="lot-links"></div>
+          <p id="development-source"></p>
+          <a href="https://data.cityofnewyork.us/d/64uk-42ks" target="_blank" rel="noreferrer"
+            >PLUTO</a
+          >
+          ·
+          <a href="https://data.cityofnewyork.us/d/i38t-6if2" target="_blank" rel="noreferrer"
+            >Tax map</a
+          >
+          ·
+          <a href="https://data.cityofnewyork.us/d/fdkv-4t4z" target="_blank" rel="noreferrer"
+            >Zoning</a
+          >
+          ·
+          <a href="https://zoningresolution.planning.nyc.gov/" target="_blank" rel="noreferrer"
+            >Zoning Resolution</a
+          >
+        </details>
+      </div>
       <article aria-label="Neighborhood map">
         <div id="map"></div>
+        <nav id="workspaces" aria-label="Map workspace">
+          <button id="workspace-explore">Explore</button>
+          <button id="workspace-development">Development</button>
+          <button id="toggle-analysis" aria-controls="analysis-panel" aria-expanded="false">
+            Analysis
+          </button>
+        </nav>
+        <div id="development-tools" hidden>
+          <select id="development-lens" aria-label="Development layer">
+            <option value="homes">Homes per lot</option>
+            <option value="density">Homes per acre</option>
+            <option value="age">Year built</option>
+            <option value="land">Land use</option>
+            <option value="zoning">Zoning district</option>
+            <option value="far">Built floor area ratio</option>
+          </select>
+          <div id="development-key"></div>
+          <div id="development-status" role="status"></div>
+          <button id="zoom-lots" hidden>Zoom to see lots</button>
+        </div>
         <div class="map-dimension" role="group" aria-label="Map view">
           <button id="flat-view" aria-pressed="true" title="Show the flat map">2D</button>
           <button id="city-view" aria-pressed="false" title="Show NYC in 3D" disabled>3D</button>

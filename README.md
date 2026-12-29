@@ -6,7 +6,7 @@ YurrNYC helps renters investigate an apartment before traveling to a viewing. En
 
 ## Run locally
 
-For MCP clients, see [YurrNYC MCP v1](docs/mcp.md). Three read-only tools use the local investigation Worker. Visual investigations require no language model.
+For MCP clients, use [City Code Mode](docs/city-mcp.md) for citywide analysis or [MCP v1](docs/mcp.md) for five individual investigation tools. Visual investigations require no language model.
 
 Use Node 24.11.1+ (24.x) and pnpm 10.34.10. No credentials or live NYC requests are needed.
 

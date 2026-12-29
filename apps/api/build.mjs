@@ -29,7 +29,41 @@ await Promise.all([
             const ground = "if(M.x<.5)gl_Position.z+=.0000017*gl_Position.w;"
             if (sdk.split(ground).length !== 2)
               throw new Error("Review Tiltshift ground depth bias after SDK update")
-            const renderer = sdk.replace(ground, ground.replace(".0000017", ".00017"))
+            let renderer = sdk.replace(ground, ground.replace(".0000017", ".00017"))
+            // Tiltshift 0.1.1: feed one indexed color lookup into BuildingPaint.
+            // Use its own geographic conversion, tint packing and mesh invalidation.
+            // Public highlightArea creates a separate ground source for every lot.
+            for (const [before, after] of [
+              [
+                "highlightBuilding(t,i={}){",
+                `setParcelTint(lookup){
+                const paint=new Map()
+                this.buildings.parcelTint=lookup && ((city,x,y)=>{
+                  const color=lookup(...de(city,[x,y]))
+                  if(!color)return 0
+                  if(!paint.has(color))paint.set(color,Ki({color,opacity:.86}))
+                  return paint.get(color)
+                })
+                this.buildings.change()
+              }highlightBuilding(t,i={}){`,
+              ],
+              [
+                "function n(a,s){for(let l=r.length-1;",
+                "const parcelTint=this.parcelTint;function n(a,s){for(let l=r.length-1;",
+              ],
+              [
+                "return p}return 0}if(r.length)for(let a of e.landmarks)",
+                "return p}return parcelTint?.(e,a,s)??0}if(r.length||parcelTint)for(let a of e.landmarks)",
+              ],
+              [
+                "else if(c&&(n.length||a.length))",
+                "else if(c&&(n.length||a.length||this.parcelTint))",
+              ],
+            ]) {
+              if (renderer.split(before).length !== 2)
+                throw Error("Review Tiltshift building paint integration after SDK update")
+              renderer = renderer.replace(before, after)
+            }
             return {
               contents: `import { fetchTiltshiftAsset as fetch } from ${JSON.stringify(resolve("explorer/tiltshift-overview.ts"))};\n${renderer}`,
               loader: "js",
@@ -42,13 +76,22 @@ await Promise.all([
   }),
   build({
     ...options,
-    entryPoints: ["explorer/explorer.ts", "explorer/style.css"],
+    entryPoints: [
+      "explorer/explorer.ts",
+      "explorer/style.css",
+      "explorer/docs.css",
+      "explorer/docs.ts",
+    ],
     outdir: "dist/public",
     external: ["./vector-map.js", "/nyc/overview.png"],
     loader: { ".png": "dataurl", ".woff2": "dataurl" },
   }),
 ])
 await copyFile("explorer/index.html", "dist/public/index.html")
+await copyFile("explorer/docs.html", "dist/public/docs.html")
+// Workers Static Assets serves map.html at /map, including on direct reloads.
+await copyFile("explorer/index.html", "dist/public/map.html")
+await copyFile("explorer/index.html", "dist/public/development.html")
 await copyFile("explorer/mta-station.svg", "dist/public/mta-station.svg")
 await copyFile("explorer/nyc-nta-2020.bin", "dist/public/nyc-nta-2020.bin")
 await copyFile("node_modules/maplibre-gl/LICENSE.txt", "dist/public/maplibre-license.txt")

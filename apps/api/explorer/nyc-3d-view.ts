@@ -83,6 +83,7 @@ export function setupNyc3dView(map: Map, credit: HTMLElement, refreshLayers: () 
       credit.append(attribution)
       rememberMode(true)
       active = layer
+      refreshLayers()
       state(true)
       map.setMaxPitch(50)
       map.jumpTo({ pitch: 50 })

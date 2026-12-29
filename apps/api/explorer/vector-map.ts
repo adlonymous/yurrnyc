@@ -12,6 +12,7 @@ import {
 import { PMTiles, Protocol, type Source } from "pmtiles"
 import { vectorPartSize } from "../src/vector-map"
 import { setupNyc3dView } from "./nyc-3d-view"
+import { buildingParcelIndex } from "./building-tints"
 import { createTiltshiftBinLookup } from "./tiltshift-bins"
 import type { BuildingChoices, InvestigationMap, MapEvidence, Position } from "./investigation-map"
 import { homeView } from "./investigation-map"
@@ -132,12 +133,42 @@ function style(release: string): StyleSpecification {
         id: "inspection-lots",
         type: "fill",
         source: "reports",
-        filter: ["==", ["geometry-type"], "Polygon"],
+        filter: ["all", ["==", ["geometry-type"], "Polygon"], ["!", ["has", "parcel"]]],
         paint: {
           "fill-color": ["get", "color"],
           "fill-opacity": 0.52,
           "fill-outline-color": ["get", "color"],
         },
+      },
+      {
+        id: "development-lots",
+        type: "fill",
+        source: "reports",
+        filter: ["has", "parcel"],
+        paint: {
+          "fill-color": ["get", "color"],
+          "fill-opacity": 0.52,
+          "fill-outline-color": ["get", "color"],
+        },
+      },
+      {
+        id: "development-focus-edge",
+        type: "line",
+        source: "reports",
+        filter: ["in", ["get", "parcel"], ["literal", ["selected", "pinned"]]],
+        layout: { "line-join": "round" },
+        paint: {
+          "line-color": ["case", ["==", ["get", "parcel"], "selected"], "#211b0c", "#fff"],
+          "line-width": 4,
+        },
+      },
+      {
+        id: "development-focus",
+        type: "line",
+        source: "reports",
+        filter: ["in", ["get", "parcel"], ["literal", ["selected", "pinned"]]],
+        layout: { "line-join": "round" },
+        paint: { "line-color": ["get", "color"], "line-width": 2.2 },
       },
       ...[true, false].map((edge) => ({
         id: edge ? "curb" : "street",
@@ -428,6 +459,28 @@ export async function vectorMap(
   let frame = 0
   let loaded = false
   let cityLayer: ReturnType<typeof setupNyc3dView> | undefined
+  let tintedLayer: ReturnType<NonNullable<typeof cityLayer>>
+  let parcelAt: ReturnType<typeof buildingParcelIndex> | undefined
+  let lastParcel: MapEvidence | undefined
+  const parcelLayers = ["development-lots", "development-focus-edge", "development-focus"]
+  function syncBuildingTints() {
+    const layer = cityLayer?.()
+    const parcels = groups.get("city:development")
+    const next = parcels?.length ? layer : undefined
+    if (next === tintedLayer && (!next || lastParcel === parcels?.[0])) return
+    if (next !== tintedLayer)
+      for (const id of parcelLayers)
+        map.setLayoutProperty(id, "visibility", next ? "none" : "visible")
+    tintedLayer = next
+    lastParcel = parcels?.[0]
+    const lookup = next && parcels ? buildingParcelIndex(parcels) : undefined
+    parcelAt = lookup
+    // Installed by the pinned Tiltshift build adapter in build.mjs.
+    const renderer = layer as
+      | (typeof layer & { setParcelTint(fn?: (x: number, y: number) => string | undefined): void })
+      | undefined
+    renderer?.setParcelTint(lookup ? (x, y) => lookup(x, y)?.color : undefined)
+  }
   const lookupBin = createTiltshiftBinLookup(sha256)
   let selected = ""
   let highlighted = ""
@@ -460,8 +513,11 @@ export async function vectorMap(
     if (frame || !loaded) return
     frame = requestAnimationFrame(() => {
       frame = 0
+      syncBuildingTints()
       displayed = Array.from(groups, ([name, points]) =>
-        focusedBus && name === "nearby-bus" ? [] : points,
+        (focusedBus && name === "nearby-bus") || (tintedLayer && name === "city:development")
+          ? []
+          : points,
       ).flat()
       revision++
       osm.hidden = ![...groups].some(
@@ -472,7 +528,7 @@ export async function vectorMap(
       map.getSource<GeoJSONSource>("reports")!.setData({
         type: "FeatureCollection",
         features: displayed.map(
-          ({ at, color, radius, weight, count, line, station, stroke, lots }, id) => ({
+          ({ at, color, radius, weight, count, line, station, stroke, lots, parcel }, id) => ({
             type: "Feature",
             geometry: lots
               ? { type: "MultiPolygon", coordinates: lots }
@@ -485,6 +541,7 @@ export async function vectorMap(
               radius,
               weight,
               revision,
+              ...(parcel ? { parcel } : {}),
               ...(count ? { count } : {}),
               ...(station ? { station } : {}),
               ...(stroke ? { stroke } : {}),
@@ -546,6 +603,8 @@ export async function vectorMap(
   map.on("idle", paintFootprints)
   let inspect: ((at: Position) => HTMLElement | undefined) | undefined
   function refreshGroundLayers() {
+    syncBuildingTints()
+    updatePoints()
     const illustrated = !!map.getLayer("nyc-3d")
     // Project street names upright so distant labels don't flatten into the terrain.
     map.setLayoutProperty("street-names", "text-pitch-alignment", illustrated ? "viewport" : "auto")
@@ -691,11 +750,33 @@ export async function vectorMap(
     const features = map.queryRenderedFeatures(event.point, {
       layers: ["mta-stations", "evidence", "sign-lines", "inspection-lots", "buildings"],
     })
-    const hit = features[0]
+    // In pitched views a roof can cover a different parcel. Query the model's
+    // ground anchor for lot selection; building evidence still requires a BIN.
+    const anchor = tintedLayer?.buildingAt(event.point)?.center
+    if (parcelAt && (!features[0] || features[0].layer.id === "buildings")) {
+      const parcel = anchor
+        ? parcelAt(anchor[0], anchor[1])
+        : parcelAt(event.lngLat.lng, event.lngLat.lat)
+      if (parcel) {
+        openEvidence(
+          { latitude: event.lngLat.lat, longitude: event.lngLat.lng },
+          typeof parcel.popup === "function" ? parcel.popup() : parcel.popup,
+        )
+        return
+      }
+    }
+    const lot =
+      !tintedLayer && groups.get("city:development")?.length
+        ? map.queryRenderedFeatures(event.point, {
+            layers: ["development-lots"],
+          })[0]
+        : undefined
+    const hit = features[0]?.layer.id === "buildings" ? (lot ?? features[0]) : (features[0] ?? lot)
     if (
       hit?.layer.id === "mta-stations" ||
       hit?.layer.id === "evidence" ||
       hit?.layer.id === "sign-lines" ||
+      hit?.layer.id === "development-lots" ||
       hit?.layer.id === "inspection-lots"
     ) {
       if (hit.properties.revision !== revision) return
@@ -871,6 +952,9 @@ export async function vectorMap(
     recenter() {
       popup.remove()
       if (bounds) map.fitBounds(bounds, { padding: 22, maxZoom: 17, animate: false })
+    },
+    closeLotPopup() {
+      if (popup.getElement()?.querySelector(".lot-popup")) popup.remove()
     },
     closeInspectionHistory() {
       if (popup.getElement()?.querySelector(".inspection-history")) popup.remove()

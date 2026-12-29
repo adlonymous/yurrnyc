@@ -15,6 +15,7 @@ test("investigation failures distinguish access, limits and empty upstream error
   ] as const) {
     code = status
     await field.press("Enter")
+    await expect(page).toHaveURL(/\/map(?:#|$)/)
     await expect(page.locator("#status")).toContainText(message, { timeout: 2500 })
   }
 })

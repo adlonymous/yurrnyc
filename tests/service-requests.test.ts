@@ -200,6 +200,37 @@ it("replays a map query over MCP stdio across both pagination boundaries", async
     await client.close()
   }
 })
+it("reads Worker pages in Code Mode without requiring a city index", async () => {
+  const client = new Client({ name: "city-worker", version: "1" })
+  await client.connect(
+    new StdioClientTransport({
+      command: process.execPath,
+      args: ["scripts/city-mcp.ts"],
+      env: {
+        YURRNYC_PORT: (await runtime.ready).port,
+        YURRNYC_INDEX: join(directory, "missing.sqlite"),
+      },
+    }),
+  )
+  try {
+    const response = await client.callTool({
+      name: "execute",
+      arguments: {
+        code: `
+      const page=await nyc.service_requests(${JSON.stringify({ ...query, topic: "noise" })})
+      const next=await nyc.service_requests(page.nextArguments)
+      return [page.total, next.total, page.queryId === next.queryId]
+    `,
+      },
+    })
+    expect(response.structuredContent).toMatchObject({
+      result: [260, 260, true],
+      sources: [{ datasets: ["erm2-nwe9"], hasMore: true }, { hasMore: true }],
+    })
+  } finally {
+    await client.close()
+  }
+})
 it("rejects duplicate request IDs across quarters without replacing the release", async () => {
   fixture(true)
   await expect(importServiceRequests(runtime, directory)).rejects.toThrow("duplicate request")

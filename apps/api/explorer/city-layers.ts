@@ -13,6 +13,7 @@ import type { InvestigationMap, MapView, Position } from "./investigation-map"
 import { blendHeatmaps, cityHeatmap, heatmapLand, type CityHeatmap } from "./city-heatmap"
 import { isFootprintLayer, setupFootprintLayer } from "./hpd-footprint-layer"
 import { marketPicker, zipMarketLayer } from "./zillow-market-layer"
+import { setupMarketControls } from "./market-controls"
 import { streetEasyRentLayer } from "./streeteasy-rent-layer"
 import { rentBedrooms } from "../src/streeteasy-rent"
 import { isTransport, setupTransport, transportCatalog } from "./transport"
@@ -35,7 +36,7 @@ const sections: [string, MapLayer[]][] = [
   ],
   ["Transit", ["transit", "bus", "bikeLanes", "parking"]],
   ["Recreation", ["recreation"]],
-  ["Housing", ["complaints", "violations"]],
+  ["Building conditions", ["complaints", "violations"]],
   ["Emergency services", ["firehouses", "precincts"]],
   ["Healthcare", ["hospitals", "clinics"]],
 ]
@@ -86,19 +87,13 @@ export function setupCityLayers(
     refresh()
   })
   const bedrooms = el("rent-bedrooms") as HTMLSelectElement
-  const rents = document.createElement("optgroup")
-  rents.label = "StreetEasy · Neighborhood"
-  for (const [key, label] of Object.entries(rentBedrooms))
-    rents.append(new Option(`Rent · ${label}`, key))
-  for (const [key, [label]] of Object.entries(marketMetrics))
-    if (key !== "medianAskingRent") rents.append(new Option(label, key))
-  market.insertBefore(rents, market.querySelector("optgroup"))
   const timeline = el("market-timeline")
   const historyPanel = el("market-history") as HTMLDetailsElement
   historyPanel.ontoggle = () => {
     if (!historyPanel.open) stopPlayback()
   }
   const month = el("market-month") as HTMLInputElement
+  const marketControls = setupMarketControls(market, bedrooms, month)
   const slider = el("market-slider") as HTMLInputElement
   const play = el("market-play")
   let playing = false,
@@ -390,6 +385,7 @@ export function setupCityLayers(
   for (const [name, ids] of sections) {
     const options = document.createElement("div")
     options.className = "city-layer-grid"
+    if (ids.includes("complaints")) options.classList.add("building-layers")
     for (const id of ids) {
       const [description, color, letter] = mapLayers[id]
       const label = overlayLabels[id] ?? description
@@ -398,6 +394,14 @@ export function setupCityLayers(
       const preview = text("span", letter)
       preview.setAttribute("aria-hidden", "true")
       option.append(preview, label)
+      if (isFootprintLayer(id)) {
+        const detail = text(
+          "small",
+          id === "complaints" ? "Problems reported" : "Violations issued",
+        )
+        detail.setAttribute("aria-hidden", "true")
+        option.append(detail)
+      }
       option.onclick = () => {
         if (usesHeat(id) && !selected.has(id)) market.value = ""
         if (id === "recreation") {
@@ -441,7 +445,7 @@ export function setupCityLayers(
       "StreetEasy has its own monthly timeline. Turn off market shading to restore other heatmaps.",
     ),
   )
-  el("city-options").append(housingHeading, market)
+  el("city-options").append(housingHeading, marketControls.panel)
   async function read<T extends LayerCell | LayerPoint>(path: string, signal: AbortSignal) {
     const previous = cache.get(path)
     if (previous) return previous as T[]
@@ -655,7 +659,7 @@ export function setupCityLayers(
           }
         })
       },
-      market.value ? (marketLegend.hidden ? 0 : 65) : 120,
+      market.value && !marketLegend.hidden ? 65 : 0,
     )
   }
   function refresh() {
@@ -705,6 +709,7 @@ export function setupCityLayers(
     const metric = streetMetric(market.value)
     if (metric) setMonth(month.value)
     else stopPlayback()
+    marketControls.sync()
     const heatKey = metric
       ? `${metric}:${bedrooms.value}:${month.value}`
       : market.value || `${dates.value}:${ids.join(",")}:${offense}`

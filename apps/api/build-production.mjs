@@ -25,6 +25,8 @@ await writeFile(
   `${assets}/index.html`,
   html.replace('<html lang="en">', '<html lang="en" data-public-release>'),
 )
+await cp(`${assets}/index.html`, `${assets}/map.html`)
+await cp(`${assets}/index.html`, `${assets}/development.html`)
 await build({
   entryPoints: ["scripts/production-worker.mjs"],
   outfile: `${out}/public-worker.mjs`,

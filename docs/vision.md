@@ -36,6 +36,17 @@ An apartment listing rarely explains whether heat complaints recur every winter,
 - Distinguish a permit from work in progress, legal curb use from available parking, and straight-line distance from a walking route.
 - Explain missing, stale, or inaccessible data. Offer a concrete verification step when one is available.
 
+## Map workspaces
+
+YurrNYC helps people understand what it’s like to live in New York and how the city came to be built this way. The product direction is two map workspaces with an optional expanded analysis mode:
+
+- **Explore** (`/map`) starts with everyday questions about a home and its surroundings.
+- **[Development](development-map.md)** (`/development`) starts with what exists on a site and its current zoning. Future investigations should trace changes over time and assess design quality alongside the number of homes.
+
+Switching workspaces should keep the selected place, camera and 2D or 3D mode. Each workspace remembers its own layers. **Analysis** keeps the map in view and prioritizes lot facts and side-by-side comparisons. Charts, calculations and sources expand on demand. Closing it should return to the same map selection.
+
+For example, compare the recorded homes, lot areas, construction years and current zoning of 1715 and 1725 Dorchester Road. The difference in home counts raises a question about the block’s history. Answering it takes historical zoning and building records. Keep observed facts, regulatory interpretations and hypothetical designs distinct.
+
 ## Longer-term scope
 
 Support personalized discovery across addresses and neighborhoods. A renter can specify priorities such as an accessible station, overnight parking, and an outdoor court. Show tradeoffs and unknowns for each preference.

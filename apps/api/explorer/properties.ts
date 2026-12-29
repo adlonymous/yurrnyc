@@ -99,6 +99,7 @@ export async function renderProperties(
   origin: { address: string; addressVersion?: string; addressPointId?: string },
   signal: AbortSignal,
   snapshotId?: string,
+  onLot?: (bbl: string) => void,
 ): Promise<string | undefined> {
   if (signal.aborted) return
   summary.replaceChildren()
@@ -116,6 +117,7 @@ export async function renderProperties(
     target.replaceChildren(propertyDetails(data))
     const lot = data.lot
     if (lot) {
+      if (data.bbl) onLot?.(data.bbl)
       const units = lot.residentialUnits
       summary.textContent = [
         lot.yearBuilt ? `Built c. ${lot.yearBuilt}` : "",
